@@ -167,6 +167,8 @@ h1,h2,p,figure,blockquote{margin:0}
 .site-footer :focus-visible{outline-color:#F7EAD0}
 .f-bottom{grid-column:span 12;border-top:1px solid #2E5960;padding-top:24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--line-2)}
 .f-bottom .ph{color:#F7EAD0}
+.ci{flex-shrink:0;color:var(--line-2)}
+.wa-row{display:flex;align-items:center;gap:12px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 /* ===== شاشات متوسطة ===== */
@@ -250,7 +252,7 @@ h1,h2,p,figure,blockquote{margin:0}
   .f-nav a{min-height:44px}
   .f-contact{gap:12px}
   .f-label{display:none}
-  .mail-row{justify-content:space-between}
+  .mail-row .copy-btn{margin-inline-start:auto}
   .f-bottom{padding-top:20px;flex-direction:column;gap:6px}
 }
 @media (max-width:380px){
@@ -451,9 +453,9 @@ h1,h2,p,figure,blockquote{margin:0}
       <a href="#contact">الخصوصية</a>
     </nav>
     <div class="f-contact">
-      <span class="f-label">للتواصل</span>
-      <span class="mail-row"><a class="ltr" href="mailto:mkadimiaf@gmail.com">mkadimiaf@gmail.com</a><button type="button" class="copy-btn" id="copyMail" data-mail="mkadimiaf@gmail.com">نسخ البريد</button></span>
-      <span>واتساب <a class="ltr" href="https://wa.me/966590561100">0590561100</a></span>
+      <span class="f-label">للتواصل:</span>
+      <span class="mail-row"><svg class="ci" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><a class="ltr" href="mailto:mkadimiaf@gmail.com">mkadimiaf@gmail.com</a><button type="button" class="copy-btn" id="copyMail" data-mail="mkadimiaf@gmail.com">نسخ البريد</button></span>
+      <span class="wa-row"><svg class="ci" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/></svg><span>واتساب <a class="ltr" href="https://wa.me/966590561100">0590561100</a></span></span>
       <span class="sr-only" aria-live="polite" id="copyStatus"></span>
     </div>
     <div class="f-bottom">
