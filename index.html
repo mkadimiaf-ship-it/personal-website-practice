@@ -147,6 +147,13 @@ h1,h2,p,figure,blockquote{margin:0}
 .about-text h2{font-size:28px;font-weight:600;color:var(--ink)}
 .about-text p{font-size:17px;line-height:1.8}
 .about-text a{font-size:15px;font-weight:500;min-height:44px;display:inline-flex;align-items:center;align-self:flex-start}
+.bio summary{font-size:15px;font-weight:500;min-height:44px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none;color:var(--teal)}
+.bio summary:hover{color:var(--ink)}
+.bio summary::-webkit-details-marker{display:none}
+.bio summary span{display:inline-block;transition:transform .2s}
+.bio[open] summary span{transform:rotate(-90deg)}
+.bio-body{display:flex;flex-direction:column;gap:10px;padding-top:4px}
+.bio-motto{font-weight:600;color:var(--ink)}
 
 /* ===== التذييل ===== */
 .site-footer{background:var(--ink);color:#fff}
@@ -432,8 +439,15 @@ h1,h2,p,figure,blockquote{margin:0}
       <div class="about-photo" aria-hidden="true"><img src="photo.jpg" alt="" width="480" height="640"></div>
       <div class="about-text">
         <h2 id="about-title">عن أنس</h2>
-        <p>باحث في أصول علم النفس. <span class="ph">[سطران يصلان المشروع الفكري في فهم النفس بالعمل اليومي في التوجيه الطلابي.]</span></p>
-        <a href="#about">اقرأ النبذة ←</a>
+        <p>باحث في أصول علم النفس.</p>
+        <details class="bio">
+          <summary>اقرأ النبذة <span aria-hidden="true">←</span></summary>
+          <div class="bio-body">
+            <p>أنس بن عبدالرحمن الصامل، متخصص في التوجيه والإرشاد النفسي، تشغلني أسئلة الإنسان والنفس والسلوك، وأجد في التراث الإسلامي مجالًا رحبًا للبحث والنظر في هذه الأسئلة.</p>
+            <p>في هذه المساحة أشارك شيئًا من قراءاتي وتأملاتي واهتماماتي المعرفية والمهنية.</p>
+            <p class="bio-motto">نرى المعنى لنفهم الإنسان.</p>
+          </div>
+        </details>
       </div>
     </div>
   </section>
