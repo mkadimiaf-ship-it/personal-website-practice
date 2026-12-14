@@ -119,17 +119,49 @@ h1,h2,p,figure,blockquote{margin:0}
 .excerpt{font-family:var(--serif);font-size:18px;line-height:1.8}
 .read{font-size:14px;font-weight:500;color:var(--teal)}
 
-/* ===== الموارد ===== */
-.resources{background:var(--mist)}
+/* ===== الموارد: هوية عملية داكنة تميّزها عن المقالات ===== */
+.resources{background:var(--ink);color:#fff;position:relative;overflow:hidden;isolation:isolate}
+.res-rings{position:absolute;z-index:-1;width:560px;height:560px;inset-inline-start:-140px;top:-120px;pointer-events:none}
+.res-rings circle{fill:none;stroke:rgba(255,255,255,.07);stroke-width:.25}
+.res-rings .dot{fill:var(--amber);stroke:none;opacity:.55}
 .resources .wrap{padding-top:80px;padding-bottom:88px}
-.resources .sec-head{border-bottom-color:var(--line-2)}
-.resources .sec-head a{color:#256B68}
-.res-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;padding-top:32px}
-.res{background:#fff;border-radius:6px;padding:24px}
+.res-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#F2C46D;margin-bottom:10px}
+.res-eyebrow::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber)}
+.resources .sec-head{border-bottom-color:rgba(255,255,255,.16);align-items:flex-end}
+.resources .sec-head h2{color:#fff;font-size:32px}
+.resources .sec-head a{color:#F7EAD0}
+.resources .sec-head a:hover{color:#fff}
+.res-intro{display:flex;justify-content:space-between;align-items:center;gap:16px 32px;flex-wrap:wrap;padding-top:20px}
+.res-intro p{font-size:17px;line-height:1.7;color:var(--line-2);max-width:560px}
+.res-badges{display:flex;gap:8px;flex-wrap:wrap;list-style:none;margin:0;padding:0}
+.res-badges li{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:#F7EAD0;border:1px solid rgba(217,154,43,.55);border-radius:999px;padding:5px 14px}
+.res-badges svg{color:var(--amber)}
+.res-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;padding-top:36px}
+.res{background:#fff;border-radius:14px;padding:24px;border-top:4px solid var(--amber);box-shadow:0 10px 28px rgba(0,0,0,.18);transition:transform .2s,box-shadow .2s}
+.res:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(0,0,0,.26)}
+.res-top{display:flex;align-items:center;gap:10px}
+.res-ic{position:relative;width:44px;height:44px;border-radius:50%;background:var(--mist);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--ink)}
+.res-ic::after{content:"";position:absolute;bottom:-1px;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--amber);border:2px solid #fff}
+.res-type{display:flex;flex-direction:column;line-height:1.35}
+.res-type b{font-size:14px;font-weight:600;color:var(--teal)}
+.res-type small{font-size:12px;color:var(--muted)}
 .res .t{font-size:19px;line-height:1.5;font-weight:600;color:var(--ink);flex-grow:1;transition:color .15s}
 .formats{display:flex;gap:6px;flex-wrap:wrap}
 .formats span{font-size:12px;font-weight:500;color:var(--ink);background:var(--mist);border-radius:999px;padding:3px 10px}
-.dl{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:var(--teal);padding-top:4px}
+.dl{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-top:4px;border-radius:999px;background:var(--ink);color:#fff;font-size:14px;font-weight:500;transition:background .15s,color .15s}
+.res:hover .dl{background:var(--amber);color:var(--ink)}
+.resources :focus-visible{outline-color:#F7EAD0}
+
+/* مدخل الموارد بنفس الهوية الداكنة */
+.entry-res{background:var(--ink);color:#fff}
+.entry-res h2{color:#fff}
+.entry-res p{color:var(--line-2)}
+.entry-res .count{color:#F7EAD0}
+.entry-res .icon-dot{background:var(--amber)}
+.entry-res .tags li{background:rgba(255,255,255,.1);color:#fff}
+.entry-res .btn{background:var(--amber);border-color:var(--amber);color:var(--ink)}
+.entry-res .btn:hover{background:#fff;border-color:#fff;color:var(--ink)}
+.entry-res :focus-visible{outline-color:#F7EAD0}
 
 /* ===== الاقتباس ===== */
 .quote{padding-top:96px;padding-bottom:96px}
@@ -238,6 +270,12 @@ h1,h2,p,figure,blockquote{margin:0}
   .resources .wrap{padding-top:40px;padding-bottom:44px}
   .res-grid{grid-template-columns:1fr;gap:12px;padding-top:20px}
   .res{padding:20px;gap:10px}
+  .resources .sec-head h2{font-size:24px}
+  .res-intro p{font-size:16px}
+  .res-rings{width:360px;height:360px;inset-inline-start:-120px;top:-60px}
+  .mbtn-res{background:var(--ink);border-color:var(--ink);color:#fff}
+  .mbtn-res:hover{background:#1d4750;color:#fff}
+  .mbtn-res small{color:#F7EAD0}
   .res .t{font-size:18px}
 
   .quote{padding-top:48px;padding-bottom:48px}
@@ -324,7 +362,7 @@ h1,h2,p,figure,blockquote{margin:0}
       <p class="tagline">«نرى المعنى لنفهم الإنسان»</p>
       <div class="m-entries">
         <a class="mbtn" href="articles.html"><span><span>اقرأ المقالات</span><small>٤ مقالات</small></span><span aria-hidden="true">←</span></a>
-        <a class="mbtn" href="#latest-resources"><span><span>تصفّح موارد الموجّه الطلابي</span><small>٤ موارد مجانية للتنزيل المباشر</small></span><span aria-hidden="true">←</span></a>
+        <a class="mbtn mbtn-res" href="#latest-resources"><span><span>تصفّح موارد الموجّه الطلابي</span><small>٤ موارد مجانية للتنزيل المباشر</small></span><span aria-hidden="true">←</span></a>
       </div>
     </div>
     <div class="hero-art">
@@ -349,7 +387,7 @@ h1,h2,p,figure,blockquote{margin:0}
       <ul class="tags" aria-label="محاور المقالات"><li>المفاهيم</li><li>المنهج</li><li>التطبيق</li></ul>
       <div class="cta"><a class="btn" href="articles.html">اقرأ المقالات <span aria-hidden="true">←</span></a></div>
     </div>
-    <div class="entry">
+    <div class="entry entry-res">
       <div class="entry-head">
         <span class="icon-dot"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#13343B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 11v6"/><path d="m9 14 3 3 3-3"/></svg></span>
         <span class="count">٤ موارد · تنزيل مجاني ومباشر بلا حساب</span>
@@ -391,35 +429,47 @@ h1,h2,p,figure,blockquote{margin:0}
 
   <!-- من موارد الموجّه الطلابي -->
   <section class="resources" id="latest-resources" aria-labelledby="res-title">
+    <svg class="res-rings" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><circle cx="10" cy="12.25" r="6.25"/><circle cx="10" cy="14.5" r="4"/><circle class="dot" cx="10" cy="18.1" r=".45"/></svg>
     <div class="wrap">
       <div class="sec-head">
-        <h2 id="res-title">من موارد الموجّه الطلابي</h2>
+        <div>
+          <span class="res-eyebrow">للمرشد والموجّه الطلابي</span>
+          <h2 id="res-title">من موارد الموجّه الطلابي</h2>
+        </div>
         <a href="#latest-resources">كل الموارد ←</a>
+      </div>
+      <div class="res-intro">
+        <p>نماذج وأدلة ومواد توعوية جاهزة للاستخدام في المدرسة، صُمّمت لتختصر عليك الوقت وتبقى قابلة للتعديل بحسب احتياجك.</p>
+        <ul class="res-badges" aria-label="مزايا الموارد">
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>تنزيل مجاني</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>بلا تسجيل حساب</li>
+          <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>قابلة للتعديل</li>
+        </ul>
       </div>
       <div class="res-grid">
         <a class="card res" href="#latest-resources">
-          <span class="meta"><span class="axis">نماذج</span><span class="kind">· المرحلة المتوسطة</span></span>
+          <span class="res-top"><span class="res-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8M8 17h5"/></svg></span><span class="res-type"><b>نماذج</b><small>المرحلة المتوسطة</small></span></span>
           <span class="t">نموذج متابعة الغياب والتأخر</span>
           <span class="formats"><span>Excel قابل للتعديل</span><span>PDF</span></span>
-          <span class="dl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>التفاصيل والتنزيل ←</span>
+          <span class="dl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>التفاصيل والتنزيل</span>
         </a>
         <a class="card res" href="#latest-resources">
-          <span class="meta"><span class="axis">نماذج</span><span class="kind">· المرحلة المتوسطة</span></span>
+          <span class="res-top"><span class="res-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8M8 17h5"/></svg></span><span class="res-type"><b>نماذج</b><small>المرحلة المتوسطة</small></span></span>
           <span class="t">خطة لقاء إرشادي صفي</span>
           <span class="formats"><span>Word قابل للتعديل</span><span>PDF</span></span>
-          <span class="dl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>التفاصيل والتنزيل ←</span>
+          <span class="dl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>التفاصيل والتنزيل</span>
         </a>
         <a class="card res" href="#latest-resources">
-          <span class="meta"><span class="axis">أدلة</span><span class="kind">· المرحلة المتوسطة</span></span>
+          <span class="res-top"><span class="res-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v13"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></span><span class="res-type"><b>أدلة</b><small>المرحلة المتوسطة</small></span></span>
           <span class="t">دليل مختصر لتنفيذ لقاء عن استخدام الأجهزة المحمولة</span>
           <span class="formats"><span>PDF</span></span>
-          <span class="dl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>التفاصيل والتنزيل ←</span>
+          <span class="dl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>التفاصيل والتنزيل</span>
         </a>
         <a class="card res" href="#latest-resources">
-          <span class="meta"><span class="axis">مواد توعوية</span><span class="kind">· المرحلة المتوسطة</span></span>
+          <span class="res-top"><span class="res-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg></span><span class="res-type"><b>مواد توعوية</b><small>المرحلة المتوسطة</small></span></span>
           <span class="t">بطاقة توعوية للطلاب عن الانضباط</span>
           <span class="formats"><span>PDF</span></span>
-          <span class="dl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>التفاصيل والتنزيل ←</span>
+          <span class="dl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>التفاصيل والتنزيل</span>
         </a>
       </div>
     </div>
