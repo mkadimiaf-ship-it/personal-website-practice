@@ -1,0 +1,106 @@
+# إعداد لوحة التحرير (Sveltia CMS). يقرأ ويكتب ملفات content/ في المستودع.
+backend:
+  name: github
+  repo: mkadimiaf-ship-it/personal-website-practice
+  branch: main
+
+# كل تعديل جديد يُحفظ في فرع وطلب دمج (مسودة) ولا يظهر في الموقع إلا بعد «نشر».
+publish_mode: editorial_workflow
+
+site_url: https://alsaml.com
+display_url: https://alsaml.com
+
+media_folder: images
+public_folder: /images
+
+collections:
+  - name: articles
+    label: المقالات
+    label_singular: مقالة
+    folder: content/articles
+    extension: json
+    format: json
+    create: true
+    slug: '{{fields.slug}}'
+    identifier_field: slug
+    summary: '{{title}}'
+    sortable_fields: [published, title]
+    fields:
+      - { name: slug, label: الاسم في الرابط (إنجليزي صغير وشرطات فقط), widget: string, pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 'أحرف إنجليزية صغيرة وأرقام وشرطات فقط، مثل: my-new-article'], hint: 'يصبح رابط المقال: alsaml.com/الاسم.html — لا يُغيَّر بعد النشر' }
+      - { name: title, label: العنوان, widget: string }
+      - { name: lead, label: العنوان الفرعي (سطر تحت العنوان), widget: string }
+      - { name: description, label: الوصف المختصر لمحركات البحث, widget: text, hint: 'جملتان تقريبًا' }
+      - { name: excerpt, label: نبذة تظهر في بطاقة المقال, widget: text }
+      - { name: axis, label: التصنيف, widget: select, options: [المفاهيم, التطبيق, الأصول, المدخل], hint: 'التصنيف الذي يظهر فوق العنوان' }
+      - { name: read_time, label: زمن القراءة, widget: string, hint: 'بهذه الصيغة: ٣ دقائق للقراءة' }
+      - { name: published, label: تاريخ النشر, widget: datetime, date_format: 'YYYY-MM-DD', time_format: false, picker_utc: false, format: 'YYYY-MM-DD' }
+      - { name: order, label: الترتيب عند تساوي التاريخ, widget: hidden, default: 0 }
+      - name: status
+        label: الحالة
+        widget: select
+        options:
+          - { label: منشورة, value: published }
+          - { label: مؤرشفة (مخفية من الموقع), value: archived }
+        default: published
+      - name: cover
+        label: صورة الغلاف
+        widget: object
+        fields:
+          - { name: src, label: الصورة, widget: image }
+          - { name: alt, label: وصف الصورة (للمكفوفين ومحركات البحث), widget: string }
+          - { name: width, label: عرض الصورة بالبكسل, widget: number, value_type: int, default: 1200 }
+          - { name: height, label: ارتفاع الصورة بالبكسل, widget: number, value_type: int, default: 800 }
+          - { name: wide, label: غلاف عريض, widget: boolean, default: true }
+      - name: body
+        label: نص المقال
+        widget: list
+        label_singular: كتلة
+        summary: '{{fields.text}}'
+        types:
+          - name: paragraph
+            label: فقرة
+            widget: object
+            fields:
+              - { name: text, label: النص, widget: markdown, buttons: [bold, italic], editor_components: [], modes: [rich_text] }
+          - name: quote
+            label: اقتباس
+            widget: object
+            fields:
+              - { name: text, label: نص الاقتباس, widget: text }
+              - { name: cite, label: المصدر (اختياري), widget: string, required: false }
+          - name: verse
+            label: بيت شعر
+            widget: object
+            fields:
+              - { name: first, label: الشطر الأول, widget: string }
+              - { name: second, label: الشطر الثاني, widget: string }
+          - name: chips
+            label: قائمة وسوم
+            widget: object
+            fields:
+              - { name: items, label: العناصر, widget: list, field: { name: item, label: عنصر, widget: string } }
+          - name: chain
+            label: سلسلة مترابطة
+            widget: object
+            fields:
+              - { name: items, label: الحلقات بالترتيب, widget: list, field: { name: item, label: حلقة, widget: string } }
+          - name: plain
+            label: قائمة نقطية
+            widget: object
+            fields:
+              - { name: items, label: العناصر, widget: list, field: { name: item, label: عنصر, widget: string } }
+          - name: rule
+            label: قاعدة (جملة مميّزة)
+            widget: object
+            fields:
+              - { name: text, label: النص, widget: text }
+          - name: heading
+            label: عنوان داخلي
+            widget: object
+            fields:
+              - { name: text, label: النص, widget: string }
+          - name: closing
+            label: خاتمة المقال
+            widget: object
+            fields:
+              - { name: text, label: النص, widget: text }
