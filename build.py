@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""يولّد صفحات المقالات من content/articles و templates/article.html.
+التشغيل:  python3 build.py            (يكتب الصفحات في جذر المستودع)
+          python3 build.py --check    (يتحقق دون كتابة، ويفشل إن اختلف شيء)"""
+import json, os, sys, glob
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+
+def esc(s):
+    return s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;')
+
+def read(path):
+    with open(path, encoding='utf-8') as f:
+        return f.read()
+
+def render_article(tpl, meta, body):
+    c = meta['cover']
+    values = {
+        'title': esc(meta['title']),
+        'description': esc(meta['description']),
+        'axis': esc(meta['axis']),
+        'read_time': esc(meta['read_time']),
+        'lead': esc(meta['lead']),
+        'cover_src': esc(c['src']),
+        'cover_alt': esc(c['alt']),
+        'cover_width': str(c['width']),
+        'cover_height': str(c['height']),
+        'cover_wide': ' wide' if c.get('wide') else '',
+        'body_html': body,
+    }
+    out = tpl
+    for k, v in values.items():
+        out = out.replace('{{' + k + '}}', v)
+    assert '{{' not in out.replace('{{extra', ''), 'بقي متغير غير مستبدل في القالب'
+    return out
+
+AR_DIGITS = str.maketrans('0123456789', '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669')
+
+def ar(n):
+    return str(n).translate(AR_DIGITS)
+
+def count_text(n):
+    if n == 0: return 'لا مقالات'
+    if n == 1: return 'مقالة واحدة'
+    if n == 2: return 'مقالتان'
+    return ar(n) + (' مقالات' if n <= 10 else ' مقالة')
+
+def card(meta, site):
+    icon = site['axis_icons'].get(meta['axis'], next(iter(site['axis_icons'].values())))
+    read = 'اقرأ · ' + meta['read_time'].replace(' للقراءة', '') + ' ←'
+    return (
+        '      <a class="card article" href="' + meta['slug'] + '.html">\n'
+        '        <span class="meta">' + icon + '<span class="axis">' + esc(meta['axis']) + '</span><span class="kind">' + site['card_kind'] + '</span></span>\n'
+        '        <span class="t">' + esc(meta['title']) + '</span>\n'
+        '        <span class="excerpt">' + esc(meta['excerpt']) + '</span>\n'
+        '        <span class="read">' + esc(read) + '</span>\n'
+        '      </a>\n')
+
+def fill(tpl, values):
+    for k, v in values.items():
+        tpl = tpl.replace('{{' + k + '}}', v)
+    return tpl
+
+def load_articles():
+    items = []
+    for jf in glob.glob(os.path.join(ROOT, 'content', 'articles', '*.json')):
+        meta = json.loads(read(jf))
+        meta['_body'] = read(jf[:-5] + '.body.html')
+        if meta.get('status', 'published') == 'published':
+            items.append(meta)
+    items.sort(key=lambda m: (m.get('published', ''), -m.get('order', 0)), reverse=True)
+    return items
+
+def outputs():
+    site = json.loads(read(os.path.join(ROOT, 'content', 'site.json')))
+    arts = load_articles()
+    out = {}
+    tpl = read(os.path.join(ROOT, 'templates', 'article.html'))
+    for m in arts:
+        out[m['slug'] + '.html'] = render_article(tpl, m, m['_body'])
+    common = {'n_articles': ar(len(arts)), 'articles_count_text': count_text(len(arts))}
+    out['articles.html'] = fill(read(os.path.join(ROOT, 'templates', 'articles.html')),
+        dict(common, article_cards=''.join(card(m, site) for m in arts)))
+    out['index.html'] = fill(read(os.path.join(ROOT, 'templates', 'index.html')),
+        dict(common, latest_cards=''.join(card(m, site) for m in arts[:3])))
+    out['sitemap.xml'] = sitemap(arts)
+    out['robots.txt'] = 'User-agent: *\nAllow: /\n\nSitemap: ' + DOMAIN + '/sitemap.xml\n'
+    return out
+
+DOMAIN = 'https://alsaml.com'
+STATIC_PAGES = ['index.html', 'articles.html', 'habit-cost.html']
+
+def sitemap(arts):
+    urls = []
+    for n in STATIC_PAGES:
+        loc = DOMAIN + '/' if n == 'index.html' else DOMAIN + '/' + n
+        urls.append((loc, ''))
+    for m in arts:
+        urls.append((DOMAIN + '/' + m['slug'] + '.html', m.get('published', '')))
+    rows = ''.join('  <url><loc>' + u + '</loc>' + ('<lastmod>' + d + '</lastmod>' if d else '') + '</url>\n' for u, d in urls)
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + rows + '</urlset>\n'
+
+def main():
+    check = '--check' in sys.argv
+    bad = 0
+    for name, html_out in sorted(outputs().items()):
+        target = os.path.join(ROOT, name)
+        current = read(target) if os.path.exists(target) else None
+        if check:
+            same = current == html_out
+            print(('مطابق: ' if same else 'يختلف: ') + name)
+            bad += 0 if same else 1
+        else:
+            with open(target, 'w', encoding='utf-8', newline='') as f:
+                f.write(html_out)
+            print('كُتب: ' + name)
+    sys.exit(1 if bad else 0)
+
+if __name__ == '__main__':
+    main()
