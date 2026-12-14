@@ -3,8 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>حاسبة ثمن العادة · أنس بن عبدالرحمن الصامل</title>
-<meta name="description" content="حاسبة ثمن العادة: أداة تفاعلية من موارد الموجّه الطلابي تكشف الأثر التراكمي لعاداتك اليومية.">
+<title>حاسبة ثمن العادة: اكتشف الأثر التراكمي لعاداتك اليومية · أنس الصامل</title>
+<meta name="description" content="حاسبة ثمن العادة: أداة تربوية مجانية تحسب الوقت الذي تمنحه لعاداتك اليومية أسبوعيًا وشهريًا وسنويًا وخلال خمس سنوات، وتساعدك على إعادة توزيعه بوعي. لوليّ الأمر والموجّه الطلابي والطلاب.">
+<link rel="canonical" href="https://alsaml.com/habit-cost.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:site_name" content="أنس بن عبدالرحمن الصامل">
+<meta property="og:title" content="حاسبة ثمن العادة: اكتشف الأثر التراكمي لعاداتك اليومية">
+<meta property="og:description" content="قد تبدو دقائق قليلة من يومك أمرًا يسيرًا، ولكن ماذا لو تكررت على مدار عام كامل؟ احسبها الآن مجانًا ودون تسجيل.">
+<meta property="og:url" content="https://alsaml.com/habit-cost.html">
+<meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#13343B">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMTAwIDEwMCIgd2lkdGg9IjQwMCIgaGVpZ2h0PSI0MDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTMzNDNCIiBzdHJva2Utd2lkdGg9IjkiPjxjaXJjbGUgY3g9IjUwIiBjeT0iNTAiIHI9IjM4Ii8+PGNpcmNsZSBjeD0iNTAiIGN5PSI2NiIgcj0iMjIiLz48L2c+PGNpcmNsZSBjeD0iNTAiIGN5PSI3OCIgcj0iMTAiIGZpbGw9IiNEOTlBMkIiLz48L3N2Zz4=">
 <style>
@@ -327,13 +335,8 @@ h1,h2,p,figure,blockquote{margin:0}
 .tool-back:hover{background:#fff;color:var(--ink)}
 .tool-hero :focus-visible{outline-color:#F7EAD0}
 .tool-body{padding-top:48px;padding-bottom:96px}
-.tool-mount{max-width:880px;margin:0 auto}
-.tool-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:320px;padding:40px 24px;text-align:center;border:2px dashed var(--line-2);border-radius:16px;background:var(--mist)}
-.tp-ic{position:relative;width:64px;height:64px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;color:var(--ink)}
-.tp-ic::after{content:"";position:absolute;bottom:-1px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--amber);border:2px solid var(--mist)}
-.tp-title{font-size:20px;font-weight:600;color:var(--ink)}
-.tp-text{font-size:16px;color:var(--muted)}
-.tool-foot{max-width:880px;margin:40px auto 0;padding-top:20px;border-top:1px solid var(--line)}
+.tool-mount{max-width:1040px;margin:0 auto}
+.tool-foot{max-width:1040px;margin:40px auto 0;padding-top:20px;border-top:1px solid var(--line)}
 .tool-foot a{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600}
 @media (max-width:760px){
   .tool-rings{width:340px;height:340px;inset-inline-start:-130px;top:-150px}
@@ -342,8 +345,156 @@ h1,h2,p,figure,blockquote{margin:0}
   .tool-hero h1{font-size:30px}
   .tool-lead{font-size:20px}
   .tool-body{padding-top:28px;padding-bottom:48px}
-  .tool-placeholder{min-height:240px}
 }
+
+/* ===== حاسبة ثمن العادة ===== */
+.tool-intro{font-size:17px;line-height:1.8;color:#fff;max-width:620px;margin-top:4px}
+.hc{display:flex;flex-direction:column;gap:28px}
+.hc-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:32px;box-shadow:0 2px 0 rgba(19,52,59,.03)}
+.hc-h2{display:flex;align-items:center;gap:12px;margin:0 0 24px;font-size:24px;line-height:1.4;font-weight:600;color:var(--ink)}
+.hc-step{position:relative;width:36px;height:36px;flex-shrink:0;border-radius:50%;background:var(--mist);color:var(--ink);font-size:16px;display:flex;align-items:center;justify-content:center}
+.hc-step::after{content:"";position:absolute;bottom:-1px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--amber);border:2px solid #fff}
+.hc-h3{margin:0;font-size:18px;font-weight:600;color:var(--ink)}
+.hc-intro-txt{margin:-8px 0 24px;font-size:16px;line-height:1.8;color:var(--muted)}
+
+/* المدخلات */
+.hc-field{border:0;margin:0 0 28px;padding:0;min-width:0}
+.hc-field legend,.hc-alt > label{display:block;padding:0;margin-bottom:12px;font-size:16px;font-weight:600;color:var(--text)}
+.hc-chips{display:flex;flex-wrap:wrap;gap:10px}
+.hc-chip{position:relative;cursor:pointer}
+.hc-chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.hc-chip span{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1.5px solid var(--line-2);border-radius:999px;font-size:15px;font-weight:500;color:var(--ink);background:#fff;transition:background .15s,border-color .15s,color .15s}
+.hc-chip:hover span{border-color:var(--teal)}
+.hc-chip input:checked + span{background:var(--ink);border-color:var(--ink);color:#fff}
+.hc-chip input:focus-visible + span{outline:2.5px solid var(--amber);outline-offset:3px}
+.hc-other{display:flex;flex-direction:column;gap:8px;margin-top:16px;max-width:420px}
+.hc-other[hidden]{display:none}
+.hc-other label{font-size:14px;font-weight:500;color:var(--muted)}
+.hc input[type="text"],.hc select{width:100%;min-height:48px;padding:0 16px;border:1.5px solid var(--line-2);border-radius:10px;background:#fff;font:inherit;font-size:16px;color:var(--text)}
+.hc input[type="text"]:focus,.hc select:focus{border-color:var(--teal);outline:2.5px solid var(--amber);outline-offset:2px}
+.hc select{max-width:420px;cursor:pointer}
+
+.hc-range{margin-bottom:28px}
+.hc-range:last-child{margin-bottom:0}
+.hc-range-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.hc-range-head label{font-size:16px;font-weight:600;color:var(--text)}
+.hc-range-head output{font-size:18px;font-weight:600;color:var(--ink);background:var(--mist);border-radius:8px;padding:2px 12px}
+.hc input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:32px;margin:0;background:transparent;cursor:pointer;--fill:50%}
+.hc input[type="range"]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(to left,var(--teal) var(--fill),var(--line) var(--fill))}
+.hc input[type="range"]::-moz-range-track{height:8px;border-radius:99px;background:var(--line)}
+.hc input[type="range"]::-moz-range-progress{height:8px;border-radius:99px;background:var(--teal)}
+.hc input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.hc input[type="range"]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.hc input[type="range"]:focus-visible{outline:2.5px solid var(--amber);outline-offset:4px;border-radius:8px}
+.hc-scale{display:flex;justify-content:space-between;margin-top:4px;font-size:13px;color:var(--muted)}
+
+/* بطاقات الأرقام */
+.hc-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.hc-stats-3{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:4px}
+.hc-stat{display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:18px;border-radius:12px;background:var(--mist);min-width:0}
+.hc-stat-label{font-size:14px;font-weight:500;color:var(--muted);line-height:1.5}
+.hc-stat-label small{font-size:12px}
+.hc-stat-val{font-size:15px;color:var(--ink);line-height:1.2}
+.hc-stat-val b{font-size:32px;font-weight:600;letter-spacing:0}
+.hc-stat-key{background:var(--ink);position:relative}
+.hc-stat-key .hc-stat-label{color:var(--line-2)}
+.hc-stat-key .hc-stat-val{color:#fff}
+.hc-stat-key::after{content:"";position:absolute;top:14px;left:14px;width:9px;height:9px;border-radius:50%;background:var(--amber)}
+.hc-note{margin:16px 0 0;font-size:14px;color:var(--muted)}
+
+/* الرسم */
+.hc-chart-wrap{margin-top:32px;padding-top:28px;border-top:1px solid var(--line)}
+.hc-chart-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.hc-seg{display:inline-flex;padding:4px;border-radius:999px;background:var(--mist)}
+.hc-seg-btn{min-height:40px;padding:0 16px;border:0;border-radius:999px;background:transparent;font:inherit;font-size:14px;font-weight:500;color:var(--ink);cursor:pointer}
+.hc-seg-btn[aria-pressed="true"]{background:#fff;box-shadow:0 1px 3px rgba(19,52,59,.18);font-weight:600}
+.hc-seg-btn:focus-visible{outline:2.5px solid var(--amber);outline-offset:2px}
+.hc-chart{position:relative;width:100%}
+.hc-chart svg{display:block;width:100%;height:auto;overflow:visible;direction:ltr}
+.hc-chart .grid line{stroke:var(--line);stroke-width:1}
+.hc-chart .grid text,.hc-chart .xl{font-family:var(--sans);font-size:12px;fill:var(--muted)}
+.hc-chart .bar rect.b{fill:var(--teal);transition:fill .15s}
+.hc-chart .bar.last rect.b{fill:var(--ink)}
+.hc-chart .bar:hover rect.b,.hc-chart .bar:focus rect.b{fill:var(--amber)}
+.hc-chart .bar:focus{outline:none}
+.hc-chart .bar:focus rect.hit{stroke:var(--amber);stroke-width:2;fill:rgba(217,154,43,.08)}
+.hc-chart .bar rect.hit{fill:transparent}
+.hc-chart .vl{font-family:var(--sans);font-size:12px;font-weight:600;fill:var(--ink)}
+.hc-tip{position:absolute;z-index:2;pointer-events:none;transform:translate(-50%,-100%);background:var(--ink);color:#fff;border-radius:8px;padding:8px 12px;font-size:13px;line-height:1.6;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.hc-tip[hidden]{display:none}
+.hc-tip b{color:#F2C46D}
+.hc-chart-hint{margin:8px 0 0;font-size:13px;color:var(--muted)}
+
+/* المقارنة */
+.hc-compare{margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
+.hc-compare .hc-h3{margin-bottom:16px}
+.hc-cmp-row{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:12px;margin-bottom:12px}
+.hc-cmp-label{font-size:14px;font-weight:600;color:var(--muted)}
+.hc-bar{display:flex;height:40px;border-radius:10px;overflow:hidden;background:var(--line)}
+.hc-bar span{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;white-space:nowrap;font-size:13px;font-weight:600;transition:flex-basis .25s ease}
+.hc-bar .a{background:var(--teal);color:#fff}
+.hc-bar .b{background:var(--amber);color:var(--ink)}
+.hc-legend{display:flex;gap:20px;flex-wrap:wrap;list-style:none;margin:4px 0 0;padding:0;font-size:14px;color:var(--text)}
+.hc-legend li{display:flex;align-items:center;gap:8px}
+.hc-legend i{width:14px;height:14px;border-radius:4px}
+.lg-a{background:var(--teal)}
+.lg-b{background:var(--amber)}
+.hc-cmp-text{margin:16px 0 0;padding:16px 20px;border-radius:12px;background:var(--mist);font-size:16px;line-height:1.9;color:var(--text)}
+
+/* التأمل */
+.hc-questions{list-style:none;counter-reset:q;margin:0;padding:0;display:grid;gap:12px}
+.hc-questions li{counter-increment:q;position:relative;padding:16px 56px 16px 20px;border-radius:12px;background:var(--mist);font-family:var(--serif);font-size:20px;line-height:1.7;color:var(--ink)}
+.hc-questions li::before{content:counter(q,arabic-indic);position:absolute;right:18px;top:16px;width:26px;height:26px;border-radius:50%;background:#fff;color:var(--teal);font-family:var(--sans);font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center}
+
+/* الأزرار */
+.hc-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hc-btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border:1.5px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:16px;font-weight:500;cursor:pointer;transition:background .15s,color .15s}
+.hc-btn:hover{background:var(--mist)}
+.hc-btn-main{background:var(--ink);color:#fff}
+.hc-btn-main:hover{background:#1d4750}
+.hc-status{font-size:14px;font-weight:500;color:var(--teal)}
+.hc-privacy{margin:-12px 0 0;font-size:13px;color:var(--muted)}
+
+/* دليل الموجّه */
+.hc-guide{border:1px solid var(--line-2);border-radius:16px;background:#fff;overflow:hidden}
+.hc-guide summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:0 28px;cursor:pointer;list-style:none;font-size:19px;font-weight:600;color:var(--ink);background:var(--mist)}
+.hc-guide summary::-webkit-details-marker{display:none}
+.hc-guide summary svg{transition:transform .2s;flex-shrink:0}
+.hc-guide[open] summary svg{transform:rotate(180deg)}
+.hc-guide summary:focus-visible{outline:2.5px solid var(--amber);outline-offset:-4px}
+.hc-guide-body{padding:8px 28px 28px;font-size:16px;line-height:1.9}
+.hc-guide-body h3{margin:24px 0 8px;font-size:17px;font-weight:600;color:var(--teal)}
+.hc-guide-body p{margin:0}
+.hc-guide-body ol,.hc-guide-body ul{margin:0;padding-inline-start:1.4em}
+.hc-guide-body li{margin-bottom:4px}
+
+.hc-motto{margin:8px 0 0;text-align:center;font-family:var(--serif);font-size:28px;line-height:1.6;color:var(--ink)}
+.hc-motto::before{content:"";display:block;width:10px;height:10px;margin:0 auto 14px;border-radius:50%;background:var(--amber)}
+
+@media (max-width:960px){
+  .hc-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hc-stats-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  .tool-intro{font-size:16px}
+  .hc{gap:20px}
+  .hc-card{padding:20px;border-radius:14px}
+  .hc-h2{font-size:20px;margin-bottom:18px}
+  .hc-chip span{font-size:14px;padding:0 14px}
+  .hc-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .hc-stats .hc-stat-key{grid-column:span 2}
+  .hc-stats-3{grid-template-columns:1fr 1fr}
+  .hc-stat{padding:14px}
+  .hc-stat-val b{font-size:26px}
+  .hc-cmp-row{grid-template-columns:56px 1fr}
+  .hc-questions li{font-size:18px;padding:14px 50px 14px 16px}
+  .hc-questions li::before{right:14px;top:14px}
+  .hc-actions .hc-btn{flex:1 1 100%;justify-content:center}
+  .hc-guide summary{padding:0 20px;font-size:17px}
+  .hc-guide-body{padding:4px 20px 20px}
+  .hc-motto{font-size:23px}
+}
+@media (prefers-reduced-motion:reduce){.hc *{transition:none!important}}
 </style>
 </head>
 <body>
@@ -389,22 +540,199 @@ h1,h2,p,figure,blockquote{margin:0}
       <span class="tool-eyebrow">أداة تفاعلية · لوليّ الأمر والموجّه الطلابي</span>
       <h1 id="page-title">حاسبة ثمن العادة</h1>
       <p class="tool-lead">اكتشف الأثر التراكمي لعاداتك اليومية</p>
+      <p class="tool-intro">قد تبدو دقائق قليلة من يومك أمرًا يسيرًا، ولكن ماذا لو تكررت على مدار عام كامل؟</p>
       <a class="tool-back" href="index.html#interactive-tools"><span aria-hidden="true">→</span> العودة إلى موارد الموجّه الطلابي</a>
     </div>
   </section>
 
   <section class="wrap tool-body" aria-label="الحاسبة">
-    <!--
-      موضع حاسبة ثمن العادة:
-      تُبنى واجهة الحاسبة ومنطقها داخل العنصر #habit-cost-app أدناه،
-      ويُحذف عنصر .tool-placeholder عند إضافتها.
-    -->
-    <div id="habit-cost-app" class="tool-mount" data-tool="habit-cost">
-      <div class="tool-placeholder">
-        <span class="tp-ic" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h4"/></svg></span>
-        <p class="tp-title">الحاسبة قيد التجهيز</p>
-        <p class="tp-text">ستظهر الأداة هنا قريبًا بإذن الله.</p>
+    <div id="habit-cost-app" class="tool-mount hc" data-tool="habit-cost">
+
+      <!-- ١) المدخلات -->
+      <form class="hc-card hc-inputs" id="hcForm" novalidate aria-labelledby="hcInTitle">
+        <h2 class="hc-h2" id="hcInTitle"><span class="hc-step" aria-hidden="true">١</span>عادتك</h2>
+
+        <fieldset class="hc-field">
+          <legend>اختر العادة</legend>
+          <div class="hc-chips" id="hcHabits">
+            <label class="hc-chip"><input type="radio" name="habit" value="الألعاب الإلكترونية"><span>الألعاب الإلكترونية</span></label>
+            <label class="hc-chip"><input type="radio" name="habit" value="تصفح وسائل التواصل الاجتماعي" checked><span>تصفح وسائل التواصل الاجتماعي</span></label>
+            <label class="hc-chip"><input type="radio" name="habit" value="مشاهدة المقاطع المرئية"><span>مشاهدة المقاطع المرئية</span></label>
+            <label class="hc-chip"><input type="radio" name="habit" value="القراءة"><span>القراءة</span></label>
+            <label class="hc-chip"><input type="radio" name="habit" value="الرياضة"><span>الرياضة</span></label>
+            <label class="hc-chip"><input type="radio" name="habit" value="تعلم مهارة جديدة"><span>تعلم مهارة جديدة</span></label>
+            <label class="hc-chip"><input type="radio" name="habit" value="other"><span>عادة أخرى</span></label>
+          </div>
+          <div class="hc-other" id="hcOtherWrap" hidden>
+            <label for="hcOther">اكتب اسم العادة</label>
+            <input type="text" id="hcOther" maxlength="40" autocomplete="off" placeholder="مثل: النوم بعد الظهر">
+          </div>
+        </fieldset>
+
+        <div class="hc-range">
+          <div class="hc-range-head">
+            <label for="hcMin">مدة الممارسة في يوم الممارسة</label>
+            <output id="hcMinOut" for="hcMin"></output>
+          </div>
+          <input type="range" id="hcMin" min="5" max="480" step="5" value="60">
+          <div class="hc-scale" aria-hidden="true"><span>٥ دقائق</span><span>٨ ساعات</span></div>
+        </div>
+
+        <div class="hc-range">
+          <div class="hc-range-head">
+            <label for="hcDays">عدد أيام الممارسة في الأسبوع</label>
+            <output id="hcDaysOut" for="hcDays"></output>
+          </div>
+          <input type="range" id="hcDays" min="1" max="7" step="1" value="7">
+          <div class="hc-scale" aria-hidden="true"><span>يوم واحد</span><span>٧ أيام</span></div>
+        </div>
+      </form>
+
+      <!-- ٢) النتائج -->
+      <section class="hc-card" aria-labelledby="hcResTitle">
+        <h2 class="hc-h2" id="hcResTitle"><span class="hc-step" aria-hidden="true">٢</span><span>الوقت الذي تمنحه لـ«<span class="hc-habit-name"></span>»</span></h2>
+        <div class="hc-stats">
+          <div class="hc-stat"><span class="hc-stat-label">في الأسبوع</span><span class="hc-stat-val"><b id="rWeek"></b> <span id="rWeekU"></span></span></div>
+          <div class="hc-stat"><span class="hc-stat-label">في الشهر <small>(متوسط)</small></span><span class="hc-stat-val"><b id="rMonth"></b> <span id="rMonthU"></span></span></div>
+          <div class="hc-stat hc-stat-key"><span class="hc-stat-label">في السنة</span><span class="hc-stat-val"><b id="rYear"></b> <span id="rYearU"></span></span></div>
+          <div class="hc-stat"><span class="hc-stat-label">أيام كاملة <small>(٢٤ ساعة) في السنة</small></span><span class="hc-stat-val"><b id="rDays"></b> <span id="rDaysU"></span></span></div>
+          <div class="hc-stat"><span class="hc-stat-label">خلال خمس سنوات</span><span class="hc-stat-val"><b id="r5"></b> <span id="r5U"></span></span></div>
+        </div>
+        <p class="hc-note">الأرقام تقديرية، وتفترض استمرار العادة بالمعدل نفسه طوال المدة.</p>
+        <p class="sr-only" aria-live="polite" id="hcLive"></p>
+
+        <div class="hc-chart-wrap">
+          <div class="hc-chart-head">
+            <h3 class="hc-h3" id="hcChartTitle">كيف يتراكم الوقت؟</h3>
+            <div class="hc-seg" role="group" aria-label="مدة الرسم">
+              <button type="button" class="hc-seg-btn" data-range="year" aria-pressed="false">خلال سنة</button>
+              <button type="button" class="hc-seg-btn" data-range="five" aria-pressed="true">خلال خمس سنوات</button>
+            </div>
+          </div>
+          <div class="hc-chart" id="hcChart"></div>
+          <p class="hc-chart-hint">مرّر المؤشر أو تنقّل بمفتاح Tab على الأعمدة لرؤية التفاصيل.</p>
+        </div>
+      </section>
+
+      <!-- ٣) إعادة الاستثمار -->
+      <section class="hc-card hc-reinvest" aria-labelledby="hcReTitle">
+        <h2 class="hc-h2" id="hcReTitle"><span class="hc-step" aria-hidden="true">٣</span>ماذا لو غيّرت شيئًا بسيطًا؟</h2>
+        <p class="hc-intro-txt">لا يعني هذا أن تترك عادتك. جرّب أن تمنح جزءًا صغيرًا من وقتها لشيء آخر يهمّك، وانظر إلى الفرق مع الأيام.</p>
+
+        <div class="hc-range">
+          <div class="hc-range-head">
+            <label for="hcCut">دقائق أقتطعها في كل يوم ممارسة</label>
+            <output id="hcCutOut" for="hcCut"></output>
+          </div>
+          <input type="range" id="hcCut" min="0" max="60" step="5" value="15">
+          <div class="hc-scale" aria-hidden="true"><span>صفر</span><span id="hcCutMax"></span></div>
+        </div>
+
+        <div class="hc-field hc-alt">
+          <label for="hcAlt">أمنح هذا الوقت لـ</label>
+          <select id="hcAlt">
+            <option>الألعاب الإلكترونية</option>
+            <option>تصفح وسائل التواصل الاجتماعي</option>
+            <option>مشاهدة المقاطع المرئية</option>
+            <option selected>القراءة</option>
+            <option>الرياضة</option>
+            <option>تعلم مهارة جديدة</option>
+            <option value="other">عادة أخرى</option>
+          </select>
+          <div class="hc-other" id="hcAltOtherWrap" hidden>
+            <label for="hcAltOther">اكتب اسم العادة البديلة</label>
+            <input type="text" id="hcAltOther" maxlength="40" autocomplete="off" placeholder="مثل: حفظ القرآن الكريم">
+          </div>
+        </div>
+
+        <div class="hc-stats hc-stats-3">
+          <div class="hc-stat"><span class="hc-stat-label">يُعاد استثماره أسبوعيًا</span><span class="hc-stat-val"><b id="iWeek"></b> <span id="iWeekU"></span></span></div>
+          <div class="hc-stat"><span class="hc-stat-label">شهريًا <small>(متوسط)</small></span><span class="hc-stat-val"><b id="iMonth"></b> <span id="iMonthU"></span></span></div>
+          <div class="hc-stat hc-stat-key"><span class="hc-stat-label">سنويًا</span><span class="hc-stat-val"><b id="iYear"></b> <span id="iYearU"></span></span></div>
+        </div>
+
+        <div class="hc-compare" aria-labelledby="hcCmpTitle">
+          <h3 class="hc-h3" id="hcCmpTitle">توزيع الوقت في السنة</h3>
+          <div class="hc-cmp-row">
+            <span class="hc-cmp-label">الآن</span>
+            <div class="hc-bar" id="barNow" role="img"></div>
+          </div>
+          <div class="hc-cmp-row">
+            <span class="hc-cmp-label">المقترح</span>
+            <div class="hc-bar" id="barNew" role="img"></div>
+          </div>
+          <ul class="hc-legend">
+            <li><i class="lg-a" aria-hidden="true"></i><span class="hc-habit-name"></span></li>
+            <li><i class="lg-b" aria-hidden="true"></i><span class="hc-alt-name"></span></li>
+          </ul>
+          <p class="hc-cmp-text" id="hcCmpText"></p>
+        </div>
+      </section>
+
+      <!-- ٤) التأمل -->
+      <section class="hc-card hc-reflect" aria-labelledby="hcRefTitle">
+        <h2 class="hc-h2" id="hcRefTitle"><span class="hc-step" aria-hidden="true">٤</span>وقفة تأمل</h2>
+        <p class="hc-intro-txt">لا توجد هنا إجابة صحيحة وأخرى خاطئة. خذ لحظة مع كل سؤال، والأرقام أعلاه بين يديك.</p>
+        <ol class="hc-questions">
+          <li>هل يتناسب الوقت الذي تمنحه لهذه العادة مع قيمتها في حياتك؟</li>
+          <li>ماذا تحقق لك هذه العادة؟</li>
+          <li>هل تمارسها باختيار واعٍ أم بصورة تلقائية؟</li>
+          <li>هل هناك عادة أخرى تستحق جزءًا من وقتك؟</li>
+          <li>ما التغيير البسيط الذي تستطيع البدء به اليوم؟</li>
+        </ol>
+      </section>
+
+      <!-- الأزرار -->
+      <div class="hc-actions">
+        <button type="button" class="hc-btn hc-btn-main" id="hcCopy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>نسخ ملخص النتائج</button>
+        <button type="button" class="hc-btn" id="hcReset"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>إعادة ضبط الحاسبة</button>
+        <span class="hc-status" id="hcStatus" role="status" aria-live="polite"></span>
       </div>
+      <p class="hc-privacy">تجري الحسابات في جهازك فقط؛ لا تُحفظ مدخلاتك ولا تُرسل إلى أي جهة.</p>
+
+      <!-- دليل الموجّه -->
+      <details class="hc-guide">
+        <summary><span>كيف توظّف هذه الأداة إرشاديًا؟</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="hc-guide-body">
+          <h3>الهدف التربوي</h3>
+          <p>أن ينتقل الطالب من الإحساس العابر بالوقت إلى رؤية أثره المتراكم، فيقيّم عاداته بنفسه في ضوء ما تحققه له وما يريده لحياته، ويختار تغييرًا صغيرًا يملكه. الأداة لا تُصدر حكمًا على العادة، بل تفتح بابًا للحوار حول المعنى والاختيار.</p>
+
+          <h3>الفئة العمرية المناسبة</h3>
+          <p>طلاب المرحلتين المتوسطة والثانوية (من ١٢ إلى ١٨ سنة تقريبًا)، ويستفيد منها أولياء الأمور والموجّهون مع أبنائهم وطلابهم. يُستحسن مع طلاب المتوسطة أن يساعدهم الموجّه في تقدير المدة اليومية بواقعية.</p>
+
+          <h3>في جلسة فردية</h3>
+          <ol>
+            <li>ابدأ بسؤال مفتوح: «ما العادة التي تأخذ من يومك أكثر مما تتوقع؟»، ودع الطالب يختارها بنفسه.</li>
+            <li>اطلب منه تقدير المدة وعدد الأيام بصدق، دون تعليق أو تصحيح.</li>
+            <li>اقرآ النتائج معًا، وتوقّف عند رقم السنة والأيام الكاملة، واسأله: «ما أول ما خطر لك؟».</li>
+            <li>انتقلا إلى «ماذا لو غيّرت شيئًا بسيطًا؟»، واترك له تحديد الدقائق والبديل.</li>
+            <li>اختما بسؤال واحد من أسئلة التأمل يختاره هو، واتفقا على خطوة صغيرة للأسبوع القادم.</li>
+          </ol>
+
+          <h3>في برنامج جماعي</h3>
+          <ol>
+            <li>اعرض الأداة على الشاشة بمثال عام لا يخص طالبًا بعينه.</li>
+            <li>اطلب من كل طالب أن يجرّبها على جهازه أو يكتب أرقامه في ورقة خاصة به، دون مطالبته بمشاركتها.</li>
+            <li>قسّم الطلاب إلى مجموعات صغيرة لمناقشة أسئلة عامة: «ما العادات التي يصعب تقدير وقتها؟ ولماذا؟».</li>
+            <li>اجمع الأفكار في السبورة: بدائل يمكن أن يمنحها الطلاب ربع ساعة من يومهم.</li>
+            <li>اختم بتحدي الأسبوع (أدناه) بصورة اختيارية.</li>
+          </ol>
+
+          <h3>أسئلة لمناقشة النتائج</h3>
+          <ul>
+            <li>أيّ رقم فاجأك أكثر؟ ولماذا؟</li>
+            <li>لو عاد إليك هذا الوقت كاملًا، فبماذا تملؤه؟</li>
+            <li>متى تمارس هذه العادة غالبًا؟ وماذا تشعر قبلها وبعدها؟</li>
+            <li>ما الذي يجعل تغيير عادة صغيرة أسهل من تغيير عادة كبيرة؟</li>
+            <li>من يمكن أن يعينك على التغيير الذي اخترته؟</li>
+          </ul>
+
+          <h3>نشاط متابعة لمدة أسبوع</h3>
+          <p>«أسبوع الربع ساعة»: يختار الطالب عادة واحدة، ويقتطع منها مدة صغيرة (١٠ إلى ١٥ دقيقة) في كل يوم ممارسة، ويمنحها للبديل الذي اختاره في الأداة. يسجّل كل يوم في جدول بسيط من ثلاثة أعمدة: «هل اقتطعتُ الوقت؟»، «ماذا فعلت به؟»، «كيف كان شعوري؟». وفي نهاية الأسبوع يلتقي الموجّه بالطالب، أو بالمجموعة، ليتأملوا التجربة ويقرروا الاستمرار أو التعديل. المهم هنا الملاحظة والتعلّم، لا الكمال.</p>
+        </div>
+      </details>
+
+      <p class="hc-motto">«نرى المعنى لنفهم الإنسان»</p>
     </div>
 
     <footer class="tool-foot"><a href="index.html#interactive-tools"><span aria-hidden="true">→</span> العودة إلى موارد الموجّه الطلابي</a></footer>
@@ -458,6 +786,214 @@ h1,h2,p,figure,blockquote{margin:0}
     if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(mail).then(done,fallback);}else{fallback();}
     function fallback(){var t=document.createElement('textarea');t.value=mail;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');done();}catch(e){}document.body.removeChild(t);}
   });
+})();
+</script>
+<script>
+/* حاسبة ثمن العادة — تعمل محليًا في المتصفح، ولا تحفظ المدخلات ولا ترسلها. */
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id);};
+  var DEFAULTS={habit:'تصفح وسائل التواصل الاجتماعي',minutes:60,days:7,cut:15,alt:'القراءة',range:'five'};
+  var nf=new Intl.NumberFormat('ar-SA-u-nu-arab',{maximumFractionDigits:1});
+  var nf0=new Intl.NumberFormat('ar-SA-u-nu-arab',{maximumFractionDigits:0});
+
+  // ===== المعادلات (القيم الدقيقة؛ التقريب عند العرض فقط) =====
+  function calc(minutes,days){
+    var week=minutes*days/60;
+    var year=week*52;
+    return {week:week,month:week*52/12,year:year,days:year/24,five:year*5};
+  }
+
+  // ===== التنسيق والعدد العربي =====
+  function round(v){return v<10?Math.round(v*10)/10:Math.round(v);}
+  function fmt(v){var r=round(v);return r<10?nf.format(r):nf0.format(r);}
+  // صيغة المعدود: [مفرد، مثنى، جمع ٣-١٠، تمييز ١١ فما فوق]
+  function unit(v,f){
+    var r=round(v);
+    if(r!==Math.floor(r))return f[0];
+    if(r===1)return f[0];
+    if(r===2)return f[1];
+    if(r>=3&&r<=10)return f[2];
+    return f[3];
+  }
+  var H=['ساعة','ساعتان','ساعات','ساعة'],D=['يوم','يومان','أيام','يومًا'],M=['دقيقة','دقيقتان','دقائق','دقيقة'];
+  function q(v,f){return fmt(v)+' '+unit(v,f);}            // «٧ ساعات»
+  function minutesText(m){
+    if(m<60)return q(m,M);
+    var h=Math.floor(m/60),r=m%60,hs=h===1?'ساعة':h===2?'ساعتان':nf0.format(h)+' '+unit(h,H);
+    return r?hs+' و'+q(r,M):(h===1?'ساعة واحدة':hs);
+  }
+  // «يوم كامل، يومان كاملان، ٥ أيام كاملة، ١٥ يومًا كاملًا، ٢٫٥ يوم كامل»
+  function daysFull(v){var r=round(v),u=unit(v,D);var adj=(r===Math.floor(r)&&r>=3&&r<=10)?'كاملة':(u==='يومان'?'كاملان':(u==='يومًا'?'كاملًا':'كامل'));return (r===2&&r===Math.floor(r)?'يومان':q(v,D))+' '+adj;}
+  function daysText(d){return d===1?'يوم واحد':d===2?'يومان':d===7?'كل أيام الأسبوع':nf0.format(d)+' أيام';}
+
+  // ===== الحالة =====
+  var form=$('hcForm'),minEl=$('hcMin'),daysEl=$('hcDays'),cutEl=$('hcCut'),altEl=$('hcAlt');
+  var otherWrap=$('hcOtherWrap'),otherEl=$('hcOther'),altOtherWrap=$('hcAltOtherWrap'),altOtherEl=$('hcAltOther');
+  var chartRange=DEFAULTS.range;
+
+  function habitName(){
+    var c=form.querySelector('input[name="habit"]:checked');
+    if(!c)return 'عادتك';
+    if(c.value==='other'){var t=otherEl.value.trim();return t||'عادتك';}
+    return c.value;
+  }
+  function altName(){
+    if(altEl.value==='other'){var t=altOtherEl.value.trim();return t||'العادة البديلة';}
+    return altEl.value;
+  }
+  function setText(id,t){var e=$(id);if(e.textContent!==t)e.textContent=t;}
+  function setAll(sel,t){var l=document.querySelectorAll(sel);for(var i=0;i<l.length;i++)l[i].textContent=t;}
+  function fill(r){var p=(r.value-r.min)/(r.max-r.min)*100;r.style.setProperty('--fill',(isFinite(p)?p:0)+'%');}
+
+  // ===== التحديث =====
+  var liveTimer;
+  function update(){
+    var m=+minEl.value,d=+daysEl.value;
+    // الاقتطاع بين صفر ومدة الممارسة
+    if(+cutEl.max!==m){cutEl.max=m;}
+    if(+cutEl.value>m)cutEl.value=m;
+    var c=+cutEl.value;
+    var name=habitName(),alt=altName();
+
+    otherWrap.hidden=form.querySelector('input[name="habit"]:checked').value!=='other';
+    altOtherWrap.hidden=altEl.value!=='other';
+    // تعطيل اختيار العادة نفسها بديلًا
+    for(var i=0;i<altEl.options.length;i++){var o=altEl.options[i];o.disabled=(o.value!=='other'&&o.value===name);}
+    if(altEl.selectedOptions[0]&&altEl.selectedOptions[0].disabled){altEl.value=(name==='القراءة')?'تعلم مهارة جديدة':'القراءة';alt=altName();}
+
+    setText('hcMinOut',minutesText(m)); minEl.setAttribute('aria-valuetext',minutesText(m));
+    setText('hcDaysOut',daysText(d)); daysEl.setAttribute('aria-valuetext',daysText(d));
+    setText('hcCutOut',c?minutesText(c):'لا شيء'); cutEl.setAttribute('aria-valuetext',c?minutesText(c):'صفر دقيقة');
+    setText('hcCutMax',minutesText(m));
+    fill(minEl);fill(daysEl);fill(cutEl);
+    setAll('.hc-habit-name',name); setAll('.hc-alt-name',alt);
+
+    var R=calc(m,d),I=calc(c,d);
+    setText('rWeek',fmt(R.week));setText('rWeekU',unit(R.week,H));
+    setText('rMonth',fmt(R.month));setText('rMonthU',unit(R.month,H));
+    setText('rYear',fmt(R.year));setText('rYearU',unit(R.year,H));
+    setText('rDays',fmt(R.days));setText('rDaysU',unit(R.days,D));
+    setText('r5',fmt(R.five));setText('r5U',unit(R.five,H));
+    setText('iWeek',fmt(I.week));setText('iWeekU',unit(I.week,H));
+    setText('iMonth',fmt(I.month));setText('iMonthU',unit(I.month,H));
+    setText('iYear',fmt(I.year));setText('iYearU',unit(I.year,H));
+
+    // المقارنة
+    var share=m?c/m:0, keep=R.year-I.year;
+    $('barNow').innerHTML='<span class="a" style="flex-basis:100%">'+q(R.year,H)+'</span>';
+    $('barNow').setAttribute('aria-label','الآن: '+q(R.year,H)+' في السنة لـ'+name);
+    $('barNew').innerHTML='<span class="a" style="flex-basis:'+((1-share)*100)+'%">'+(1-share>=.22?q(keep,H):'')+'</span><span class="b" style="flex-basis:'+(share*100)+'%">'+(share>=.22?q(I.year,H):'')+'</span>';
+    $('barNew').setAttribute('aria-label','المقترح: '+q(keep,H)+' لـ'+name+'، و'+q(I.year,H)+' لـ'+alt+' في السنة');
+    var t;
+    if(!c){t='حرّك شريط الاقتطاع لترى كيف يمكن أن يتوزع الوقت نفسه بين «'+name+'» و«'+alt+'». القرار في النهاية لك.';}
+    else if(c===m){t='بهذا الاختيار تمنح «'+alt+'» كامل الوقت الذي كنت تمنحه لـ«'+name+'»: '+q(I.year,H)+' في السنة.';}
+    else{t='باقتطاع '+minutesText(c)+' فقط في كل يوم ممارسة، تمنح «'+alt+'» نحو '+q(I.year,H)+' في السنة، ويبقى لـ«'+name+'» '+q(keep,H)+'. القرار لك، والمهم أن يكون عن وعي.';}
+    setText('hcCmpText',t);
+
+    drawChart(R);
+    clearTimeout(liveTimer);
+    liveTimer=setTimeout(function(){setText('hcLive','في السنة: '+q(R.year,H)+'، أي نحو '+daysFull(R.days)+'.');},600);
+  }
+
+  // ===== الرسم البياني (SVG داخلي بلا مكتبات) =====
+  var chart=$('hcChart'),tip=document.createElement('div');
+  tip.className='hc-tip';tip.hidden=true;tip.setAttribute('aria-hidden','true');
+  function nice(max){
+    if(max<=0)return 1;
+    var e=Math.pow(10,Math.floor(Math.log10(max))),f=max/e;
+    var n=f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10;
+    return n*e;
+  }
+  function drawChart(R){
+    var pts=[],i;
+    if(chartRange==='year'){for(i=1;i<=12;i++)pts.push({lab:'بعد '+(i===1?'شهر':i===2?'شهرين':nf0.format(i)+(i<=10?' أشهر':' شهرًا')),short:nf0.format(i),v:R.month*i});}
+    else{for(i=1;i<=5;i++)pts.push({lab:i===1?'نهاية السنة الأولى':'نهاية السنة '+['','','الثانية','الثالثة','الرابعة','الخامسة'][i],short:'السنة '+nf0.format(i),v:R.year*i});}
+    var W=Math.round(Math.max(300,Math.min(720,chart.clientWidth||720))),Hh=W<480?240:300,padT=28,padB=36,padR=4,padL=W<480?44:52,iw=W-padL-padR,ih=Hh-padT-padB;
+    var max=nice(pts[pts.length-1].v),ticks=4;
+    var s='<svg viewBox="0 0 '+W+' '+Hh+'" role="group" aria-labelledby="hcChartTitle"><g class="grid" aria-hidden="true">';
+    for(i=0;i<=ticks;i++){
+      var yv=max/ticks*i,y=padT+ih-ih*yv/max;
+      s+='<line x1="'+padL+'" x2="'+(W-padR)+'" y1="'+y+'" y2="'+y+'"/><text x="'+(padL-8)+'" y="'+(y+4)+'" text-anchor="end">'+nf0.format(Math.round(yv))+'</text>';
+    }
+    s+='<text x="'+(padL-8)+'" y="12" text-anchor="end">ساعة</text></g>';
+    var n=pts.length,slot=iw/n,bw=Math.min(slot*0.56,72);
+    for(i=0;i<n;i++){
+      var p=pts[i],h=Math.max(ih*p.v/max,1.5);
+      // الزمن يجري من اليمين إلى اليسار
+      var cx=W-padR-slot*(i+0.5),x=cx-bw/2,y2=padT+ih-h;
+      var label=p.lab+': '+q(p.v,H)+(chartRange==='five'?' ('+daysFull(p.v/24)+')':'');
+      s+='<g class="bar'+(i===n-1?' last':'')+'" tabindex="0" role="img" aria-label="'+label+'" data-i="'+i+'">'+
+         '<rect class="hit" x="'+(cx-slot/2+2)+'" y="'+padT+'" width="'+(slot-4)+'" height="'+ih+'" rx="6"/>'+
+         '<rect class="b" x="'+x+'" y="'+y2+'" width="'+bw+'" height="'+h+'" rx="5"/>';
+      if(chartRange==='five'||i%3===2||n<=6)s+='<text class="vl" aria-hidden="true" x="'+cx+'" y="'+(y2-8)+'" text-anchor="middle">'+fmt(p.v)+'</text>';
+      s+='<text class="xl" aria-hidden="true" x="'+cx+'" y="'+(Hh-12)+'" text-anchor="middle">'+p.short+'</text></g>';
+    }
+    s+='</svg>';
+    chart.innerHTML=s;chart.appendChild(tip);tip.hidden=true;
+    chart._pts=pts;chart._R=R;
+  }
+  function showTip(g){
+    var i=+g.getAttribute('data-i'),p=chart._pts[i];if(!p)return;
+    var b=g.querySelector('rect.b').getBoundingClientRect(),c=chart.getBoundingClientRect();
+    tip.innerHTML=p.lab+'<br><b>'+q(p.v,H)+'</b>'+(chartRange==='five'?' · نحو '+daysFull(p.v/24):'');
+    tip.hidden=false;
+    var x=b.left+b.width/2-c.left,y=b.top-c.top-10;
+    var half=tip.offsetWidth/2;x=Math.max(half,Math.min(c.width-half,x));
+    tip.style.left=x+'px';tip.style.top=Math.max(tip.offsetHeight,y)+'px';
+  }
+  function hideTip(){tip.hidden=true;}
+  chart.addEventListener('mouseover',function(e){var g=e.target.closest('.bar');if(g)showTip(g);});
+  chart.addEventListener('mouseleave',hideTip);
+  chart.addEventListener('focusin',function(e){var g=e.target.closest('.bar');if(g)showTip(g);});
+  chart.addEventListener('focusout',hideTip);
+  chart.addEventListener('click',function(e){var g=e.target.closest('.bar');if(g)showTip(g);});
+
+  var segs=document.querySelectorAll('.hc-seg-btn');
+  function setRange(r){chartRange=r;for(var i=0;i<segs.length;i++)segs[i].setAttribute('aria-pressed',segs[i].getAttribute('data-range')===r?'true':'false');}
+  for(var k=0;k<segs.length;k++)segs[k].addEventListener('click',function(){setRange(this.getAttribute('data-range'));update();});
+
+  // ===== الأحداث =====
+  form.addEventListener('submit',function(e){e.preventDefault();});
+  form.addEventListener('input',update);form.addEventListener('change',update);
+  cutEl.addEventListener('input',update);
+  altEl.addEventListener('change',function(){update();if(altEl.value==='other')altOtherEl.focus();});
+  altOtherEl.addEventListener('input',update);
+  form.addEventListener('change',function(e){if(e.target.name==='habit'&&e.target.value==='other')otherEl.focus();});
+  var rzT,lastW=0;window.addEventListener('resize',function(){hideTip();clearTimeout(rzT);rzT=setTimeout(function(){var w=chart.clientWidth;if(w!==lastW&&chart._R){lastW=w;drawChart(chart._R);}},150);});
+
+  // ===== إعادة الضبط =====
+  var status=$('hcStatus'),stTimer;
+  function say(t){status.textContent=t;clearTimeout(stTimer);stTimer=setTimeout(function(){status.textContent='';},3500);}
+  $('hcReset').addEventListener('click',function(){
+    form.querySelector('input[name="habit"][value="'+DEFAULTS.habit+'"]').checked=true;
+    otherEl.value='';altOtherEl.value='';
+    minEl.value=DEFAULTS.minutes;daysEl.value=DEFAULTS.days;
+    cutEl.max=DEFAULTS.minutes;cutEl.value=DEFAULTS.cut;altEl.value=DEFAULTS.alt;
+    setRange(DEFAULTS.range);update();say('أُعيد ضبط الحاسبة.');
+  });
+
+  // ===== نسخ الملخص =====
+  function summary(){
+    var m=+minEl.value,d=+daysEl.value,c=+cutEl.value,R=calc(m,d),I=calc(c,d),name=habitName(),alt=altName();
+    var L=['حاسبة ثمن العادة','العادة: '+name,'المدة: '+minutesText(m)+' في يوم الممارسة، '+daysText(d)+(d===7?'':' في الأسبوع'),'',
+      '• في الأسبوع: '+q(R.week,H),
+      '• في الشهر (متوسط): '+q(R.month,H),
+      '• في السنة: '+q(R.year,H)+' (نحو '+daysFull(R.days)+')',
+      '• خلال خمس سنوات: '+q(R.five,H)];
+    if(c){L.push('','ماذا لو غيّرت شيئًا بسيطًا؟','باقتطاع '+minutesText(c)+' في كل يوم ممارسة لصالح «'+alt+'»:',
+      '• أسبوعيًا: '+q(I.week,H)+' · شهريًا: '+q(I.month,H)+' · سنويًا: '+q(I.year,H));}
+    L.push('','الأرقام تقديرية، وتفترض استمرار العادة بالمعدل نفسه.','«نرى المعنى لنفهم الإنسان»','alsaml.com/habit-cost');
+    return L.join('\n');
+  }
+  $('hcCopy').addEventListener('click',function(){
+    var t=summary();
+    function done(){say('نُسخ الملخص ✓');}
+    function fallback(){var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}document.body.removeChild(a);ok?done():say('تعذّر النسخ، جرّب مرة أخرى.');}
+    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,fallback);}else{fallback();}
+  });
+
+  update();
 })();
 </script>
 </body>
