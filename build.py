@@ -2,7 +2,7 @@
 """يولّد صفحات المقالات من content/articles و templates/article.html.
 التشغيل:  python3 build.py            (يكتب الصفحات في جذر المستودع)
           python3 build.py --check    (يتحقق دون كتابة، ويفشل إن اختلف شيء)"""
-import json, os, sys, glob
+import re, json, os, sys, glob
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
@@ -61,11 +61,46 @@ def fill(tpl, values):
         tpl = tpl.replace('{{' + k + '}}', v)
     return tpl
 
+def inline(t):
+    t = esc_text(t)
+    t = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', t)
+    t = re.sub(r'(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)', r'<em>\1</em>', t)
+    return t
+
+def esc_text(t):
+    return t.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+
+def render_body(blocks):
+    I = '      '
+    out = []
+    for b in blocks:
+        t = b['type']
+        if t == 'paragraph':
+            for para in [x for x in b['text'].strip().split('\n\n') if x.strip()]:
+                out.append(I + '<p>' + inline(para.strip().replace('\n', ' ')) + '</p>')
+        elif t == 'heading':
+            out.append(I + '<h2>' + inline(b['text']) + '</h2>')
+        elif t in ('rule', 'closing'):
+            out.append(I + '<p class="' + t + '">' + inline(b['text']) + '</p>')
+        elif t in ('chips', 'chain', 'plain'):
+            tag, cls = {'chips': ('ul', 'chips'), 'chain': ('ol', 'chips chain'), 'plain': ('ul', 'plain')}[t]
+            out.append(I + '<' + tag + ' class="' + cls + '">' + ''.join('<li>' + inline(i) + '</li>' for i in b['items']) + '</' + tag + '>')
+        elif t == 'verse':
+            out.append(I + '<blockquote class="verse"><p><span>' + esc_text(b['first']) + '</span><span>' + esc_text(b['second']) + '</span></p></blockquote>')
+        elif t == 'quote':
+            if b.get('cite'):
+                out.append(I + '<blockquote>\n' + I + '  <p>' + inline(b['text']) + '</p>\n' + I + '  <cite>' + esc_text(b['cite']) + '</cite>\n' + I + '</blockquote>')
+            else:
+                out.append(I + '<blockquote><p>' + inline(b['text']) + '</p></blockquote>')
+        else:
+            raise SystemExit('نوع كتلة غير معروف: ' + t)
+    return '\n'.join(out)
+
 def load_articles():
     items = []
     for jf in glob.glob(os.path.join(ROOT, 'content', 'articles', '*.json')):
         meta = json.loads(read(jf))
-        meta['_body'] = read(jf[:-5] + '.body.html')
+        meta['_body'] = render_body(meta['body'])
         if meta.get('status', 'published') == 'published':
             items.append(meta)
     items.sort(key=lambda m: (m.get('published', ''), -m.get('order', 0)), reverse=True)

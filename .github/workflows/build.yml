@@ -1,0 +1,20 @@
+name: توليد صفحات الموقع
+on:
+  push:
+    branches: [main]
+    paths: ['content/**', 'templates/**', 'build.py']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 build.py
+      - name: حفظ الصفحات المولَّدة
+        run: |
+          git config user.name "site-builder"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "توليد الصفحات من المحتوى"
+          git push
