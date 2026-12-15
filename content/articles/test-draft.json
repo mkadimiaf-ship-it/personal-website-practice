@@ -1,0 +1,26 @@
+{
+  "slug": "test-draft",
+  "title": "تجربة مقال العنوان",
+  "lead": "تجربة مقال العنوان الفرعي",
+  "description": "تجربة مقال الوصف المختصر لمحركات البحث",
+  "excerpt": "نبذة تظهر في بطاقة المقال",
+  "axis": "المفاهيم",
+  "read_time": "3 دقائق للقراءة",
+  "published": "2026-12-14",
+  "order": 0,
+  "status": "published",
+  "cover": {
+    "src": "/images/albayt-siyaqan.avif",
+    "alt": "غرفة مع إطلالة شباك فيها عبارة البيت بوصفه سياقاً مشكلا للنفس",
+    "width": 1200,
+    "height": 800,
+    "wide": true
+  },
+  "body": [
+    {
+      "type": "quote",
+      "text": "نص لعرض النشر",
+      "cite": ""
+    }
+  ]
+}
