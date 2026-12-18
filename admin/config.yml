@@ -31,7 +31,8 @@ collections:
       - { name: lead, label: العنوان الفرعي (سطر تحت العنوان), widget: string }
       - { name: description, label: الوصف المختصر لمحركات البحث, widget: text, hint: 'جملتان تقريبًا' }
       - { name: excerpt, label: نبذة تظهر في بطاقة المقال, widget: text }
-      - { name: axis, label: التصنيف, widget: select, options: [المفاهيم, التطبيق], hint: "التصنيف الذي يظهر فوق العنوان" }
+      - { name: axis, label: القسم, widget: select, options: [أصول علم النفس, الإنسان والسلوك, التوجيه والإرشاد], hint: "القسم الرئيس الذي تظهر تحته المقالة" }
+      - { name: topic, label: الفرع, widget: select, options: [المعرفة النفسية, التراث الإسلامي, بناء المفاهيم ومناهج فهم الإنسان, العادات, الإرادة, الدافعية, المعنى وأثر السياق, الممارسات الإرشادية, فهم الحالات الطلابية والمهارات المهنية], hint: "اختر فرعًا من فروع القسم نفسه — أصول علم النفس: المعرفة النفسية، التراث الإسلامي، بناء المفاهيم ومناهج فهم الإنسان · الإنسان والسلوك: العادات، الإرادة، الدافعية، المعنى وأثر السياق · التوجيه والإرشاد: الممارسات الإرشادية، فهم الحالات الطلابية والمهارات المهنية" }
       - { name: read_time, label: زمن القراءة, widget: string, hint: 'بهذه الصيغة: ٣ دقائق للقراءة' }
       - { name: published, label: تاريخ النشر, widget: datetime, date_format: 'YYYY-MM-DD', time_format: false, picker_utc: false, format: 'YYYY-MM-DD' }
       - { name: order, label: الترتيب عند تساوي التاريخ, widget: hidden, default: 0 }
