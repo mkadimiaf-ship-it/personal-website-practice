@@ -591,6 +591,8 @@ h1,h2,p,figure,blockquote{margin:0}
   openBio();
   window.addEventListener('hashchange',openBio);
   document.addEventListener('click',function(e){var a=e.target.closest('a[href="#about"]');if(a&&bio)bio.open=true;});
+  // إغلاق النبذة وحذف #about من الرابط عند الضغط على «الرئيسية»
+  document.addEventListener('click',function(e){var a=e.target.closest('a[href="#top"]');if(!a)return;if(bio)bio.open=false;if(location.hash){e.preventDefault();history.replaceState(null,'',location.pathname+location.search);window.scrollTo({top:0,behavior:'smooth'});}});
 
   var btn=document.getElementById('copyMail'),status=document.getElementById('copyStatus');
   btn.addEventListener('click',function(){
