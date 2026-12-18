@@ -13,7 +13,7 @@ def read(path):
     with open(path, encoding='utf-8') as f:
         return f.read()
 
-def render_article(tpl, meta, body):
+def render_article(tpl, meta, body, site=None, related=None):
     c = meta['cover']
     values = {
         'title': esc(meta['title']),
@@ -27,6 +27,9 @@ def render_article(tpl, meta, body):
         'cover_height': str(c['height']),
         'cover_wide': ' wide' if c.get('wide') else '',
         'body_html': body,
+        'date': ar_date(meta.get('published', '')),
+        'axis_icon': axis_icon(site, meta['axis']) if site else '',
+        'related_html': related_card(related),
     }
     out = tpl
     for k, v in values.items():
@@ -44,6 +47,32 @@ def count_text(n):
     if n == 1: return 'مقالة واحدة'
     if n == 2: return 'مقالتان'
     return ar(n) + (' مقالات' if n <= 10 else ' مقالة')
+
+MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
+
+def ar_date(iso):
+    try:
+        y, m, d = (int(x) for x in iso[:10].split('-'))
+        return ar(d) + ' ' + MONTHS[m - 1] + ' ' + ar(y)
+    except (ValueError, IndexError):
+        return ''
+
+def axis_icon(site, axis):
+    return site['axis_icons'].get(axis, next(iter(site['axis_icons'].values())))
+
+def pick_related(meta, arts):
+    others = [m for m in arts if m['slug'] != meta['slug']]
+    same = [m for m in others if m['axis'] == meta['axis']]
+    return (same or others or [None])[0]
+
+def related_card(m):
+    if not m:
+        return ''
+    return ('      <a class="related" href="' + m['slug'] + '.html">\n'
+            '        <small>' + esc(m['axis']) + ' · مقال مرتبط</small>\n'
+            '        <b>' + esc(m['title']) + '</b>\n'
+            '        <span>اقرأ · ' + esc(m['read_time'].replace(' للقراءة', '')) + ' ←</span>\n'
+            '      </a>')
 
 def card(meta, site):
     icon = site['axis_icons'].get(meta['axis'], next(iter(site['axis_icons'].values())))
@@ -112,7 +141,7 @@ def outputs():
     out = {}
     tpl = read(os.path.join(ROOT, 'templates', 'article.html'))
     for m in arts:
-        out[m['slug'] + '.html'] = render_article(tpl, m, m['_body'])
+        out[m['slug'] + '.html'] = render_article(tpl, m, m['_body'], site, pick_related(m, arts))
     common = {'n_articles': ar(len(arts)), 'articles_count_text': count_text(len(arts))}
     out['articles.html'] = fill(read(os.path.join(ROOT, 'templates', 'articles.html')),
         dict(common, article_cards=''.join(card(m, site) for m in arts)))
