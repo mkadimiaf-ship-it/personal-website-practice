@@ -309,30 +309,63 @@ h1,h2,p,figure,blockquote{margin:0}
   .promo-text strong{font-size:18px}
 }
 
-/* ===== صفحة المقالة ===== */
-.post{display:block}
-.post .page-head{max-width:720px;margin-inline:auto;padding-bottom:24px}
-.post-meta{display:flex;gap:8px;align-items:center;color:var(--teal);font-size:.95rem;margin:0 0 10px}
-.post-meta .dot{color:var(--muted)}
-.post-cover{margin:12px auto 44px;max-width:420px}
-.post-cover img{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 12px 32px rgba(19,52,59,.14)}
-.post-body{max-width:720px;margin:0 auto;font-size:1.15rem;line-height:2.1;color:var(--text)}
-.post-body p{margin:0 0 1.2em}
+/* ===== صفحة المقالة: عمود قراءة واحد ٦٨٠ بكسل ===== */
+.post{display:block;padding-top:24px}
+.post .page-head,.post-cover,.post-body,.post-end{max-width:680px;margin-inline:auto}
+.post .page-head{gap:0;padding-bottom:0}
+.post .crumbs{margin-bottom:12px}
+.post-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:500;line-height:1.5;margin:0 0 12px}
+.post-meta .axis{display:inline-flex;align-items:center;gap:6px;color:var(--teal)}
+.post-meta .dot,.post-meta .kind{color:var(--muted)}
+.post .page-head h1{margin:0 0 16px;font-size:36px;line-height:1.3;font-weight:600;color:var(--ink)}
+.post .lead{font-size:17px;line-height:1.7;color:var(--muted);margin:0 0 24px}
+.byline{display:flex;align-items:center;gap:12px;padding-bottom:24px;margin-bottom:32px;border-bottom:1px solid var(--line)}
+.byline .av{width:44px;height:44px;flex-shrink:0;border-radius:50%;overflow:hidden;background:var(--mist)}
+.byline .av img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
+.byline b{display:block;font-size:15px;font-weight:600;color:var(--ink);line-height:1.5}
+.byline small{display:block;font-size:13px;font-weight:500;color:var(--muted);line-height:1.5}
+.post-cover{margin-top:0;margin-bottom:40px}
+.post-cover:not(.wide){max-width:420px}
+.post-cover img{display:block;width:100%;height:auto;border-radius:6px}
+.post-body{font-family:var(--serif);font-size:20px;line-height:1.9;color:var(--text)}
+.post-body p{margin:0 0 20px}
+.post-body h2{margin:48px 0 16px;font-family:var(--sans);font-size:28px;line-height:1.35;font-weight:600;color:var(--ink)}
 .post-body strong{color:var(--ink)}
-.post-body blockquote{margin:1.6em 0;padding:20px 26px;background:var(--mist);border-inline-start:4px solid var(--amber);border-radius:10px;font-family:var(--serif);font-size:1.3rem;line-height:2;color:var(--ink)}
+.post-body a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.post-body blockquote{margin:36px 0;padding-inline-start:20px;border-inline-start:3px solid var(--amber);font-family:var(--serif);font-size:23px;line-height:1.8;color:var(--ink)}
 .post-body blockquote p{margin:0}
-.post-body blockquote cite{display:block;margin-top:10px;font-family:var(--sans);font-size:.92rem;font-style:normal;color:var(--muted)}
-.post-body .chips{list-style:none;padding:0;margin:0 0 1.2em;display:flex;flex-wrap:wrap;gap:10px}
-.post-body .chips li{background:#fff;border:1px solid var(--line-2);border-radius:999px;padding:4px 16px;font-size:1rem;color:var(--ink)}
-.post-body .chain li+li::before{content:"←";margin-inline-end:10px;color:var(--amber);font-weight:700}
+.post-body blockquote cite{display:block;margin-top:8px;font-family:var(--sans);font-size:13px;font-weight:500;font-style:normal;color:var(--muted)}
+.post-body .chips{list-style:none;padding:0;margin:0 0 20px;display:flex;flex-wrap:wrap;gap:10px;font-family:var(--sans)}
+.post-body .chips li{background:#fff;border:1px solid var(--line-2);border-radius:999px;padding:4px 16px;font-size:15px;line-height:1.7;color:var(--ink)}
+.post-body .chain li+li::before{content:"←";margin-inline-end:10px;color:var(--amber);font-weight:600}
 .post-body .chain li{background:var(--mist)}
-.post-body .rule{margin:1.4em 0;padding:16px 22px;border:1px solid var(--line-2);border-radius:12px;font-weight:600;color:var(--ink);background:#fff}
-.post-body ul.plain{margin:0 0 1.2em;padding-inline-start:1.4em}
-.post-body .closing{font-family:var(--serif);font-size:1.35rem;color:var(--ink);margin-top:1.6em}
-.post-cover.wide{max-width:720px}
+.post-body .rule{margin:28px 0;padding:16px 20px;background:#F7EAD0;border-radius:6px;font-family:var(--sans);font-size:18px;line-height:1.8;font-weight:500;color:var(--ink)}
+.post-body ul.plain{margin:0 0 20px;padding-inline-start:28px}
+.post-body .closing{font-size:23px;line-height:1.8;color:var(--ink);margin-top:32px}
+.post-body blockquote.verse{border:0;padding:0}
 .post-body blockquote.verse p{display:flex;flex-wrap:wrap;justify-content:center;gap:.3em 2.5em;text-align:center}
-.post-foot{max-width:720px;margin:48px auto 0;padding-top:20px;border-top:1px solid var(--line)}
-.post-foot a{color:var(--teal);text-decoration:none;font-weight:600}
+.post-end{margin-top:48px;display:flex;flex-direction:column;gap:32px}
+.bio{display:flex;gap:16px;align-items:flex-start;background:var(--mist);border-radius:6px;padding:20px}
+.bio .av{width:56px;height:56px;flex-shrink:0;border-radius:50%;overflow:hidden;background:#fff}
+.bio .av img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
+.bio h2{margin:0 0 4px;font-size:16px;line-height:1.5;font-weight:600;color:var(--ink)}
+.bio p{margin:0;font-size:15px;line-height:1.7;color:var(--muted)}
+.related{display:flex;flex-direction:column;gap:4px;padding-top:20px;border-top:1px solid var(--line);color:var(--text)}
+.related:hover{color:var(--text)}
+.related small{font-size:13px;font-weight:500;color:var(--teal)}
+.related b{font-size:20px;line-height:1.45;font-weight:600;color:var(--ink);transition:color .15s}
+.related:hover b{color:var(--teal)}
+.related span{font-size:14px;font-weight:500;color:var(--teal)}
+.all-link{font-size:15px;font-weight:600;align-self:flex-start;min-height:44px;display:inline-flex;align-items:center}
+@media (max-width:760px){
+  .post{padding-top:16px}
+  .post .page-head h1{font-size:26px;line-height:1.35}
+  .post .lead{font-size:16px}
+  .post-body{font-size:18px}
+  .post-body h2{font-size:22px;margin-top:40px}
+  .post-body blockquote,.post-body .closing{font-size:20px}
+  .post-cover{margin-bottom:32px}
+}
 </style>
 </head>
 <body>
@@ -372,12 +405,16 @@ h1,h2,p,figure,blockquote{margin:0}
 
 <main id="main">
   <article class="wrap page post" aria-labelledby="page-title">
-    <div class="page-head">
+    <header class="page-head">
       <nav class="crumbs" aria-label="مسار التصفح"><a href="index.html">الرئيسية</a><span class="sep" aria-hidden="true">›</span><a href="articles.html">المقالات</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">مدخلات البنية النفسية</span></nav>
-      <p class="post-meta"><span class="axis">المفاهيم</span><span class="dot">·</span><span>مقالة</span><span class="dot">·</span><span>دقيقتان للقراءة</span></p>
+      <p class="post-meta"><span class="axis"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#2E7D7A" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><circle cx="10" cy="12.25" r="6.25"/><circle cx="10" cy="14.5" r="4"/></svg>المفاهيم</span><span class="dot">·</span><span class="kind">مقالة</span></p>
       <h1 id="page-title">مدخلات البنية النفسية</h1>
       <p class="lead">كيف يتشكّل المعنى لينتج السلوك؟</p>
-    </div>
+      <div class="byline">
+        <span class="av"><img src="photo.jpg" alt="" width="44" height="44" loading="lazy"></span>
+        <span><b>أنس بن عبدالرحمن الصامل</b><small>١٤ ديسمبر ٢٠٢٦ · دقيقتان للقراءة</small></span>
+      </div>
+    </header>
 
     <figure class="post-cover">
       <img src="images/ff0516e1-eb41-4ed7-ab93-af803619e876.avif" alt="غلاف مقالة مدخلات البنية النفسية: رأس إنسان تتصل به رموز النظر والسمع والكلام والمخالطة والمأكل" width="720" height="1080">
@@ -405,7 +442,18 @@ h1,h2,p,figure,blockquote{margin:0}
       <p class="closing">وهنا يبدأ الفهم الحقيقي للإنسان: ليس من أفعاله فقط.. بل ممّا يدخل إليه قبل أن يفعل.</p>
     </div>
 
-    <footer class="post-foot"><a href="articles.html">كل المقالات ←</a></footer>
+    <footer class="post-end">
+      <div class="bio">
+        <span class="av"><img src="photo.jpg" alt="" width="56" height="56" loading="lazy"></span>
+        <div><h2>أنس بن عبدالرحمن الصامل</h2><p>باحث وممارس في الإرشاد النفسي، يكتب عن فهم النفس والسلوك، ويشارك موارد عملية للتوجيه الطلابي.</p></div>
+      </div>
+      <a class="related" href="albayt-siyaqan-lilnafs.html">
+        <small>المفاهيم · مقال مرتبط</small>
+        <b>البيت بوصفه سياقاً مشكّلاً للنفس</b>
+        <span>اقرأ · ٤ دقائق ←</span>
+      </a>
+      <a class="all-link" href="articles.html">كل المقالات ←</a>
+    </footer>
   </article>
 </main>
 
