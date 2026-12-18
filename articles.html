@@ -308,6 +308,21 @@ h1,h2,p,figure,blockquote{margin:0}
   .promo{flex-direction:column;align-items:stretch;padding:24px;gap:14px}
   .promo-text strong{font-size:18px}
 }
+.axes a{display:inline-flex;align-items:center;gap:6px;color:inherit;min-height:28px}
+.axes li:hover{background:var(--mist)}
+.list{border-top:0}
+.list .sec{padding-top:40px}
+.list .sec:first-child{padding-top:0}
+.sec-title{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-bottom:14px;border-bottom:2px solid var(--ink)}
+.sec-title h2{display:flex;align-items:center;gap:10px;font-size:28px;line-height:1.4;font-weight:600;color:var(--ink)}
+.sec-title h2 svg{width:22px;height:22px;flex-shrink:0}
+.sec-title .n{font-size:14px;color:var(--muted);white-space:nowrap}
+.topics{display:flex;gap:8px;flex-wrap:wrap;padding:16px 0 4px;margin:0;list-style:none}
+.topics li{font-size:13px;font-weight:500;color:var(--teal);background:var(--mist);border-radius:999px;padding:4px 12px}
+.topics li.empty{color:var(--muted);background:#fff;border:1px dashed var(--line-2)}
+.list .topic{margin:24px 0 0;font-size:15px;font-weight:600;color:var(--teal);padding-bottom:4px;border-bottom:1px solid var(--line)}
+.soon{padding:20px 0;font-size:15px;color:var(--muted)}
+@media (max-width:760px){.sec-title h2{font-size:22px}.list .sec{padding-top:32px}}
 </style>
 </head>
 <body>
@@ -351,35 +366,51 @@ h1,h2,p,figure,blockquote{margin:0}
       <nav class="crumbs" aria-label="مسار التصفح"><a href="index.html">الرئيسية</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">المقالات</span></nav>
       <h1 id="page-title">المقالات</h1>
       <p class="lead">قراءات في فهم النفس والسلوك، تبدأ من السلوك وتنزل إلى الإنسان: الدافع والمعنى والذات.</p>
-      <p class="sub">٤ مقالات · الأحدث أولًا</p>
-      <div class="axes"><span id="axes-label">المحاور:</span><ul aria-labelledby="axes-label"><li><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="#2E7D7A" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><circle cx="10" cy="12.25" r="6.25"/><circle cx="10" cy="14.5" r="4"/></svg>المفاهيم</li><li><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="#2E7D7A" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/></svg>التطبيق</li><li><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="#2E7D7A" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><circle cx="10" cy="12.25" r="6.25"/></svg>المنهج</li></ul></div>
+      <p class="sub">٤ مقالات في ثلاثة أقسام</p>
+      <div class="axes"><span id="axes-label">الأقسام:</span><ul aria-labelledby="axes-label"><li><a href="#usool-ilm-alnafs"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="#2E7D7A" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><circle cx="10" cy="12.25" r="6.25"/><circle cx="10" cy="14.5" r="4"/></svg>أصول علم النفس</a></li><li><a href="#alinsan-walsuluk"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="#2E7D7A" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><circle cx="10" cy="12.25" r="6.25"/></svg>الإنسان والسلوك</a></li><li><a href="#altawjih-walirshad"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="#2E7D7A" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/></svg>التوجيه والإرشاد</a></li></ul></div>
     </div>
 
     <div class="list" id="articles-list">
-      <a class="card article" href="alkhibra-hijaban.html">
-        <span class="meta"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#2E7D7A" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/></svg><span class="axis">التطبيق</span><span class="kind">· مقالة</span></span>
-        <span class="t">حين تصبح الخبرة حجاباً</span>
-        <span class="excerpt">كيف يمكن لأقوى نقاط الإنسان أن تضيّق عليه خيارات وفرص ممكنة؟ من قصة فادي غندور مع «كريم» إلى المعنى الذي تولّده الخبرة حين تصير عدسة ضيقة للقرار.</span>
-        <span class="read">اقرأ · ٣ دقائق ←</span>
-      </a>
-      <a class="card article" href="albayt-siyaqan-lilnafs.html">
-        <span class="meta"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#2E7D7A" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><circle cx="10" cy="12.25" r="6.25"/><circle cx="10" cy="14.5" r="4"/></svg><span class="axis">المفاهيم</span><span class="kind">· مقالة</span></span>
-        <span class="t">البيت بوصفه سياقاً مشكّلاً للنفس</span>
-        <span class="excerpt">في معنى «الريحانة» و«القهرمانة»: كيف يقوم البيت بمعنيين معاً، السكن والتدبير، وماذا يحدث للنفس حين يختلّ أحدهما؟</span>
-        <span class="read">اقرأ · ٤ دقائق ←</span>
-      </a>
+      <section class="sec" id="usool-ilm-alnafs" aria-labelledby="h-usool-ilm-alnafs">
+        <div class="sec-title"><h2 id="h-usool-ilm-alnafs"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#2E7D7A" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><circle cx="10" cy="12.25" r="6.25"/><circle cx="10" cy="14.5" r="4"/></svg>أصول علم النفس</h2><span class="n">مقالة واحدة</span></div>
+        <ul class="topics" aria-label="فروع أصول علم النفس"><li class="empty">المعرفة النفسية</li><li>التراث الإسلامي</li><li class="empty">بناء المفاهيم</li><li class="empty">مناهج فهم الإنسان</li></ul>
+        <h3 class="topic">التراث الإسلامي</h3>
       <a class="card article" href="usool-ilm-alnafs.html">
-        <span class="meta"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#2E7D7A" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><circle cx="10" cy="12.25" r="6.25"/><circle cx="10" cy="14.5" r="4"/></svg><span class="axis">المفاهيم</span><span class="kind">· مقالة</span></span>
+        <span class="meta"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#2E7D7A" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><circle cx="10" cy="12.25" r="6.25"/><circle cx="10" cy="14.5" r="4"/></svg><span class="axis">أصول علم النفس</span><span class="kind">· التراث الإسلامي</span></span>
         <span class="t">مفهوم أصول علم النفس</span>
         <span class="excerpt">لم يُفرد التراث الإسلامي علماً باسم علم النفس، لكنه قرّر الأصول التي يُفهم بها الإنسان. إلماحة عبر نصوص ابن تيمية والغزالي وابن القيم.</span>
         <span class="read">اقرأ · ٣ دقائق ←</span>
       </a>
+      </section>
+      <section class="sec" id="alinsan-walsuluk" aria-labelledby="h-alinsan-walsuluk">
+        <div class="sec-title"><h2 id="h-alinsan-walsuluk"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#2E7D7A" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><circle cx="10" cy="12.25" r="6.25"/></svg>الإنسان والسلوك</h2><span class="n">٣ مقالات</span></div>
+        <ul class="topics" aria-label="فروع الإنسان والسلوك"><li class="empty">العادات</li><li class="empty">الإرادة</li><li class="empty">الدافعية</li><li>المعنى</li><li>أثر السياق</li></ul>
+        <h3 class="topic">المعنى</h3>
+      <a class="card article" href="alkhibra-hijaban.html">
+        <span class="meta"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#2E7D7A" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><circle cx="10" cy="12.25" r="6.25"/></svg><span class="axis">الإنسان والسلوك</span><span class="kind">· المعنى</span></span>
+        <span class="t">حين تصبح الخبرة حجاباً</span>
+        <span class="excerpt">كيف يمكن لأقوى نقاط الإنسان أن تضيّق عليه خيارات وفرص ممكنة؟ من قصة فادي غندور مع «كريم» إلى المعنى الذي تولّده الخبرة حين تصير عدسة ضيقة للقرار.</span>
+        <span class="read">اقرأ · ٣ دقائق ←</span>
+      </a>
       <a class="card article" href="madkhalat-albinya.html">
-        <span class="meta"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#2E7D7A" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><circle cx="10" cy="12.25" r="6.25"/><circle cx="10" cy="14.5" r="4"/></svg><span class="axis">المفاهيم</span><span class="kind">· مقالة</span></span>
+        <span class="meta"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#2E7D7A" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><circle cx="10" cy="12.25" r="6.25"/></svg><span class="axis">الإنسان والسلوك</span><span class="kind">· المعنى</span></span>
         <span class="t">مدخلات البنية النفسية</span>
         <span class="excerpt">من أين يأتي المعنى الذي يوجّه السلوك؟ قراءة في المنافذ التي يتسرّب منها العالم إلى داخل الإنسان.</span>
         <span class="read">اقرأ · دقيقتان ←</span>
       </a>
+        <h3 class="topic">أثر السياق</h3>
+      <a class="card article" href="albayt-siyaqan-lilnafs.html">
+        <span class="meta"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#2E7D7A" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><circle cx="10" cy="12.25" r="6.25"/></svg><span class="axis">الإنسان والسلوك</span><span class="kind">· أثر السياق</span></span>
+        <span class="t">البيت بوصفه سياقاً مشكّلاً للنفس</span>
+        <span class="excerpt">في معنى «الريحانة» و«القهرمانة»: كيف يقوم البيت بمعنيين معاً، السكن والتدبير، وماذا يحدث للنفس حين يختلّ أحدهما؟</span>
+        <span class="read">اقرأ · ٤ دقائق ←</span>
+      </a>
+      </section>
+      <section class="sec" id="altawjih-walirshad" aria-labelledby="h-altawjih-walirshad">
+        <div class="sec-title"><h2 id="h-altawjih-walirshad"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#2E7D7A" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/></svg>التوجيه والإرشاد</h2><span class="n">لا مقالات</span></div>
+        <ul class="topics" aria-label="فروع التوجيه والإرشاد"><li class="empty">الممارسات الإرشادية</li><li class="empty">فهم الحالات الطلابية</li><li class="empty">المهارات المهنية</li></ul>
+        <p class="soon">لم تُنشر مقالات في هذا القسم بعد.</p>
+      </section>
     </div>
 
     <aside class="author" aria-label="عن الكاتب">

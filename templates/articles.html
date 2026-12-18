@@ -308,6 +308,21 @@ h1,h2,p,figure,blockquote{margin:0}
   .promo{flex-direction:column;align-items:stretch;padding:24px;gap:14px}
   .promo-text strong{font-size:18px}
 }
+.axes a{display:inline-flex;align-items:center;gap:6px;color:inherit;min-height:28px}
+.axes li:hover{background:var(--mist)}
+.list{border-top:0}
+.list .sec{padding-top:40px}
+.list .sec:first-child{padding-top:0}
+.sec-title{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-bottom:14px;border-bottom:2px solid var(--ink)}
+.sec-title h2{display:flex;align-items:center;gap:10px;font-size:28px;line-height:1.4;font-weight:600;color:var(--ink)}
+.sec-title h2 svg{width:22px;height:22px;flex-shrink:0}
+.sec-title .n{font-size:14px;color:var(--muted);white-space:nowrap}
+.topics{display:flex;gap:8px;flex-wrap:wrap;padding:16px 0 4px;margin:0;list-style:none}
+.topics li{font-size:13px;font-weight:500;color:var(--teal);background:var(--mist);border-radius:999px;padding:4px 12px}
+.topics li.empty{color:var(--muted);background:#fff;border:1px dashed var(--line-2)}
+.list .topic{margin:24px 0 0;font-size:15px;font-weight:600;color:var(--teal);padding-bottom:4px;border-bottom:1px solid var(--line)}
+.soon{padding:20px 0;font-size:15px;color:var(--muted)}
+@media (max-width:760px){.sec-title h2{font-size:22px}.list .sec{padding-top:32px}}
 </style>
 </head>
 <body>
@@ -351,12 +366,12 @@ h1,h2,p,figure,blockquote{margin:0}
       <nav class="crumbs" aria-label="مسار التصفح"><a href="index.html">الرئيسية</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">المقالات</span></nav>
       <h1 id="page-title">المقالات</h1>
       <p class="lead">قراءات في فهم النفس والسلوك، تبدأ من السلوك وتنزل إلى الإنسان: الدافع والمعنى والذات.</p>
-      <p class="sub">{{articles_count_text}} · الأحدث أولًا</p>
-      <div class="axes"><span id="axes-label">المحاور:</span><ul aria-labelledby="axes-label"><li><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="#2E7D7A" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><circle cx="10" cy="12.25" r="6.25"/><circle cx="10" cy="14.5" r="4"/></svg>المفاهيم</li><li><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="#2E7D7A" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/></svg>التطبيق</li><li><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="#2E7D7A" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><circle cx="10" cy="12.25" r="6.25"/></svg>المنهج</li></ul></div>
+      <p class="sub">{{articles_count_text}} في ثلاثة أقسام</p>
+      <div class="axes"><span id="axes-label">الأقسام:</span><ul aria-labelledby="axes-label">{{sections_nav}}</ul></div>
     </div>
 
     <div class="list" id="articles-list">
-{{article_cards}}    </div>
+{{article_sections}}    </div>
 
     <aside class="author" aria-label="عن الكاتب">
       <span class="label">كاتب هذه المقالات</span>
