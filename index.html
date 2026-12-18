@@ -533,7 +533,7 @@ h1,h2,p,figure,blockquote{margin:0}
       <div class="about-text">
         <h2 id="about-title">عن أنس</h2>
         <p>باحث في أصول علم النفس.</p>
-        <details class="bio">
+        <details class="bio" id="bio">
           <summary>اقرأ النبذة <span aria-hidden="true">←</span></summary>
           <div class="bio-body">
             <p>أنس بن عبدالرحمن الصامل، متخصص في التوجيه والإرشاد النفسي، تشغلني أسئلة الإنسان والنفس والسلوك، وأجد في التراث الإسلامي مجالًا رحبًا للبحث والنظر في هذه الأسئلة.</p>
@@ -584,6 +584,13 @@ h1,h2,p,figure,blockquote{margin:0}
   drawer.addEventListener('click',function(e){if(e.target.closest('nav a'))closeMenu();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!drawer.hidden){closeMenu();openBtn.focus();}});
   window.addEventListener('resize',function(){if(window.innerWidth>760&&!drawer.hidden)closeMenu();});
+
+  // فتح النبذة كاملة عند الانتقال إلى «عنّي»
+  var bio=document.getElementById('bio');
+  function openBio(){if(bio&&location.hash==='#about')bio.open=true;}
+  openBio();
+  window.addEventListener('hashchange',openBio);
+  document.addEventListener('click',function(e){var a=e.target.closest('a[href="#about"]');if(a&&bio)bio.open=true;});
 
   var btn=document.getElementById('copyMail'),status=document.getElementById('copyStatus');
   btn.addEventListener('click',function(){
