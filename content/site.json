@@ -1,37 +1,31 @@
 {
   "axis_icons": {
     "أصول علم النفس": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#2E7D7A\" stroke-width=\"1.5\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"8.5\"/><circle cx=\"10\" cy=\"12.25\" r=\"6.25\"/><circle cx=\"10\" cy=\"14.5\" r=\"4\"/></svg>",
-    "الإنسان والسلوك": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#2E7D7A\" stroke-width=\"1.5\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"8.5\"/><circle cx=\"10\" cy=\"12.25\" r=\"6.25\"/></svg>",
-    "التوجيه والإرشاد": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#2E7D7A\" stroke-width=\"1.5\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"8.5\"/></svg>"
+    "فهم النفس والسلوك": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#2E7D7A\" stroke-width=\"1.5\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"8.5\"/><circle cx=\"10\" cy=\"12.25\" r=\"6.25\"/></svg>",
+    "بناء النفس والسلوك": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#2E7D7A\" stroke-width=\"1.5\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"8.5\"/></svg>",
+    "معجم علم النفس": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#2E7D7A\" stroke-width=\"1.5\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"8.5\"/><circle cx=\"10\" cy=\"10\" r=\"1.6\" fill=\"#2E7D7A\" stroke=\"none\"/></svg>"
   },
   "card_kind": "· مقالة",
   "sections": [
     {
       "name": "أصول علم النفس",
       "id": "usool-ilm-alnafs",
-      "topics": [
-        "المعرفة النفسية",
-        "التراث الإسلامي",
-        "بناء المفاهيم ومناهج فهم الإنسان"
-      ]
+      "topics": []
     },
     {
-      "name": "الإنسان والسلوك",
-      "id": "alinsan-walsuluk",
-      "topics": [
-        "العادات",
-        "الإرادة",
-        "الدافعية",
-        "المعنى وأثر السياق"
-      ]
+      "name": "فهم النفس والسلوك",
+      "id": "fahm-alnafs-walsuluk",
+      "topics": []
     },
     {
-      "name": "التوجيه والإرشاد",
-      "id": "altawjih-walirshad",
-      "topics": [
-        "الممارسات الإرشادية",
-        "فهم الحالات الطلابية والمهارات المهنية"
-      ]
+      "name": "بناء النفس والسلوك",
+      "id": "bina-alnafs-walsuluk",
+      "topics": []
+    },
+    {
+      "name": "معجم علم النفس",
+      "id": "mujam-ilm-alnafs",
+      "topics": []
     }
   ]
 }

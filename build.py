@@ -19,7 +19,7 @@ def render_article(tpl, meta, body, site=None, related=None):
         'title': esc(meta['title']),
         'description': esc(meta['description']),
         'axis': esc(meta['axis']),
-        'topic': esc(meta.get('topic', '')),
+        'topic_html': ('<span class="dot">·</span><span class="kind">' + esc(meta['topic']) + '</span>') if meta.get('topic') else '',
         'read_time': esc(meta['read_time']),
         'lead': esc(meta['lead']),
         'cover_src': esc(c['src']),
@@ -68,11 +68,15 @@ def pick_related(meta, arts):
     return (same_topic or same or others or [None])[0]
 
 def check_sections(site, arts):
-    """كل مقالة يجب أن تكون في قسم معروف وتحت فرع من فروعه."""
+    """كل مقالة يجب أن تكون في قسم معروف، وتحت فرع من فروعه إن كان للقسم فروع."""
     known = {s['name']: s['topics'] for s in site['sections']}
     for m in arts:
         if m['axis'] not in known:
             raise SystemExit('القسم غير معروف في ' + m['slug'] + ': ' + m['axis'])
+        if not known[m['axis']]:
+            if m.get('topic'):
+                raise SystemExit('القسم «' + m['axis'] + '» بلا فروع، فاحذف الفرع «' + m['topic'] + '» من ' + m['slug'])
+            continue
         if m.get('topic') not in known[m['axis']]:
             raise SystemExit('الفرع «' + str(m.get('topic')) + '» ليس من فروع «' + m['axis'] + '» في ' + m['slug']
                              + '. الفروع: ' + '، '.join(known[m['axis']]))
@@ -84,10 +88,13 @@ def sections_html(site, arts):
         icon = axis_icon(site, sec['name'])
         out.append('      <section class="sec" id="' + sec['id'] + '" aria-labelledby="h-' + sec['id'] + '">\n'
                    '        <div class="sec-title"><h2 id="h-' + sec['id'] + '">' + icon + esc(sec['name']) + '</h2>'
-                   '<span class="n">' + count_text(len(mine)) + '</span></div>\n'
-                   '        <ul class="topics" aria-label="فروع ' + esc(sec['name']) + '">'
-                   + ''.join('<li' + ('' if any(m.get('topic') == t for m in mine) else ' class="empty"') + '>' + esc(t) + '</li>' for t in sec['topics'])
-                   + '</ul>\n')
+                   '<span class="n">' + count_text(len(mine)) + '</span></div>\n')
+        if sec['topics']:
+            out.append('        <ul class="topics" aria-label="فروع ' + esc(sec['name']) + '">'
+                       + ''.join('<li' + ('' if any(m.get('topic') == t for m in mine) else ' class="empty"') + '>' + esc(t) + '</li>' for t in sec['topics'])
+                       + '</ul>\n')
+        else:
+            out.append(''.join(card(m, site) for m in mine))
         for t in sec['topics']:
             group = [m for m in mine if m.get('topic') == t]
             if group:
@@ -96,6 +103,11 @@ def sections_html(site, arts):
             out.append('        <p class="soon">لم تُنشر مقالات في هذا القسم بعد.</p>\n')
         out.append('      </section>\n')
     return ''.join(out)
+
+SECTION_COUNTS = {1: 'قسم واحد', 2: 'قسمين', 3: 'ثلاثة أقسام', 4: 'أربعة أقسام', 5: 'خمسة أقسام', 6: 'ستة أقسام'}
+
+def sections_count_text(n):
+    return SECTION_COUNTS.get(n, ar(n) + ' أقسام')
 
 def sections_nav(site, arts):
     return ''.join('<li><a href="#' + s['id'] + '">' + axis_icon(site, s['name']).replace('width="18" height="18"', 'width="16" height="16"')
@@ -115,7 +127,7 @@ def card(meta, site):
     read = 'اقرأ · ' + meta['read_time'].replace(' للقراءة', '') + ' ←'
     return (
         '      <a class="card article" href="' + meta['slug'] + '.html">\n'
-        '        <span class="meta">' + icon + '<span class="axis">' + esc(meta['axis']) + '</span><span class="kind">· ' + esc(meta.get('topic', '')) + '</span></span>\n'
+        '        <span class="meta">' + icon + '<span class="axis">' + esc(meta['axis']) + '</span>' + ('<span class="kind">· ' + esc(meta['topic']) + '</span>' if meta.get('topic') else '') + '</span>\n'
         '        <span class="t">' + esc(meta['title']) + '</span>\n'
         '        <span class="excerpt">' + esc(meta['excerpt']) + '</span>\n'
         '        <span class="read">' + esc(read) + '</span>\n'
@@ -181,7 +193,8 @@ def outputs():
         out[m['slug'] + '.html'] = render_article(tpl, m, m['_body'], site, pick_related(m, arts))
     common = {'n_articles': ar(len(arts)), 'articles_count_text': count_text(len(arts))}
     out['articles.html'] = fill(read(os.path.join(ROOT, 'templates', 'articles.html')),
-        dict(common, article_sections=sections_html(site, arts), sections_nav=sections_nav(site, arts)))
+        dict(common, article_sections=sections_html(site, arts), sections_nav=sections_nav(site, arts),
+             sections_count_text=sections_count_text(len(site['sections']))))
     out['index.html'] = fill(read(os.path.join(ROOT, 'templates', 'index.html')),
         dict(common, latest_cards=''.join(card(m, site) for m in arts[:3]),
              section_tags=''.join('<li>' + esc(s['name']) + '</li>' for s in site['sections'])))
