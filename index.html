@@ -151,6 +151,14 @@ h1,h2,p,figure,blockquote{margin:0}
 .dl{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-top:4px;border-radius:999px;background:var(--ink);color:#fff;font-size:14px;font-weight:500;transition:background .15s,color .15s}
 .res:hover .dl{background:var(--amber);color:var(--ink)}
 .resources :focus-visible{outline-color:#F7EAD0}
+.res-cat{cursor:default}
+.res-cat:hover{transform:none;box-shadow:0 10px 28px rgba(0,0,0,.18)}
+.res-desc{font-size:15px;line-height:1.7;color:var(--muted);margin:0}
+.res-items{list-style:none;margin:0;padding:12px 0 0;border-top:1px solid var(--mist);display:flex;flex-direction:column;gap:8px;flex-grow:1}
+.res-items li{position:relative;padding-inline-start:16px;font-size:15px;line-height:1.55;font-weight:600;color:var(--ink)}
+.res-items li::before{content:"";position:absolute;inset-inline-start:0;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--amber)}
+.res-items li.soon{font-weight:400;color:var(--muted)}
+.res-items li.soon::before{background:var(--line-2)}
 
 /* مدخل الموارد بنفس الهوية الداكنة */
 .entry-res{background:var(--ink);color:#fff}
@@ -406,7 +414,7 @@ h1,h2,p,figure,blockquote{margin:0}
       </div>
       <h2>المقالات</h2>
       <p>قراءات في فهم النفس والسلوك، تبدأ من السلوك وتنزل إلى الإنسان: الدافع والمعنى والذات.</p>
-      <ul class="tags" aria-label="أقسام المقالات"><li>أصول علم النفس</li><li>الإنسان والسلوك</li><li>التوجيه والإرشاد</li></ul>
+      <ul class="tags" aria-label="أقسام المقالات"><li>أصول علم النفس</li><li>فهم النفس والسلوك</li><li>بناء النفس والسلوك</li><li>معجم علم النفس</li></ul>
       <div class="cta"><a class="btn" href="articles.html">اقرأ المقالات <span aria-hidden="true">←</span></a></div>
     </div>
     <div class="entry entry-res">
@@ -415,8 +423,8 @@ h1,h2,p,figure,blockquote{margin:0}
         <span class="count">٤ موارد · تنزيل مجاني ومباشر بلا حساب</span>
       </div>
       <h2>موارد الموجّه الطلابي</h2>
-      <p>نماذج وأدلة ومواد توعوية جاهزة للاستخدام في المدرسة، تبدأ بالمرحلة المتوسطة.</p>
-      <ul class="tags" aria-label="أنواع الموارد"><li>نماذج ٢</li><li>أدلة ١</li><li>مواد توعوية ١</li></ul>
+      <p>حالات افتراضية ونماذج ومهارات إرشادية وأدلة وحقائب جاهزة للاستخدام في المدرسة.</p>
+      <ul class="tags" aria-label="أقسام الموارد"><li>حالة افتراضية</li><li>النماذج ٢</li><li>المهارات الإرشادية</li><li>الأدلة والحقائب ٢</li></ul>
       <div class="cta"><a class="btn" href="#latest-resources">تصفّح موارد الموجّه الطلابي <span aria-hidden="true">←</span></a></div>
     </div>
   </section>
@@ -429,19 +437,19 @@ h1,h2,p,figure,blockquote{margin:0}
     </div>
     <div class="article-grid">
       <a class="card article" href="alkhibra-hijaban.html">
-        <span class="meta"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#2E7D7A" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><circle cx="10" cy="12.25" r="6.25"/></svg><span class="axis">الإنسان والسلوك</span><span class="kind">· المعنى وأثر السياق</span></span>
+        <span class="meta"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#2E7D7A" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><circle cx="10" cy="12.25" r="6.25"/></svg><span class="axis">فهم النفس والسلوك</span></span>
         <span class="t">حين تصبح الخبرة حجاباً</span>
         <span class="excerpt">كيف يمكن لأقوى نقاط الإنسان أن تضيّق عليه خيارات وفرص ممكنة؟ من قصة فادي غندور مع «كريم» إلى المعنى الذي تولّده الخبرة حين تصير عدسة ضيقة للقرار.</span>
         <span class="read">اقرأ · ٣ دقائق ←</span>
       </a>
       <a class="card article" href="albayt-siyaqan-lilnafs.html">
-        <span class="meta"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#2E7D7A" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><circle cx="10" cy="12.25" r="6.25"/></svg><span class="axis">الإنسان والسلوك</span><span class="kind">· المعنى وأثر السياق</span></span>
+        <span class="meta"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#2E7D7A" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><circle cx="10" cy="12.25" r="6.25"/></svg><span class="axis">فهم النفس والسلوك</span></span>
         <span class="t">البيت بوصفه سياقاً مشكّلاً للنفس</span>
         <span class="excerpt">في معنى «الريحانة» و«القهرمانة»: كيف يقوم البيت بمعنيين معاً، السكن والتدبير، وماذا يحدث للنفس حين يختلّ أحدهما؟</span>
         <span class="read">اقرأ · ٤ دقائق ←</span>
       </a>
       <a class="card article" href="usool-ilm-alnafs.html">
-        <span class="meta"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#2E7D7A" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><circle cx="10" cy="12.25" r="6.25"/><circle cx="10" cy="14.5" r="4"/></svg><span class="axis">أصول علم النفس</span><span class="kind">· التراث الإسلامي</span></span>
+        <span class="meta"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#2E7D7A" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><circle cx="10" cy="12.25" r="6.25"/><circle cx="10" cy="14.5" r="4"/></svg><span class="axis">أصول علم النفس</span></span>
         <span class="t">مفهوم أصول علم النفس</span>
         <span class="excerpt">لم يُفرد التراث الإسلامي علماً باسم علم النفس، لكنه قرّر الأصول التي يُفهم بها الإنسان. إلماحة عبر نصوص ابن تيمية والغزالي وابن القيم.</span>
         <span class="read">اقرأ · ٣ دقائق ←</span>
@@ -461,7 +469,7 @@ h1,h2,p,figure,blockquote{margin:0}
         <a href="#latest-resources">كل الموارد ←</a>
       </div>
       <div class="res-intro">
-        <p>نماذج وأدلة ومواد توعوية جاهزة للاستخدام في المدرسة، صُمّمت لتختصر عليك الوقت وتبقى قابلة للتعديل بحسب احتياجك.</p>
+        <p>موارد عملية في أربعة أقسام: حالة افتراضية، والنماذج، والمهارات الإرشادية، والأدلة والحقائب؛ صُمّمت لتختصر عليك الوقت وتبقى قابلة للتعديل بحسب احتياجك.</p>
         <ul class="res-badges" aria-label="مزايا الموارد">
           <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>تنزيل مجاني</li>
           <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>بلا تسجيل حساب</li>
@@ -469,30 +477,26 @@ h1,h2,p,figure,blockquote{margin:0}
         </ul>
       </div>
       <div class="res-grid">
-        <a class="card res" href="#latest-resources">
-          <span class="res-top"><span class="res-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8M8 17h5"/></svg></span><span class="res-type"><b>نماذج</b><small>المرحلة المتوسطة</small></span></span>
-          <span class="t">نموذج متابعة الغياب والتأخر</span>
-          <span class="formats"><span>Excel قابل للتعديل</span><span>PDF</span></span>
-          <span class="dl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>التفاصيل والتنزيل</span>
-        </a>
-        <a class="card res" href="#latest-resources">
-          <span class="res-top"><span class="res-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8M8 17h5"/></svg></span><span class="res-type"><b>نماذج</b><small>المرحلة المتوسطة</small></span></span>
-          <span class="t">خطة لقاء إرشادي صفي</span>
-          <span class="formats"><span>Word قابل للتعديل</span><span>PDF</span></span>
-          <span class="dl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>التفاصيل والتنزيل</span>
-        </a>
-        <a class="card res" href="#latest-resources">
-          <span class="res-top"><span class="res-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v13"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></span><span class="res-type"><b>أدلة</b><small>المرحلة المتوسطة</small></span></span>
-          <span class="t">دليل مختصر لتنفيذ لقاء عن استخدام الأجهزة المحمولة</span>
-          <span class="formats"><span>PDF</span></span>
-          <span class="dl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>التفاصيل والتنزيل</span>
-        </a>
-        <a class="card res" href="#latest-resources">
-          <span class="res-top"><span class="res-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg></span><span class="res-type"><b>مواد توعوية</b><small>المرحلة المتوسطة</small></span></span>
-          <span class="t">بطاقة توعوية للطلاب عن الانضباط</span>
-          <span class="formats"><span>PDF</span></span>
-          <span class="dl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>التفاصيل والتنزيل</span>
-        </a>
+        <article class="card res res-cat" id="res-cases">
+          <span class="res-top"><span class="res-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="M17 4.5a3.5 3.5 0 0 1 0 7" stroke-dasharray="1.6 2.2"/></svg></span><span class="res-type"><b>حالة افتراضية</b><small>قريبًا</small></span></span>
+          <p class="res-desc">حالات طلابية افتراضية للتدرّب على فهم الحالة وتحليلها وبناء خطة التدخّل.</p>
+          <ul class="res-items" aria-label="موارد حالة افتراضية"><li class="soon">تُضاف موارد هذا القسم قريبًا</li></ul>
+        </article>
+        <article class="card res res-cat" id="res-forms">
+          <span class="res-top"><span class="res-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8M8 17h5"/></svg></span><span class="res-type"><b>النماذج</b><small>موردان</small></span></span>
+          <p class="res-desc">نماذج جاهزة للمتابعة والتوثيق والتخطيط، قابلة للتعديل بحسب احتياجك.</p>
+          <ul class="res-items" aria-label="موارد النماذج"><li>نموذج متابعة الغياب والتأخر</li><li>خطة لقاء إرشادي صفي</li></ul>
+        </article>
+        <article class="card res res-cat" id="res-skills">
+          <span class="res-top"><span class="res-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg></span><span class="res-type"><b>المهارات الإرشادية</b><small>قريبًا</small></span></span>
+          <p class="res-desc">مهارات عملية في المقابلة والإصغاء وبناء العلاقة الإرشادية مع الطالب.</p>
+          <ul class="res-items" aria-label="موارد المهارات الإرشادية"><li class="soon">تُضاف موارد هذا القسم قريبًا</li></ul>
+        </article>
+        <article class="card res res-cat" id="res-guides">
+          <span class="res-top"><span class="res-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v13"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></span><span class="res-type"><b>الأدلة والحقائب</b><small>موردان</small></span></span>
+          <p class="res-desc">أدلة تنفيذية وحقائب ومواد توعوية للبرامج واللقاءات الإرشادية.</p>
+          <ul class="res-items" aria-label="موارد الأدلة والحقائب"><li>دليل مختصر لتنفيذ لقاء عن استخدام الأجهزة المحمولة</li><li>بطاقة توعوية للطلاب عن الانضباط</li></ul>
+        </article>
       </div>
 
       <!-- ===== الأدوات التفاعلية =====
