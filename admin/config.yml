@@ -104,3 +104,71 @@ collections:
             widget: object
             fields:
               - { name: text, label: النص, widget: text }
+
+  - name: insights
+    label: إدارة البصائر
+    label_singular: بصيرة
+    description: بصائر في النفس — قراءات معرفية قصيرة. «حفظ» يُبقيها مسودة، ولا تظهر في الموقع إلا بعد «نشر».
+    folder: content/insights
+    extension: json
+    format: json
+    create: true
+    slug: '{{fields.slug}}'
+    identifier_field: slug
+    summary: '{{title}}'
+    sortable_fields:
+      fields: [published, title]
+      default: { field: published, direction: descending }
+    view_filters:
+      - { label: منشورة, field: status, pattern: published }
+      - { label: مخفية من الموقع, field: status, pattern: draft }
+    media_folder: /images/insights
+    public_folder: /images/insights
+    fields:
+      - { name: title, label: عنوان البصيرة, widget: string }
+      - { name: slug, label: الاسم في الرابط (إنجليزي صغير وشرطات فقط), widget: string, pattern: ['^(?!index$)[a-z0-9]+(-[a-z0-9]+)*$', 'أحرف إنجليزية صغيرة وأرقام وشرطات فقط، مثل: basira-1'], hint: 'يصبح الرابط: alsaml.com/insights/الاسم.html — لا يُغيَّر بعد النشر' }
+      - { name: text, label: النص أو الفكرة المركزية, widget: text }
+      - { name: author, label: اسم صاحب النص (اختياري), widget: string, required: false }
+      - { name: source, label: المصدر وموضع النص, widget: string, required: false, hint: 'يُكتب عند الاستناد إلى مرجع: الكتاب والجزء والصفحة' }
+      - { name: reading, label: القراءة المعرفية التأملية, widget: markdown, buttons: [bold, italic], editor_components: [], modes: [rich_text] }
+      - name: image
+        label: الصورة المصممة للنشر (اختياري)
+        widget: image
+        required: false
+        choose_url: false
+        hint: 'الأنسب ١٠٨٠×١٩٢٠. تُضغط وتُحوَّل إلى WebP تلقائيًا دون قص'
+        media_libraries:
+          default:
+            config:
+              max_file_size: 15000000
+              transformations:
+                raster_image: { format: webp, quality: 85, width: 1080, height: 1920 }
+      - { name: image_alt, label: وصف الصورة (للمكفوفين ومحركات البحث), widget: string, required: false }
+      - { name: published, label: تاريخ النشر, widget: datetime, date_format: 'YYYY-MM-DD', time_format: 'HH:mm', format: 'YYYY-MM-DDTHH:mm', picker_utc: false, default: '{{now}}', hint: 'يحدد الترتيب من الأحدث إلى الأقدم، ولا يؤجل النشر' }
+      - { name: topic, label: التصنيف الموضوعي (اختياري), widget: string, required: false, hint: 'اكتبه بالصيغة نفسها في كل مرة، فمنه تتكوّن أزرار التصفية' }
+      - { name: keywords, label: الكلمات المفتاحية (اختياري), widget: list, required: false, field: { name: item, label: كلمة أو مفهوم, widget: string } }
+      - name: links
+        label: الربط بمنتجات الموقع الأخرى (اختياري)
+        label_singular: رابط
+        widget: list
+        required: false
+        types:
+          - name: article
+            label: مقالة أو مادة من المعجم
+            widget: object
+            fields:
+              - { name: article, label: المقالة, widget: relation, collection: articles, value_field: slug, display_fields: [title], search_fields: [title] }
+          - name: page
+            label: أداة أو صفحة أخرى
+            widget: object
+            fields:
+              - { name: label, label: الاسم الظاهر, widget: string }
+              - { name: url, label: الرابط, widget: string, hint: 'مثل: habit-cost.html' }
+      - name: status
+        label: حالة النشر
+        widget: select
+        options:
+          - { label: منشورة, value: published }
+          - { label: مسودة (مخفية من الموقع), value: draft }
+        default: published
+        hint: 'لإلغاء نشر بصيرة منشورة: اختر «مسودة» ثم احفظ وانشر التعديل'

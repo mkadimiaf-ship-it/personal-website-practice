@@ -3,6 +3,7 @@
 التشغيل:  python3 build.py            (يكتب الصفحات في جذر المستودع)
           python3 build.py --check    (يتحقق دون كتابة، ويفشل إن اختلف شيء)"""
 import re, json, os, sys, glob
+import insights_build
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
@@ -187,6 +188,8 @@ def outputs():
     site = json.loads(read(os.path.join(ROOT, 'content', 'site.json')))
     arts = load_articles()
     check_sections(site, arts)
+    b = sys.modules[__name__]
+    insights = insights_build.load(b)
     out = {}
     tpl = read(os.path.join(ROOT, 'templates', 'article.html'))
     for m in arts:
@@ -197,28 +200,39 @@ def outputs():
              sections_count_text=sections_count_text(len(site['sections']))))
     out['index.html'] = fill(read(os.path.join(ROOT, 'templates', 'index.html')),
         dict(common, latest_cards=''.join(card(m, site) for m in arts[:3]),
+             insights_section=insights_build.home(b, insights),
+             insights_footer_link='      <a href="insights/">بصائر في النفس</a>\n' if insights else '',
              section_tags=''.join('<li>' + esc(s['name']) + '</li>' for s in site['sections'])))
-    out['sitemap.xml'] = sitemap(arts)
+    out.update(insights_build.outputs(b, insights, arts))
+    out['sitemap.xml'] = sitemap(arts, insights_build.sitemap_urls(b, insights))
     out['robots.txt'] = 'User-agent: *\nAllow: /\n\nSitemap: ' + DOMAIN + '/sitemap.xml\n'
     return out
 
 DOMAIN = 'https://alsaml.com'
 STATIC_PAGES = ['index.html', 'articles.html', 'habit-cost.html']
 
-def sitemap(arts):
+def sitemap(arts, extra=()):
     urls = []
     for n in STATIC_PAGES:
         loc = DOMAIN + '/' if n == 'index.html' else DOMAIN + '/' + n
         urls.append((loc, ''))
     for m in arts:
         urls.append((DOMAIN + '/' + m['slug'] + '.html', m.get('published', '')))
+    urls.extend(extra)
     rows = ''.join('  <url><loc>' + u + '</loc>' + ('<lastmod>' + d + '</lastmod>' if d else '') + '</url>\n' for u, d in urls)
     return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + rows + '</urlset>\n'
 
 def main():
     check = '--check' in sys.argv
     bad = 0
-    for name, html_out in sorted(outputs().items()):
+    out = outputs()
+    for name in insights_build.stale(sys.modules[__name__], out):
+        print(('زائد: ' if check else 'حُذف: ') + name)
+        if check:
+            bad += 1
+        else:
+            os.remove(os.path.join(ROOT, name))
+    for name, html_out in sorted(out.items()):
         target = os.path.join(ROOT, name)
         current = read(target) if os.path.exists(target) else None
         if check:
@@ -226,6 +240,7 @@ def main():
             print(('مطابق: ' if same else 'يختلف: ') + name)
             bad += 0 if same else 1
         else:
+            os.makedirs(os.path.dirname(target), exist_ok=True)
             with open(target, 'w', encoding='utf-8', newline='') as f:
                 f.write(html_out)
             print('كُتب: ' + name)
