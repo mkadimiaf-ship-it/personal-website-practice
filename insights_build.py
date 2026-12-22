@@ -283,15 +283,15 @@ def outputs(b, items, arts):
     shell, tpl = b.read(os.path.join(T, 'shell.html')), b.read(os.path.join(T, 'insight.html'))
     A = os.path.join(b.ROOT, 'assets', 'insights')
     version = hashlib.sha256((b.read(os.path.join(A, 'insights.css')) + b.read(os.path.join(A, 'insights.js'))).encode()).hexdigest()[:8]
-    common = {'domain': b.DOMAIN, 'version': version, 'n_articles': b.ar(len(arts))}
+    common = {'domain': b.DOMAIN, 'version': version}
     default_og = {'og_image': b.DOMAIN + '/assets/insights/og.jpg', 'og_image_alt': TITLE + ' · أنس الصامل'}
-    out = {'insights/index.html': fill(shell, dict(common, **default_og, title=TITLE, page_title=TITLE + ' · أنس بن عبدالرحمن الصامل', description=TAGLINE + '.', url=b.DOMAIN + '/insights/',
+    out = {'insights/index.html': fill(shell, dict(common, **default_og, **b.chrome('insights', '../'), title=TITLE, page_title=TITLE + ' · أنس بن عبدالرحمن الصامل', description=TAGLINE + '.', url=b.DOMAIN + '/insights/',
         og_type='website', extra_head='' if items else '<meta name="robots" content="noindex">\n',
         main=fill(b.read(os.path.join(T, 'archive.html')), {'tagline': TAGLINE + '.', 'content': archive(b, items)}).rstrip()))}
     for m in items:
         img = image(b, m)
         og = {'og_image': b.DOMAIN + '/' + img['og'], 'og_image_alt': b.esc(img['alt'])} if img else default_og
-        out['insights/' + m['slug'] + '.html'] = fill(shell, dict(common, **og, title=b.esc(s(m, 'seo_title') or m['title']),
+        out['insights/' + m['slug'] + '.html'] = fill(shell, dict(common, **og, **b.chrome('insights', '../', exact=False), title=b.esc(s(m, 'seo_title') or m['title']),
             page_title=b.esc(seo_title(m)), description=b.esc(seo_description(m)), url=url_of(b, m), og_type='article',
             extra_head=json_ld(b, m), main=page(b, m, tpl, arts).rstrip()))
     out['insights/search.json'] = json.dumps({m['slug']: ' '.join([m['title'], m['text'], plain(s(m, 'reading')), s(m, 'author'),

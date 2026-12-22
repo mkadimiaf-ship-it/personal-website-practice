@@ -1,25 +1,3 @@
-// القائمة ونسخ البريد: منقولة من قالب المقالة
-(function(){
-  var drawer=document.getElementById('drawer'),
-      openBtn=document.getElementById('menuOpen'),
-      closeBtn=document.getElementById('menuClose');
-  function openMenu(){drawer.hidden=false;openBtn.setAttribute('aria-expanded','true');document.body.style.overflow='hidden';closeBtn.focus();}
-  function closeMenu(){drawer.hidden=true;openBtn.setAttribute('aria-expanded','false');document.body.style.overflow='';}
-  openBtn.addEventListener('click',openMenu);
-  closeBtn.addEventListener('click',function(){closeMenu();openBtn.focus();});
-  drawer.addEventListener('click',function(e){if(e.target.closest('nav a'))closeMenu();});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!drawer.hidden){closeMenu();openBtn.focus();}});
-  window.addEventListener('resize',function(){if(window.innerWidth>760&&!drawer.hidden)closeMenu();});
-
-  var btn=document.getElementById('copyMail'),status=document.getElementById('copyStatus');
-  btn.addEventListener('click',function(){
-    var mail=btn.getAttribute('data-mail');
-    function done(){btn.textContent='نُسخ ✓';status.textContent='نُسخ البريد';setTimeout(function(){btn.textContent='نسخ البريد';},2000);}
-    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(mail).then(done,fallback);}else{fallback();}
-    function fallback(){var t=document.createElement('textarea');t.value=mail;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');done();}catch(e){}document.body.removeChild(t);}
-  });
-})();
-
 // المشاركة والنسخ
 (function(){
   function copy(url){

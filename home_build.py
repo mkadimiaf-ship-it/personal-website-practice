@@ -19,6 +19,28 @@ ICONS = {   # شبكة ٢٤ وخط ١٫٥ بلا ملء، كما في دليل �
 def icon(name, size=24):
     return S.format(size, ICONS[name])
 
+NAV = ('home', 'articles', 'resources', 'tools', 'insights')
+
+def version(b):
+    A = os.path.join(b.ROOT, 'assets', 'site')
+    return hashlib.sha256(''.join(b.read(os.path.join(A, n)) for n in ('site.css', 'home.css', 'pages.css', 'site.js')).encode()).hexdigest()[:8]
+
+def make_chrome(b, arts):
+    """رأس الصفحة والتذييل وروابط التنسيق لكل الصفحات من ملف واحد: templates/partials."""
+    P, v = os.path.join(b.ROOT, 'templates', 'partials'), version(b)
+    head, foot = b.read(os.path.join(P, 'header.html')), b.read(os.path.join(P, 'footer.html'))
+    n_res = b.ar(sum(len(x['items']) for x in data(b, 'resources')['sections']))
+    def chrome(active, root='', exact=True, css='pages'):
+        home = active == 'home'
+        v_ = {'root': root, 'home': './' if home else root + 'index.html', 'base': '' if home else root + 'index.html',
+              'n_articles': b.ar(len(arts)), 'n_resources': n_res}
+        v_.update({'cur_' + n: (' aria-current="' + ('page' if exact else 'true') + '"') if n == active else '' for n in NAV})
+        put = lambda t: re.sub(r'\{\{(\w+)\}\}', lambda x: v_[x.group(1)], t)
+        return {'header': put(head), 'footer': put(foot),
+                'styles': ''.join('<link rel="stylesheet" href="' + root + 'assets/site/' + n + '.css?v=' + v + '">\n' for n in ('site', css)),
+                'script': '<script src="' + root + 'assets/site/site.js?v=' + v + '" defer></script>\n'}
+    return chrome
+
 def data(b, name):
     return json.loads(b.read(os.path.join(b.ROOT, 'content', name + '.json')))
 
@@ -44,9 +66,10 @@ def gates(b, site, arts, res, tools, insights):
                    + ('' if ready else '<small>قريبًا</small>') + '</a></li>\n' for ic, name, href, ready in rows)
 
 def fcard(b, tag, title, text, cta, href, img, alt, pos='50% 50%', soon=False):
+    tag = '<span class="tag">' + b.esc(tag) + '</span>' if tag else ''
     title_html = '<h3>' + ('<a href="' + b.esc(href) + '">' + b.esc(title) + '</a>') + '</h3>'
     return ('      <article class="fcard">\n'
-            '        <div class="fcard-img"><img src="' + b.esc(link(img)) + '" alt="' + b.esc(alt) + '" width="640" height="264" loading="lazy" decoding="async" style="object-position:' + pos + '"><span class="tag">' + b.esc(tag) + '</span></div>\n'
+            '        <div class="fcard-img"><img src="' + b.esc(link(img)) + '" alt="' + b.esc(alt) + '" width="640" height="264" loading="lazy" decoding="async" style="object-position:' + pos + '">' + tag + '</div>\n'
             '        ' + title_html + '\n        <p>' + b.esc(text) + '</p>\n'
             '        <span class="go' + (' go-soon' if soon else '') + '" aria-hidden="true">' + b.esc(cta) + ('' if soon else ' ←') + '</span>\n'
             '      </article>\n')
@@ -117,22 +140,19 @@ def outputs(b, site, arts, insights):
     cfg, res, tools = data(b, 'home'), data(b, 'resources'), data(b, 'tools')['tools']
     cards, art, ins = featured(b, cfg, arts, insights, res, tools)
     rest = [m for m in arts if m is not art][:3]      # لا تتكرر المادة المختارة في «أحدث المقالات»
-    A = os.path.join(b.ROOT, 'assets', 'site')
     index = search_index(b, site, arts, insights, res, tools)
-    version = hashlib.sha256(''.join([b.read(os.path.join(A, n)) for n in ('site.css', 'home.css', 'site.js')] + [index]).encode()).hexdigest()[:8]
-    n_items = sum(len(x['items']) for x in res['sections'])
+    index_v = hashlib.sha256(index.encode()).hexdigest()[:8]
     h = cfg['hero']
     ld = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'WebSite', 'name': 'أنس بن عبدالرحمن الصامل', 'alternateName': 'نرى المعنى لنفهم الإنسان', 'url': b.DOMAIN + '/', 'inLanguage': 'ar'},
         {'@type': 'Person', 'name': 'أنس بن عبدالرحمن الصامل', 'url': b.DOMAIN + '/', 'image': b.DOMAIN + '/photo.jpg', 'jobTitle': 'باحث في أصول علم النفس'}]}
     values = {
-        'version': version, 'domain': b.DOMAIN, 'json_ld': json.dumps(ld, ensure_ascii=False).replace('<', '\\u003c'),
+        **b.chrome('home', css='home'), 'version': index_v, 'domain': b.DOMAIN, 'json_ld': json.dumps(ld, ensure_ascii=False).replace('<', '\\u003c'),
         'hero_title': b.esc(h['title']), 'hero_subtitle': b.esc(h['subtitle']), 'hero_button': b.esc(h['button']),
         'gates': gates(b, site, arts, res, tools, insights), 'featured': cards,
-        'n_articles': b.ar(len(arts)), 'articles_count_text': b.count_text(len(arts)),
+        'articles_count_text': b.count_text(len(arts)),
         'section_links': ''.join('<li><a href="articles.html#' + s['id'] + '">' + b.esc(s['name']) + '</a></li>' for s in site['sections']),
         'resource_links': ''.join('<li><a href="#' + x['id'] + '">' + b.esc(x['name']) + '</a></li>' for x in res['sections']),
-        'n_resources': b.ar(n_items),
         'latest_section': latest(b, site, rest),
         'resources': resources_html(b, res),
         'free_note': ' التنزيل مجاني ومباشر، ومن دون حساب.' if any(i.get('file') for x in res['sections'] for i in x['items']) else '',

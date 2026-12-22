@@ -24,12 +24,24 @@
     more.addEventListener('keydown',function(e){if(e.key==='Escape'){more.open=false;more.querySelector('summary').focus();}});
   }
 
+  function copy(text){
+    function fallback(){
+      return new Promise(function(ok,no){
+        var t=document.createElement('textarea'),done=false;t.value=text;t.style.cssText='position:fixed;opacity:0';
+        document.body.appendChild(t);t.select();try{done=document.execCommand('copy');}catch(e){}t.remove();done?ok():no();
+      });
+    }
+    return navigator.clipboard&&isSecureContext?navigator.clipboard.writeText(text).catch(fallback):fallback();
+  }
   var btn=$('copyMail');
   if(btn)btn.addEventListener('click',function(){
-    var mail=btn.dataset.mail;
-    function done(){btn.textContent='نُسخ ✓';$('copyStatus').textContent='نُسخ البريد';setTimeout(function(){btn.textContent='نسخ البريد';},2000);}
-    function fallback(){var t=document.createElement('textarea');t.value=mail;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();try{if(document.execCommand('copy'))done();}catch(e){}t.remove();}
-    if(navigator.clipboard&&isSecureContext)navigator.clipboard.writeText(mail).then(done,fallback);else fallback();
+    copy(btn.dataset.mail).then(function(){btn.textContent='نُسخ ✓';$('copyStatus').textContent='نُسخ البريد';setTimeout(function(){btn.textContent='نسخ البريد';},2000);},function(){$('copyStatus').textContent='تعذّر النسخ';});
+  });
+
+  // نسخ رابط الصفحة
+  document.querySelectorAll('[data-copy-link]').forEach(function(b){
+    var label=b.textContent,url=(document.querySelector('link[rel=canonical]')||location).href;
+    b.addEventListener('click',function(){copy(url).then(function(){b.textContent='نُسخ الرابط ✓';},function(){b.textContent='تعذّر النسخ';}).then(function(){setTimeout(function(){b.textContent=label;},2000);});});
   });
 
   // البحث المعرفي: يشمل المقالات بنصوصها والبصائر والأدوات والموارد والأقسام
@@ -101,5 +113,7 @@
   });
   box.addEventListener('click',function(e){if(e.target.closest('a'))show(false);});
   document.addEventListener('click',function(e){if(!e.target.closest('.search'))show(false);});
-  $('searchOpen').addEventListener('click',function(){scrollTo({top:0});input.focus({preventScroll:true});});
+  function focusSearch(){scrollTo({top:0});input.focus({preventScroll:true});}
+  $('searchOpen').addEventListener('click',function(e){e.preventDefault();focusSearch();});
+  if(location.hash==='#q')focusSearch();   // القادم من أيقونة البحث في صفحة أخرى
 })();
