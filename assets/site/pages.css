@@ -140,3 +140,13 @@
   .next img{aspect-ratio:1}
   .next b{font-size:17px}
 }
+
+/* ===== الخصوصية ===== */
+.policy{max-width:680px;margin-inline:auto;font-size:17px;line-height:1.9}
+.policy-date{padding-bottom:20px;border-bottom:1px solid var(--line)}
+.policy h2{margin:32px 0 8px;font-size:22px;line-height:1.5}
+.policy p+p{margin-top:12px}
+.policy ul{list-style:disc;padding-inline-start:22px}
+.policy li{margin-bottom:6px}
+.policy li::marker{color:var(--teal-400)}
+.policy a{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
