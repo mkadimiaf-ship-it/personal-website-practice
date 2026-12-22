@@ -7,7 +7,7 @@
   }
   function InsightPreview(props) {
     var get = function (k) { return props.entry.getIn(['data', k]); };
-    var image = get('image'), author = get('author'), source = get('source'), topic = get('topic');
+    var image = get('image'), author = get('author'), source = get('source'), topic = get('topic'), reading = String(get('reading') || '').trim();
     var url = image ? String(props.getAsset(image) || '') : '';
     return h('article', { className: 'wrap page post ins', dir: 'rtl', lang: 'ar' },
       h('header', { className: 'page-head' },
@@ -19,8 +19,8 @@
           h('figure', { className: 'ins-core' },
             h('blockquote', null, h('p', { style: { whiteSpace: 'pre-line' } }, get('text') || '')),
             author || source ? h('figcaption', null, author ? h('b', null, author) : null, source ? h('cite', null, source) : null) : null),
-          h('h2', null, 'القراءة التأملية'),
-          h('div', { className: 'ins-reading' }, String(get('reading') || '').split(/\n\n+/).filter(Boolean).map(function (p, i) { return h('p', { key: i }, bold(p)); })))));
+          reading ? h('h2', null, 'القراءة التأملية') : null,
+          reading ? h('div', { className: 'ins-reading' }, reading.split(/\n\n+/).filter(Boolean).map(function (p, i) { return h('p', { key: i }, bold(p)); })) : null)));
   }
   CMS.registerPreviewStyle('/assets/insights/insights.css', { collection: 'insights' });
   CMS.registerPreviewTemplate('insights', InsightPreview);

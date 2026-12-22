@@ -6,7 +6,7 @@ from urllib.parse import quote, urlsplit
 TITLE = 'بصائر في النفس'
 TAGLINE = 'قراءات معرفية قصيرة، تتسع فيها مساحات النظر والتأمل في النفس والإنسان'
 REQUIRED = {'slug': 'الاسم في الرابط', 'title': 'العنوان', 'text': 'النص أو الفكرة المركزية',
-            'reading': 'القراءة المعرفية التأملية', 'published': 'تاريخ النشر'}
+            'published': 'تاريخ النشر'}
 
 def s(m, key):
     return str(m.get(key) or '').strip()
@@ -145,6 +145,12 @@ def share_html(b, m):
             '<a href="https://t.me/share/url?url=' + q + '&amp;text=' + t + '"' + ext + '>تيليجرام</a>'
             '<button type="button" data-copy data-url="' + url + '">نسخ الرابط</button></div>\n')
 
+def reading_html(b, m):
+    if not s(m, 'reading'):   # حقل اختياري: يختفي عنوانه معه
+        return ''
+    return ('        <h2>القراءة التأملية</h2>\n        <div class="ins-reading">\n'
+            + b.render_body([{'type': 'paragraph', 'text': m['reading']}]) + '\n        </div>\n')
+
 def page(b, m, tpl, arts):
     img = image(b, m)
     author, source = s(m, 'author'), s(m, 'source')
@@ -161,7 +167,7 @@ def page(b, m, tpl, arts):
                        '<a class="dl-img" href="%(src)s" download>تنزيل الصورة</a></figure>\n' % img) if img else '',
         'text_html': b.inline(m['text'].strip()).replace('\n', '<br>'),
         'cite_html': cite,
-        'reading_html': b.render_body([{'type': 'paragraph', 'text': m['reading']}]),
+        'reading_html': reading_html(b, m),
         'keywords_html': ('        <ul class="ins-keys" aria-label="المفاهيم">' + ''.join('<li><a href="./?key=' + quote(k) + '">' + b.esc(k) + '</a></li>' for k in keys) + '</ul>\n') if keys else '',
         'share_html': share_html(b, m),
         'links_html': links_html(b, m, arts),
@@ -195,7 +201,7 @@ def outputs(b, items, arts):
         out['insights/' + m['slug'] + '.html'] = fill(shell, dict(common, title=b.esc(m['title']),
             description=b.esc(excerpt(plain(m['text']), 160)), url=url_of(b, m), og_type='article',
             extra_head=json_ld(b, m), main=page(b, m, tpl, arts).rstrip()))
-    out['insights/search.json'] = json.dumps({m['slug']: ' '.join([m['title'], m['text'], plain(m['reading']), s(m, 'author'),
+    out['insights/search.json'] = json.dumps({m['slug']: ' '.join([m['title'], m['text'], plain(s(m, 'reading')), s(m, 'author'),
         s(m, 'source'), s(m, 'topic')] + words(m)) for m in items}, ensure_ascii=False)
     return out
 
