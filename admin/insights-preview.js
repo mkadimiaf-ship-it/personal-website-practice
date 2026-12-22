@@ -38,6 +38,8 @@
           reading ? h('div', { className: 'ins-reading' }, reading.split(/\n\n+/).filter(Boolean).map(function (p, i) { return h('p', { key: i }, bold(p)); })) : null)),
       searchPreview(get));
   }
+  CMS.registerPreviewStyle('/assets/site/site.css', { collection: 'insights' });
+  CMS.registerPreviewStyle('/assets/site/pages.css', { collection: 'insights' });
   CMS.registerPreviewStyle('/assets/insights/insights.css', { collection: 'insights' });
   CMS.registerPreviewTemplate('insights', InsightPreview);
 })();

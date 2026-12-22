@@ -21,7 +21,7 @@ def render_article(tpl, meta, body, site=None, related=None):
         'title': esc(meta['title']),
         'description': esc(meta['description']),
         'axis': esc(meta['axis']),
-        'topic_html': ('<span class="dot">·</span><span class="kind">' + esc(meta['topic']) + '</span>') if meta.get('topic') else '',
+        'topic_html': (' · ' + esc(meta['topic'])) if meta.get('topic') else '',
         'read_time': esc(meta['read_time']),
         'lead': esc(meta['lead']),
         'cover_src': esc(c['src']),
@@ -32,7 +32,12 @@ def render_article(tpl, meta, body, site=None, related=None):
         'body_html': body,
         'date': ar_date(meta.get('published', '')),
         'axis_icon': axis_icon(site, meta['axis']) if site else '',
-        'related_html': related_card(related),
+        'related_html': related_card(related, site),
+        'axis_id': next((s['id'] for s in site['sections'] if s['name'] == meta['axis']), ''),
+        'url': DOMAIN + '/' + meta['slug'] + '.html',
+        'og_image': DOMAIN + '/' + esc((meta.get('card_image') or c['src']).lstrip('/')),
+        'json_ld': article_ld(meta),
+        **sys.modules[__name__].chrome('articles', exact=False),
     }
     out = tpl
     for k, v in values.items():
@@ -83,28 +88,35 @@ def check_sections(site, arts):
             raise SystemExit('الفرع «' + str(m.get('topic')) + '» ليس من فروع «' + m['axis'] + '» في ' + m['slug']
                              + '. الفروع: ' + '، '.join(known[m['axis']]))
 
+def shelf_card(m):
+    return home_build.fcard(sys.modules[__name__], '', m['title'], m['excerpt'], 'اقرأ · ' + m['read_time'].replace(' للقراءة', ''),
+                            m['slug'] + '.html', m.get('card_image') or m['cover']['src'], '')
+
 def sections_html(site, arts):
+    grid = lambda ms: '          <div class="fgrid">\n' + ''.join(map(shelf_card, ms)) + '          </div>\n'
     out = []
     for sec in site['sections']:
         mine = [m for m in arts if m['axis'] == sec['name']]
-        icon = axis_icon(site, sec['name'])
-        out.append('      <section class="sec" id="' + sec['id'] + '" aria-labelledby="h-' + sec['id'] + '">\n'
-                   '        <div class="sec-title"><h2 id="h-' + sec['id'] + '">' + icon + esc(sec['name']) + '</h2>'
-                   '<span class="n">' + count_text(len(mine)) + '</span></div>\n')
-        if sec['topics']:
-            out.append('        <ul class="topics" aria-label="فروع ' + esc(sec['name']) + '">'
-                       + ''.join('<li' + ('' if any(m.get('topic') == t for m in mine) else ' class="empty"') + '>' + esc(t) + '</li>' for t in sec['topics'])
-                       + '</ul>\n')
-        else:
-            out.append(''.join(card(m, site) for m in mine))
-        for t in sec['topics']:
-            group = [m for m in mine if m.get('topic') == t]
-            if group:
-                out.append('        <h3 class="topic">' + esc(t) + '</h3>\n' + ''.join(card(m, site) for m in group))
+        out.append('      <section class="shelf" id="' + sec['id'] + '" aria-labelledby="h-' + sec['id'] + '">\n'
+                   '        <div><h2 id="h-' + sec['id'] + '">' + axis_icon(site, sec['name']) + esc(sec['name']) + '</h2>'
+                   '<p class="n">' + count_text(len(mine)) + '</p></div>\n')
         if not mine:
             out.append('        <p class="soon">لم تُنشر مقالات في هذا القسم بعد.</p>\n')
+        elif sec['topics']:
+            groups = [(t, [m for m in mine if m.get('topic') == t]) for t in sec['topics']]
+            out.append('        <div>\n' + ''.join('          <h3 class="topic">' + esc(t) + '</h3>\n' + grid(g) for t, g in groups if g) + '        </div>\n')
+        else:
+            out.append('        <div>\n' + grid(mine) + '        </div>\n')
         out.append('      </section>\n')
     return ''.join(out)
+
+def article_ld(m):
+    data = {'@context': 'https://schema.org', '@type': 'Article', 'headline': m['title'], 'description': m['description'], 'inLanguage': 'ar',
+            'articleSection': m['axis'], 'mainEntityOfPage': DOMAIN + '/' + m['slug'] + '.html', 'image': DOMAIN + '/' + m['cover']['src'].lstrip('/'),
+            'author': {'@type': 'Person', 'name': 'أنس بن عبدالرحمن الصامل', 'url': DOMAIN + '/'}}
+    if m.get('published'):
+        data['datePublished'] = m['published'][:10]
+    return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace('<', '\\u003c') + '</script>\n'
 
 SECTION_COUNTS = {1: 'قسم واحد', 2: 'قسمين', 3: 'ثلاثة أقسام', 4: 'أربعة أقسام', 5: 'خمسة أقسام', 6: 'ستة أقسام'}
 
@@ -115,14 +127,12 @@ def sections_nav(site, arts):
     return ''.join('<li><a href="#' + s['id'] + '">' + axis_icon(site, s['name']).replace('width="18" height="18"', 'width="16" height="16"')
                    + esc(s['name']) + '</a></li>' for s in site['sections'])
 
-def related_card(m):
+def related_card(m, site):
     if not m:
         return ''
-    return ('      <a class="related" href="' + m['slug'] + '.html">\n'
-            '        <small>' + esc(m['axis']) + ' · مقال مرتبط</small>\n'
-            '        <b>' + esc(m['title']) + '</b>\n'
-            '        <span>اقرأ · ' + esc(m['read_time'].replace(' للقراءة', '')) + ' ←</span>\n'
-            '      </a>')
+    return ('      <a class="next" href="' + m['slug'] + '.html"><img src="' + esc(m.get('card_image') or m['cover']['src']) + '" alt="" width="640" height="400" loading="lazy">'
+            '<span><small>اقرأ بعدها · ' + esc(m['axis']) + '</small><b>' + esc(m['title']) + '</b>'
+            '<span>اقرأ · ' + esc(m['read_time'].replace(' للقراءة', '')) + ' ←</span></span></a>')
 
 def card(meta, site):
     icon = site['axis_icons'].get(meta['axis'], next(iter(site['axis_icons'].values())))
@@ -191,14 +201,16 @@ def outputs():
     check_sections(site, arts)
     b = sys.modules[__name__]
     insights = insights_build.load(b)
+    b.chrome = home_build.make_chrome(b, arts)
     out = {}
     tpl = read(os.path.join(ROOT, 'templates', 'article.html'))
     for m in arts:
         out[m['slug'] + '.html'] = render_article(tpl, m, m['_body'], site, pick_related(m, arts))
     common = {'n_articles': ar(len(arts)), 'articles_count_text': count_text(len(arts))}
     out['articles.html'] = fill(read(os.path.join(ROOT, 'templates', 'articles.html')),
-        dict(common, article_sections=sections_html(site, arts), sections_nav=sections_nav(site, arts),
+        dict(common, **b.chrome('articles'), domain=DOMAIN, article_sections=sections_html(site, arts), sections_nav=sections_nav(site, arts),
              sections_count_text=sections_count_text(len(site['sections']))))
+    out['habit-cost.html'] = fill(read(os.path.join(ROOT, 'templates', 'habit-cost.html')), b.chrome('tools', exact=False))
     out.update(home_build.outputs(b, site, arts, insights))
     out.update(insights_build.outputs(b, insights, arts))
     out['sitemap.xml'] = sitemap(arts, insights_build.sitemap_urls(b, insights))
