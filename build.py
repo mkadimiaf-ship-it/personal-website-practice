@@ -213,7 +213,7 @@ def outputs():
     out['habit-cost.html'] = fill(read(os.path.join(ROOT, 'templates', 'habit-cost.html')), b.chrome('tools', exact=False))
     out['privacy.html'] = fill(read(os.path.join(ROOT, 'templates', 'privacy.html')), dict(b.chrome(''), domain=DOMAIN))
     out.update(home_build.outputs(b, site, arts, insights))
-    out.update(insights_build.outputs(b, insights, arts))
+    out.update(insights_build.outputs(b, insights))
     out['sitemap.xml'] = sitemap(arts, insights_build.sitemap_urls(b, insights))
     out['robots.txt'] = 'User-agent: *\nAllow: /\n\nSitemap: ' + DOMAIN + '/sitemap.xml\n'
     return out
@@ -239,12 +239,6 @@ def main():
     out = outputs()
     b = sys.modules[__name__]
     media = insights_build.media(b, insights_build.load(b))
-    for name in insights_build.stale(b, set(out) | set(media)):
-        print(('زائد: ' if check else 'حُذف: ') + name)
-        if check:
-            bad += 1
-        else:
-            os.remove(os.path.join(ROOT, name))
     for name, make in sorted(media.items()):   # بصمة الأصل في الاسم، فوجود الملف يعني أنه محدَّث
         target = os.path.join(ROOT, name)
         if os.path.exists(target):
@@ -258,6 +252,12 @@ def main():
         with open(target, 'wb') as f:
             f.write(data)
         print('صورة: ' + name)
+    for name in insights_build.stale(b, set(out) | set(media)):
+        print(('زائد: ' if check else 'حُذف: ') + name)
+        if check:
+            bad += 1
+        else:
+            os.remove(os.path.join(ROOT, name))
     for name, html_out in sorted(out.items()):
         target = os.path.join(ROOT, name)
         current = read(target) if os.path.exists(target) else None

@@ -1,130 +1,91 @@
-// المشاركة والنسخ
+// حفظ البطاقة ومشاركتها ونسخ رابطها: في نافذة التكبير وفي صفحة البصيرة
 (function(){
-  function copy(url){
-    return navigator.clipboard&&window.isSecureContext?navigator.clipboard.writeText(url).catch(function(){return manual(url);}):manual(url);
-  }
-  function manual(url){
+  function copy(text){
+    if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(text);
     return new Promise(function(ok,no){
-      var t=document.createElement('textarea');t.value=url;t.style.position='fixed';t.style.opacity='0';
-      document.body.appendChild(t);t.select();
-      var done=false;try{done=document.execCommand('copy');}catch(e){}
+      var t=document.createElement('textarea'),done=false;
+      t.value=text;t.style.position='fixed';t.style.opacity='0';
+      (document.querySelector('dialog[open]')||document.body).appendChild(t);t.select();
+      try{done=document.execCommand('copy');}catch(e){}
       t.remove();done?ok():no();
     });
   }
-  function copyWith(btn){
-    var label=btn.textContent;
-    if(btn.dataset.busy)return;
-    btn.dataset.busy='1';
-    copy(btn.dataset.copy||btn.dataset.url).then(function(){btn.textContent=label==='نسخ النص'?'نُسخ النص ✓':'نُسخ الرابط ✓';},function(){btn.textContent='تعذّر النسخ';})
-      .then(function(){setTimeout(function(){btn.textContent=label;delete btn.dataset.busy;},2000);});
-  }
-  document.querySelectorAll('[data-native]').forEach(function(b){if(navigator.share)b.hidden=false;});
-  document.addEventListener('click',function(e){
-    var b=e.target.closest('[data-copy],[data-native],[data-share]');
-    if(!b||b.disabled)return;
-    if(!b.hasAttribute('data-copy')&&navigator.share){
-      navigator.share({title:b.dataset.title,url:b.dataset.url}).catch(function(err){if(err.name!=='AbortError')copyWith(b);});
-    }else copyWith(b);
-  });
-})();
-
-// مشاركة صورة البصيرة نفسها ملفًّا، لا رابط الصفحة
-(function(){
-  var btn=document.querySelector('[data-share-image]');
-  if(!btn)return;
-  var d=btn.dataset,label=btn.textContent,note=document.getElementById('imageNote'),
-      save=document.querySelector('[data-save-image]'),file=null,loading=null,busy=false;
-  function say(t){note.textContent=t;note.hidden=!t;}
-  function supported(){
-    try{return !!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([''],d.name,{type:d.type})]}));}
-    catch(e){return false;}
-  }
-  if(!supported()){say('متصفحك لا يدعم مشاركة الصور مباشرة. احفظ الصورة ثم أرسلها من جهازك.');return;}
-  btn.hidden=false;
-  function load(){
-    return loading||(loading=fetch(d.file).then(function(r){if(!r.ok)throw new Error('http');return r.blob();})
-      .then(function(blob){return file=new File([blob],d.name,{type:d.type});})
-      .catch(function(e){loading=null;throw e;}));
-  }
-  // التحميل يبدأ مع اللمس، لأن المتصفح يشترط أن تُفتح نافذة المشاركة عقب الضغط مباشرة
-  btn.addEventListener('pointerdown',function(){load().catch(function(){});});
-  btn.addEventListener('click',function(){
-    if(busy)return;
-    busy=true;say('');
-    if(!file)btn.textContent='تُجهَّز الصورة…';
-    (file?navigator.share({files:[file]}):load().then(function(f){return navigator.share({files:[f]});}))
-      .catch(function(err){
-        if(err.name==='AbortError')return;
-        if(err.name==='NotAllowedError'&&file)say('الصورة جاهزة. اضغط «مشاركة الصورة» مرة أخرى.');
-        else if(!file)say('تعذّر تحميل الصورة. تحقق من الاتصال ثم أعد المحاولة.');
-        else{say('تعذّرت المشاركة، فحُفظت الصورة على جهازك.');save.click();}
-      }).then(function(){busy=false;btn.textContent=label;});
-  });
-})();
-
-// البحث والتصفية والعرض على دفعات في صفحة الأرشيف
-(function(){
-  var list=document.getElementById('insList');
-  if(!list)return;
-  var STEP=12,shown=STEP,index=null,loading=null,topic='',
-      cards=[].slice.call(list.children),
-      q=document.getElementById('insQ'),key=document.getElementById('insKey'),
-      topics=document.getElementById('insTopics'),more=document.getElementById('insMore'),
-      status=document.getElementById('insStatus');
-
-  function norm(s){
-    return s.toLowerCase().replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'')
-      .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
-      .replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-  }
-  var ar=function(n){return n.toLocaleString('ar-SA-u-nu-arab');};
-  function countText(n){
-    if(n===0)return 'لا توجد بصائر مطابقة. جرّب كلمة أخرى أو أزل التصفية.';
-    if(n===1)return 'بصيرة واحدة';
-    if(n===2)return 'بصيرتان';
-    return ar(n)+(n<=10?' بصائر':' بصيرة');
-  }
-  // النصوص الكاملة تُحمَّل عند أول بحث فقط؛ وإن تعذّر ذلك يُبحث في نص البطاقات
-  function load(){
-    return loading||(loading=fetch(list.dataset.index).then(function(r){if(!r.ok)throw 0;return r.json();})
-      .catch(function(){return {};}).then(function(d){
-        index={};cards.forEach(function(c){index[c.dataset.slug]=norm(d[c.dataset.slug]||c.textContent);});render();
-      }));
-  }
-  function render(){
-    var words=q?norm(q.value).split(' ').filter(Boolean):[],k=key?key.value:'';
-    if(words.length&&!index){load();return;}
-    var hit=cards.filter(function(c){
-      return (!topic||c.dataset.topic===topic)&&(!k||c.dataset.keys.split('|').indexOf(k)>=0)&&
-        words.every(function(w){return index[c.dataset.slug].indexOf(w)>=0;});
+  // data: يعيد بيانات البطاقة المعروضة {png,name,title,url}
+  function bind(box,data){
+    var note=box.querySelector('.ins-note'),files={},timer;
+    function say(t){clearTimeout(timer);note.textContent=t;if(t)timer=setTimeout(function(){note.textContent='';},6000);}
+    function copyLink(d,done){copy(d.url).then(function(){say(done);},function(){say('تعذّر النسخ. الرابط: '+d.url);});}
+    function canFiles(d){
+      try{return !!(navigator.canShare&&navigator.canShare({files:[new File([''],d.name,{type:'image/png'})]}));}catch(e){return false;}
+    }
+    function load(d){
+      var f=files[d.png]||(files[d.png]={});
+      return f.job||(f.job=fetch(d.png).then(function(r){if(!r.ok)throw new Error('http');return r.blob();})
+        .then(function(b){return f.file=new File([b],d.name,{type:'image/png'});}).catch(function(e){delete files[d.png];throw e;}));
+    }
+    var share=box.querySelector('[data-share]');
+    // التحميل يبدأ مع اللمس، لأن المتصفح يشترط أن تُفتح نافذة المشاركة عقب الضغط مباشرة
+    share.addEventListener('pointerdown',function(){var d=data();if(canFiles(d))load(d).catch(function(){});});
+    share.addEventListener('click',function(){
+      var d=data();
+      say('');
+      if(canFiles(d)){
+        var ready=files[d.png]&&files[d.png].file;
+        (ready?navigator.share({files:[ready]}):load(d).then(function(f){return navigator.share({files:[f]});})).catch(function(e){
+          if(e.name==='AbortError')return;
+          say(e.name==='NotAllowedError'?'البطاقة جاهزة. اضغط «مشاركة» مرة أخرى.':'تعذّرت المشاركة. احفظ البطاقة ثم أرسلها من جهازك.');
+        });
+      }else if(navigator.share){
+        navigator.share({title:d.title,url:d.url}).catch(function(e){if(e.name!=='AbortError')copyLink(d,'نُسخ الرابط، فألصقه حيث تشاء.');});
+      }else copyLink(d,'متصفحك لا يفتح نافذة المشاركة، فنُسخ الرابط. ولإرسال البطاقة صورةً اضغط «حفظ البطاقة».');
     });
-    cards.forEach(function(c){c.hidden=true;});
-    hit.slice(0,shown).forEach(function(c){c.hidden=false;});
-    more.hidden=hit.length<=shown;
-    status.textContent=countText(hit.length);
-    if(topics)topics.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.topic===topic));});
+    box.querySelector('[data-copy]').addEventListener('click',function(){copyLink(data(),'نُسخ الرابط ✓');});
+    return {clear:function(){say('');}};
   }
-  function reset(){
-    shown=STEP;render();
-    var p=new URLSearchParams();
-    if(q&&q.value.trim())p.set('q',q.value.trim());
-    if(topic)p.set('topic',topic);
-    if(key&&key.value)p.set('key',key.value);
-    try{history.replaceState(null,'',location.pathname+(p.toString()?'?'+p:''));}catch(e){}
-  }
-  var start=new URLSearchParams(location.search);
-  if(q){q.value=start.get('q')||'';q.addEventListener('focus',load,{once:true});q.addEventListener('input',reset);}
-  if(key){key.value=start.get('key')||'';if(key.selectedIndex<0)key.value='';key.addEventListener('change',reset);}
-  if(topics){
-    var want=start.get('topic')||'';
-    topics.querySelectorAll('button').forEach(function(b){if(b.dataset.topic===want)topic=want;});
-    topics.addEventListener('click',function(e){var b=e.target.closest('button');if(b){topic=b.dataset.topic;reset();}});
+
+  var one=document.querySelector('[data-insight]');
+  if(one)bind(one,function(){return one.dataset;});
+
+  var gallery=document.getElementById('insGallery');
+  if(!gallery)return;
+  var STEP=15,shown=STEP,items=[].slice.call(gallery.children),more=document.getElementById('insMore'),
+      view=document.getElementById('insView'),img=view.querySelector('img'),save=view.querySelector('[data-save]'),
+      current=null,home=location.pathname+location.search,title=document.title;
+
+  function render(){
+    items.forEach(function(li,i){li.hidden=i>=shown;});
+    more.hidden=items.length<=shown;
   }
   more.addEventListener('click',function(){
-    var first=cards.filter(function(c){return !c.hidden;}).length;
+    var next=items[shown];
     shown+=STEP;render();
-    var next=cards.filter(function(c){return !c.hidden;})[first];
-    if(next)next.querySelector('h2 a').focus();
+    if(next)next.querySelector('a').focus({preventScroll:true});
   });
   render();
+
+  if(!view.showModal)return;   // متصفح قديم: الضغط يفتح صفحة البصيرة
+  var ui=bind(view,function(){return current.dataset;});
+  function open(a){
+    current=a;ui.clear();
+    img.src=a.querySelector('img').currentSrc||a.querySelector('img').src;   // المصغّرة فورًا ثم النسخة الكاملة
+    var full=new Image();full.onload=function(){if(current===a)img.src=full.src;};full.src=a.dataset.view;
+    img.alt=a.querySelector('img').alt;
+    save.href=a.dataset.png;save.download=a.dataset.name;
+    view.showModal();document.title=a.dataset.title;
+    document.documentElement.style.overflow='hidden';
+    // يظهر الرابط الدائم في شريط العنوان، وزر الرجوع يغلق البطاقة
+    try{history.pushState({basira:1},'',a.getAttribute('href'));}catch(e){}
+  }
+  gallery.addEventListener('click',function(e){
+    var a=e.target.closest('a');
+    if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();open(a);
+  });
+  view.addEventListener('click',function(e){if(e.target===view||e.target.closest('[data-close]'))view.close();});
+  view.addEventListener('close',function(){
+    document.documentElement.style.overflow='';document.title=title;
+    if(history.state&&history.state.basira)history.back();
+  });
+  window.addEventListener('popstate',function(){if(view.open)view.close();});
+  window.addEventListener('pageshow',function(e){if(e.persisted&&view.open&&location.pathname===home)view.close();});
 })();

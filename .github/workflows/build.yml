@@ -2,7 +2,7 @@ name: توليد صفحات الموقع
 on:
   push:
     branches: [main]
-    paths: ['content/**', 'templates/**', 'images/insights/**', 'assets/insights/**', 'build.py', 'insights_build.py']
+    paths: ['content/**', 'templates/**', 'images/insights/**', 'assets/insights/**', 'assets/site/**', 'build.py', 'home_build.py', 'insights_build.py']
 permissions:
   contents: write
 # عند نشر بصيرتين متتاليتين تُولَّد الصفحات بالتتابع من أحدث نسخة

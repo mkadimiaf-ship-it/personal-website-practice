@@ -109,72 +109,49 @@ collections:
   - name: insights
     label: إدارة البصائر
     label_singular: بصيرة
-    description: بصائر في النفس — قراءات معرفية قصيرة. «حفظ» يُبقيها مسودة، ولا تظهر في الموقع إلا بعد «نشر».
+    description: اكتب البصيرة مرة واحدة فتتولّد بطاقتها وصفحتها. «حفظ» يُبقيها مسودة، ولا تظهر في الموقع إلا بعد «نشر».
     folder: content/insights
     extension: json
     format: json
     create: true
-    slug: '{{fields.slug}}'
-    identifier_field: slug
+    # الرابط الدائم يتكوّن وحده: alsaml.com/insights/basira-التاريخ-رمز.html ولا يتغيّر عند تعديل العنوان
+    slug: 'basira-{{year}}{{month}}{{day}}-{{uuid_shorter}}'
+    identifier_field: title
     summary: '{{title}}'
+    preview_path: 'insights/{{slug}}.html'
     sortable_fields:
       fields: [published, title]
       default: { field: published, direction: descending }
-    view_filters:
-      - { label: منشورة, field: status, pattern: published }
-      - { label: مخفية من الموقع, field: status, pattern: draft }
     media_folder: /images/insights
     public_folder: /images/insights
     fields:
-      - { name: title, label: عنوان البصيرة, widget: string }
-      - { name: slug, label: الاسم في الرابط (إنجليزي صغير وشرطات فقط), widget: string, pattern: ['^(?!index$)[a-z0-9]+(-[a-z0-9]+)*$', 'أحرف إنجليزية صغيرة وأرقام وشرطات فقط، مثل: basira-1'], hint: 'يصبح الرابط: alsaml.com/insights/الاسم.html — لا يُغيَّر بعد النشر' }
-      - { name: text, label: نص البصيرة كاملًا, widget: text, hint: 'يظهر في الصفحة ومحركات البحث والبحث الداخلي. إن كان في الصورة نص فاكتبه هنا كاملًا، لأن محركات البحث لا تعتمد على ما داخل الصورة' }
-      - { name: author, label: اسم صاحب النص (اختياري), widget: string, required: false }
-      - { name: source, label: المصدر وموضع النص, widget: string, required: false, hint: 'يُكتب عند الاستناد إلى مرجع: الكتاب والجزء والصفحة' }
-      - { name: reading, label: القراءة المعرفية التأملية (اختياري), widget: markdown, required: false, buttons: [bold, italic], editor_components: [], modes: [rich_text] }
+      - { name: title, label: العنوان الرئيسي, widget: string }
+      - { name: subtitle, label: العنوان الثانوي, widget: string, required: false }
+      - { name: text, label: نص البصيرة, widget: text }
       - name: image
-        label: الصورة المصممة للنشر (اختياري)
+        label: الصورة
         widget: image
         required: false
         choose_url: false
         accept: 'image/png,image/jpeg,image/webp'
-        hint: 'ارفع الملف الأصلي بصيغة PNG أو JPEG (الأنسب ١٠٨٠×١٩٢٠، وحتى ١٥ ميجابايت). يُحفظ كما هو دون ضغط أو تغيير أبعاد، وتُولَّد منه نسخة خفيفة للعرض'
         media_libraries:
           default:
             config:
               max_file_size: 15000000
-      - { name: image_alt, label: وصف الصورة (تلقائي إن تُرك فارغًا), widget: string, required: false, hint: 'للمكفوفين ومحركات البحث. يُولَّد من العنوان والنص، والأدق أن تصف ما يُرى في الصورة' }
-      - { name: seo_title, label: عنوان نتيجة البحث (تلقائي إن تُرك فارغًا), widget: string, required: false, hint: 'الأنسب ألا يتجاوز ٦٠ حرفًا. القيمة الحالية ظاهرة في المعاينة' }
-      - { name: seo_description, label: وصف نتيجة البحث (تلقائي إن تُرك فارغًا), widget: text, required: false, hint: 'الأنسب ألا يتجاوز ١٥٥ حرفًا. القيمة الحالية ظاهرة في المعاينة' }
-      - { name: published, label: تاريخ النشر (اختياري), widget: datetime, required: false, date_format: 'YYYY-MM-DD', time_format: 'HH:mm', format: 'YYYY-MM-DDTHH:mm', picker_utc: false, hint: 'يحدد الترتيب من الأحدث إلى الأقدم، ولا يؤجل النشر. إن تُرك فارغًا فلن يظهر تاريخ، وتأتي البصيرة بعد البصائر المؤرخة' }
-      - { name: topic, label: التصنيف الموضوعي (اختياري), widget: string, required: false, hint: 'اكتبه بالصيغة نفسها في كل مرة، فمنه تتكوّن أزرار التصفية' }
-      - { name: keywords, label: الكلمات المفتاحية (اختياري), widget: list, required: false, field: { name: item, label: كلمة أو مفهوم, widget: string } }
-      - name: links
-        label: الربط بمنتجات الموقع الأخرى (اختياري)
-        label_singular: رابط
-        widget: list
-        required: false
-        hint: 'اتركه فارغًا ما لم توجد علاقة معرفية حقيقية. لا يضيف الموقع أي رابط من نفسه'
-        types:
-          - name: article
-            label: مقالة أو مادة من المعجم
-            widget: object
-            fields:
-              - { name: article, label: المقالة, widget: relation, collection: articles, value_field: slug, display_fields: [title], search_fields: [title] }
-          - name: page
-            label: أداة أو صفحة أخرى
-            widget: object
-            fields:
-              - { name: label, label: الاسم الظاهر, widget: string }
-              - { name: url, label: الرابط, widget: string, hint: 'مثل: habit-cost.html' }
+      - { name: crop, label: قص الصورة وضبط موضعها, widget: basair-crop, required: false }
+      - { name: source, label: المصدر أو المرجع, widget: string, required: false }
+      - { name: published, label: تاريخ النشر, widget: datetime, required: false, date_format: 'YYYY-MM-DD', time_format: false, format: 'YYYY-MM-DD', picker_utc: false, default: '{{now}}' }
+      - { name: author, label: الكاتب, widget: hidden, default: أنس الصامل }
       - name: status
-        label: حالة النشر
+        label: الظهور في الموقع
         widget: select
         options:
-          - { label: منشورة, value: published }
-          - { label: مسودة (مخفية من الموقع), value: draft }
+          - { label: ظاهرة, value: published }
+          - { label: مخفية, value: draft }
         default: published
-        hint: 'لإلغاء نشر بصيرة منشورة: اختر «مسودة» ثم احفظ وانشر التعديل'
+        hint: 'لإخفاء بصيرة منشورة دون حذفها: اختر «مخفية» ثم احفظ وانشر'
+      - { name: slug, label: رابط البصائر السابقة, widget: hidden }
+      - { name: image_alt, label: وصف الصورة الأصلية, widget: hidden }
 
   - name: site
     label: الصفحة الرئيسية والموارد
@@ -197,7 +174,7 @@ collections:
             hint: 'اترك المقالة أو البصيرة فارغة ليظهر الأحدث تلقائيًا. حالة الأسبوع تؤخذ من أول حالة في «موارد الموجّه الطلابي»'
             fields:
               - { name: article, label: المقالة المختارة, widget: relation, required: false, collection: articles, value_field: slug, display_fields: [title], search_fields: [title] }
-              - { name: insight, label: البصيرة المختارة, widget: relation, required: false, collection: insights, value_field: slug, display_fields: [title], search_fields: [title] }
+              - { name: insight, label: البصيرة المختارة, widget: relation, required: false, collection: insights, value_field: '{{slug}}', display_fields: [title], search_fields: [title] }
               - { name: tool, label: رابط الأداة المختارة, widget: string, required: false, hint: 'كما هو مكتوب في «الأدوات التفاعلية»، مثل: habit-cost.html' }
               - { name: case_image, label: صورة بطاقة حالة الأسبوع, widget: image }
               - { name: case_image_alt, label: وصف الصورة, widget: string, required: false }

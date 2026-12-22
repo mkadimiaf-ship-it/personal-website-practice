@@ -1,19 +1,21 @@
-  <article class="wrap page post ins" aria-labelledby="page-title">
-    <header class="page-head">
-      <nav class="crumbs" aria-label="مسار التصفح"><a href="../index.html">الرئيسية</a><span class="sep" aria-hidden="true">›</span><a href="./">بصائر في النفس</a></nav>
-      <h1 id="page-title">{{title}}</h1>
-      {{meta_html}}
-    </header>
-
-    <div class="ins-body{{has_image}}">
-{{image_html}}      <div class="ins-text">
-        <figure class="ins-core">
-          <blockquote><p>{{text_html}}</p></blockquote>
-{{cite_html}}        </figure>
-{{reading_html}}{{keywords_html}}{{share_html}}      </div>
+  <article class="wrap page ins" aria-labelledby="page-title">
+    <nav class="crumbs" aria-label="مسار التصفح"><a href="../index.html">الرئيسية</a><span class="sep" aria-hidden="true">›</span><a href="./">بصائر في النفس</a></nav>
+    <div class="ins-body" data-insight data-png="{{png}}" data-name="{{name}}" data-title="{{title}}" data-url="{{url}}">
+      <div class="ins-text">
+        <h1 id="page-title">{{title}}</h1>
+        {{subtitle_html}}
+        <div class="ins-core">
+{{text_html}}
+        </div>
+        {{source_html}}
+        {{by_html}}
+        {{share_html}}
+        <a class="all-link" href="./">جميع البصائر ←</a>
+      </div>
+      <figure class="ins-card">
+        <img src="{{view}}" alt="{{alt}}" width="1080" height="1920" fetchpriority="high" decoding="async">
+        <div class="ins-actions">{{actions}}</div>
+        <p class="ins-note" role="status"></p>
+      </figure>
     </div>
-
-    <footer class="post-end">
-{{links_html}}      <a class="all-link" href="./">جميع البصائر ←</a>
-    </footer>
   </article>

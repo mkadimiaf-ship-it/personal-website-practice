@@ -95,7 +95,7 @@ def featured(b, cfg, arts, insights, res, tools):
         out.append(fcard(b, 'أداة تفاعلية', tool['title'], tool['description'], 'جرّب الأداة', link(tool['url']), tool['image'], tool.get('image_alt', '')))
     ins = next((m for m in insights if m['slug'] == f.get('insight')), insights[0] if insights else None)
     if ins:
-        im = insights_build.image(b, ins)
+        im = insights_build.photo(b, ins)
         out.append(fcard(b, 'بصائر في النفس', ins['title'], insights_build.excerpt(insights_build.plain(ins['text']), 110), 'اقرأ البصيرة',
                          'insights/' + ins['slug'] + '.html', im['view'] if im else 'assets/insights/og.jpg', im['alt'] if im else '', '50% 37%'))
     return ''.join(out), art, ins
@@ -127,7 +127,7 @@ def strip(html):
 def search_index(b, site, arts, insights, res, tools):
     out = [{'k': 'مقالة', 't': m['title'], 'u': m['slug'] + '.html', 'd': m['excerpt'], 'x': ' '.join([m['axis'], m['lead'], strip(m['_body'])])} for m in arts]
     out += [{'k': 'بصيرة', 't': m['title'], 'u': 'insights/' + m['slug'] + '.html', 'd': insights_build.excerpt(insights_build.plain(m['text']), 140),
-             'x': ' '.join([insights_build.plain(m['text']), insights_build.plain(str(m.get('reading') or '')), str(m.get('author') or ''), str(m.get('source') or '')] + insights_build.words(m))} for m in insights]
+             'x': ' '.join([insights_build.plain(m['text']), str(m.get('subtitle') or ''), str(m.get('source') or '')])} for m in insights]
     out += [{'k': 'أداة', 't': t['title'], 'u': link(t['url']), 'd': t['description'], 'x': 'أداة تفاعلية'} for t in tools]
     for x in res['sections']:
         out += [{'k': 'مورد', 't': i['title'], 'u': '#' + x['id'], 'd': i.get('description') or x['description'], 'x': x['name'] + ' موارد الموجّه الطلابي'} for i in x['items']]
