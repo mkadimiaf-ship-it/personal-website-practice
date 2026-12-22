@@ -130,7 +130,7 @@ collections:
       - { name: text, label: النص أو الفكرة المركزية, widget: text }
       - { name: author, label: اسم صاحب النص (اختياري), widget: string, required: false }
       - { name: source, label: المصدر وموضع النص, widget: string, required: false, hint: 'يُكتب عند الاستناد إلى مرجع: الكتاب والجزء والصفحة' }
-      - { name: reading, label: القراءة المعرفية التأملية, widget: markdown, buttons: [bold, italic], editor_components: [], modes: [rich_text] }
+      - { name: reading, label: القراءة المعرفية التأملية (اختياري), widget: markdown, required: false, buttons: [bold, italic], editor_components: [], modes: [rich_text] }
       - name: image
         label: الصورة المصممة للنشر (اختياري)
         widget: image
