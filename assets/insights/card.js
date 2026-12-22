@@ -7,10 +7,9 @@
   var C = { bg: '#0C2328', teal: '#2E7D7A', amber: '#D99A2B', white: '#FFFFFF' };
   var FAMILY = '"Basair Plex Ar","Basair Plex La"';
   var SERIES = 'بصائر في النفس', WRITER = 'أنس الصامل', SITE = 'alsaml.com';
-  var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
   var T = {
-    headBase: 280.5,                     // سطر الرأس: الشعار والعبارة يمينًا، والكاتب والتاريخ يسارًا
+    headBase: 280.5,                     // سطر الرأس: الشعار والعبارة يمينًا، والكاتب يسارًا
     top: 320.5, bottom: 1511,            // حدود المحتوى بين الرأس ونهاية المصدر
     siteBase: 1640,                      // اسم الموقع: فوق المنطقة التي تغطيها أزرار سناب شات والقصص
     image: { min: 300, max: 620, line: 5, r: 20, after: 26 },
@@ -40,11 +39,6 @@
   function str(v) { return String(v == null ? '' : v).trim(); }
   function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
   function plain(t) { return str(t).replace(/\*+/g, '').replace(/\r/g, ''); }
-  function digits(n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
-  function arDate(v) {
-    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(str(v));
-    return m && MONTHS[m[2] - 1] ? digits(+m[3]) + ' ' + MONTHS[m[2] - 1] + ' ' + digits(m[1]) : '';
-  }
 
   // تقسيم النص إلى أسطر. إن بقيت في السطر الأخير كلمة يتيمة ضُيّق العرض قليلًا لتتوازن الأسطر
   function lines(ctx, text, width) {
@@ -162,9 +156,7 @@
     ctx.fillStyle = C.white; ctx.textAlign = 'right';
     font(ctx, 600, 31.5); ctx.fillText(SERIES, R - 68, T.headBase);
     ctx.textAlign = 'left';
-    var date = arDate(d.published), nx = L;
-    if (date) { font(ctx, 400, 28.1); ctx.fillText(date, L, T.headBase - 1); nx += ctx.measureText(date).width + 18; }
-    font(ctx, 600, 28.1); ctx.fillText(str(d.author) || WRITER, nx, T.headBase - 1);
+    font(ctx, 600, 28.1); ctx.fillText(str(d.author) || WRITER, L, T.headBase - 1);
 
     if (g.image) {
       var b = g.image, im = d.image, iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, c = cropRect(iw, ih, b.w, b.h, d.crop);

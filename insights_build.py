@@ -45,7 +45,7 @@ def load(b):
 MEDIA_DIR = 'insights/img/'
 CARD_W, CARD_H = 1080, 1920
 THUMB_W, PHOTO_W, OG = 540, 1020, (1200, 630)
-CARD_FIELDS = ('title', 'subtitle', 'text', 'source', 'published', 'author')
+CARD_FIELDS = ('title', 'subtitle', 'text', 'source', 'author')
 
 def photo(b, m):
     """الصورة الأصلية التي رفعها الكاتب، ولا تُمس. تُشتق منها نسخة خفيفة لبطاقة الصفحة الرئيسية."""
@@ -62,7 +62,7 @@ def photo(b, m):
 
 def card_data(b, m):
     d = {k: s(m, k) for k in CARD_FIELDS}
-    d.update(published=day(m), author=d['author'] or WRITER, crop=m.get('crop') or None)
+    d.update(author=d['author'] or WRITER, crop=m.get('crop') or None)
     return d
 
 def card(b, m):
