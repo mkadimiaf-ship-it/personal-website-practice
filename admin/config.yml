@@ -144,7 +144,7 @@ collections:
               transformations:
                 raster_image: { format: webp, quality: 85, width: 1080, height: 1920 }
       - { name: image_alt, label: وصف الصورة (للمكفوفين ومحركات البحث), widget: string, required: false }
-      - { name: published, label: تاريخ النشر, widget: datetime, date_format: 'YYYY-MM-DD', time_format: 'HH:mm', format: 'YYYY-MM-DDTHH:mm', picker_utc: false, default: '{{now}}', hint: 'يحدد الترتيب من الأحدث إلى الأقدم، ولا يؤجل النشر' }
+      - { name: published, label: تاريخ النشر (اختياري), widget: datetime, required: false, date_format: 'YYYY-MM-DD', time_format: 'HH:mm', format: 'YYYY-MM-DDTHH:mm', picker_utc: false, hint: 'يحدد الترتيب من الأحدث إلى الأقدم، ولا يؤجل النشر. إن تُرك فارغًا فلن يظهر تاريخ، وتأتي البصيرة بعد البصائر المؤرخة' }
       - { name: topic, label: التصنيف الموضوعي (اختياري), widget: string, required: false, hint: 'اكتبه بالصيغة نفسها في كل مرة، فمنه تتكوّن أزرار التصفية' }
       - { name: keywords, label: الكلمات المفتاحية (اختياري), widget: list, required: false, field: { name: item, label: كلمة أو مفهوم, widget: string } }
       - name: links
