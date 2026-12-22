@@ -126,7 +126,7 @@ def render_card(b, m):
         page_file = os.path.join(tmp, 'card.html')
         with open(page_file, 'w', encoding='utf-8') as f:
             f.write(html)
-        run = subprocess.run([find_chrome(), '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--force-color-profile=srgb',
+        run = subprocess.run([find_chrome(), '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--force-color-profile=srgb', '--font-render-hinting=none',
                               '--user-data-dir=' + os.path.join(tmp, 'profile'), '--virtual-time-budget=30000', '--dump-dom', 'file://' + page_file],
                              capture_output=True, text=True, encoding='utf-8', timeout=180)
     found = re.search(r'\[\[data:image/png;base64,([A-Za-z0-9+/=]+)\]\]', run.stdout)
