@@ -5,11 +5,14 @@ from urllib.parse import quote, urlsplit
 
 TITLE = 'بصائر في النفس'
 TAGLINE = 'قراءات معرفية قصيرة، تتسع فيها مساحات النظر والتأمل في النفس والإنسان'
-REQUIRED = {'slug': 'الاسم في الرابط', 'title': 'العنوان', 'text': 'النص أو الفكرة المركزية',
-            'published': 'تاريخ النشر'}
+REQUIRED = {'slug': 'الاسم في الرابط', 'title': 'العنوان', 'text': 'النص أو الفكرة المركزية'}
 
 def s(m, key):
     return str(m.get(key) or '').strip()
+
+def day(m):
+    """تاريخ النشر بلا وقت، أو نص فارغ لأنه حقل اختياري."""
+    return s(m, 'published')[:10]
 
 def words(m):
     return [k.strip() for k in (m.get('keywords') or []) if k and k.strip()]
@@ -35,7 +38,7 @@ def load(b):
         if any(x['slug'] == m['slug'] for x in items):
             raise SystemExit('اسم الرابط مكرر في بصيرتين: ' + m['slug'])
         items.append(m)
-    items.sort(key=lambda m: (m['published'], m['slug']), reverse=True)
+    items.sort(key=lambda m: (s(m, 'published'), m['slug']), reverse=True)
     return items
 
 def image_size(path):
@@ -78,11 +81,13 @@ def image(b, m):
 
 def meta_html(b, m, link=False):
     topic = s(m, 'topic')
-    out = ''
+    parts = []
     if topic:
-        out = ('<a class="topic" href="./?topic=' + quote(topic) + '">' + b.esc(topic) + '</a>' if link
-               else '<span class="topic">' + b.esc(topic) + '</span>') + '<span aria-hidden="true">·</span>'
-    return out + '<time datetime="' + m['published'][:10] + '">' + b.ar_date(m['published']) + '</time>'
+        parts.append('<a class="topic" href="./?topic=' + quote(topic) + '">' + b.esc(topic) + '</a>' if link
+               else '<span class="topic">' + b.esc(topic) + '</span>')
+    if day(m):
+        parts.append('<time datetime="' + day(m) + '">' + b.ar_date(day(m)) + '</time>')
+    return '<p class="ins-meta">' + '<span aria-hidden="true">·</span>'.join(parts) + '</p>' if parts else ''
 
 def url_of(b, m):
     return b.DOMAIN + '/insights/' + m['slug'] + '.html'
@@ -92,7 +97,7 @@ def card(b, m):
     thumb = ('<div class="ins-thumb"><img src="%(src)s" alt="" width="%(w)s" height="%(h)s" loading="lazy" decoding="async"></div>' % img) if img else ''
     return ('      <article class="ins-card" data-slug="' + m['slug'] + '" data-topic="' + b.esc(s(m, 'topic'))
             + '" data-keys="' + b.esc('|'.join(words(m))) + '">' + thumb + '<div class="ins-card-text">'
-            '<p class="ins-meta">' + meta_html(b, m) + '</p>'
+            + meta_html(b, m) +
             '<h2><a href="' + m['slug'] + '.html">' + b.esc(m['title']) + '</a></h2>'
             '<p class="x">' + b.esc(excerpt(m['text'], 150)) + '</p>'
             '<button class="ins-share-mini" type="button" data-share data-title="' + b.esc(m['title'])
@@ -179,13 +184,16 @@ def fill(tpl, values):
 
 def json_ld(b, m):
     data = {'@context': 'https://schema.org', '@type': 'Article', 'headline': m['title'], 'inLanguage': 'ar',
-            'datePublished': m['published'][:10], 'mainEntityOfPage': url_of(b, m),
+            'mainEntityOfPage': url_of(b, m),
             'author': {'@type': 'Person', 'name': 'أنس بن عبدالرحمن الصامل', 'url': b.DOMAIN + '/'}}
+    if day(m):
+        data['datePublished'] = day(m)
     if s(m, 'image'):
         data['image'] = b.DOMAIN + '/' + quote(s(m, 'image').lstrip('/'))
     if words(m):
         data['keywords'] = words(m)
-    return ('<meta property="article:published_time" content="' + m['published'][:10] + '">\n<script type="application/ld+json">'
+    published = '<meta property="article:published_time" content="' + day(m) + '">\n' if day(m) else ''
+    return (published + '<script type="application/ld+json">'
             + json.dumps(data, ensure_ascii=False).replace('<', '\\u003c') + '</script>\n')
 
 def outputs(b, items, arts):
@@ -226,4 +234,4 @@ def home(b, items):
 def sitemap_urls(b, items):
     if not items:
         return []
-    return [(b.DOMAIN + '/insights/', '')] + [(url_of(b, m), m['published'][:10]) for m in items]
+    return [(b.DOMAIN + '/insights/', '')] + [(url_of(b, m), day(m)) for m in items]
