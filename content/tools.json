@@ -1,0 +1,11 @@
+{
+  "tools": [
+    {
+      "title": "حاسبة ثمن العادة",
+      "url": "habit-cost.html",
+      "description": "اكتشف الأثر التراكمي لعاداتك اليومية",
+      "image": "images/cards/habit-cost.webp",
+      "image_alt": "لوح كتابة عليه قائمة مهام على طاولة خشبية"
+    }
+  ]
+}
