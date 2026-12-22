@@ -1,0 +1,20 @@
+name: tmp-card-check
+on: { push: { branches: [tmp-card-check] } }
+permissions: { contents: read }
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: pip install 'pillow>=11.3,<14'
+      - run: mkdir /tmp/o && mv insights/img/*card*.png /tmp/o/ && python3 build.py && python3 build.py --check
+      - run: |
+          python3 - <<'P'
+          import glob
+          from PIL import Image,ImageChops
+          a,b=[Image.open(glob.glob(d+'/*card*.png')[0]).convert('RGB') for d in ('/tmp/o','insights/img')]
+          d=ImageChops.difference(a,b);print(b.size,'max diff',max(x[1] for x in d.getextrema()))
+          assert b.size==(1080,1920)
+          P
