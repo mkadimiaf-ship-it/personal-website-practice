@@ -15,6 +15,6 @@ jobs:
           import glob
           from PIL import Image,ImageChops
           a,b=[Image.open(glob.glob(d+'/*card*.png')[0]).convert('RGB') for d in ('/tmp/o','insights/img')]
-          d=ImageChops.difference(a,b);print(b.size,'max diff',max(x[1] for x in d.getextrema()))
+          d=ImageChops.difference(a,b);h=d.convert('L').histogram();print('px>16:',sum(h[17:]),'px>64:',sum(h[65:]),'bbox',d.convert('L').point(lambda v:255*(v>16)).getbbox());print(b.size,'max diff',max(x[1] for x in d.getextrema()))
           assert b.size==(1080,1920)
           P
