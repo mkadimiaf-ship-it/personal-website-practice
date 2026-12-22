@@ -211,6 +211,7 @@ def outputs():
         dict(common, **b.chrome('articles'), domain=DOMAIN, article_sections=sections_html(site, arts), sections_nav=sections_nav(site, arts),
              sections_count_text=sections_count_text(len(site['sections']))))
     out['habit-cost.html'] = fill(read(os.path.join(ROOT, 'templates', 'habit-cost.html')), b.chrome('tools', exact=False))
+    out['privacy.html'] = fill(read(os.path.join(ROOT, 'templates', 'privacy.html')), dict(b.chrome(''), domain=DOMAIN))
     out.update(home_build.outputs(b, site, arts, insights))
     out.update(insights_build.outputs(b, insights, arts))
     out['sitemap.xml'] = sitemap(arts, insights_build.sitemap_urls(b, insights))
@@ -218,7 +219,7 @@ def outputs():
     return out
 
 DOMAIN = 'https://alsaml.com'
-STATIC_PAGES = ['index.html', 'articles.html', 'habit-cost.html']
+STATIC_PAGES = ['index.html', 'articles.html', 'habit-cost.html', 'privacy.html']
 
 def sitemap(arts, extra=()):
     urls = []

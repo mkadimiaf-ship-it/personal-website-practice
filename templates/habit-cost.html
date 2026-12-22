@@ -12,33 +12,33 @@
 <meta property="og:title" content="حاسبة ثمن العادة: اكتشف الأثر التراكمي لعاداتك اليومية">
 <meta property="og:description" content="قد تبدو دقائق قليلة من يومك أمرًا يسيرًا، ولكن ماذا لو تكررت على مدار عام كامل؟ احسبها الآن مجانًا ودون تسجيل.">
 <meta property="og:url" content="https://alsaml.com/habit-cost.html">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://alsaml.com/images/cards/habit-cost.webp">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#13343B">
 <link rel="icon" type="image/svg+xml" href="assets/insights/favicon.svg">
 {{styles}}<style>
 /* ===== صفحة أداة تفاعلية (حاسبة ثمن العادة) ===== */
 .tool-hero{background:var(--ink);color:#fff;position:relative;overflow:hidden;isolation:isolate}
-.tool-rings{position:absolute;z-index:-1;width:520px;height:520px;inset-inline-start:-130px;top:-110px;pointer-events:none}
-.tool-rings circle{fill:none;stroke:rgba(255,255,255,.07);stroke-width:.25}
-.tool-rings .dot{fill:var(--amber);stroke:none;opacity:.55}
-.tool-hero-in{padding-top:32px;padding-bottom:56px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
-.tool-hero .crumbs a{color:#F7EAD0}
-.tool-hero .crumbs a:hover{color:#fff}
+.tool-rings{position:absolute;z-index:-1;width:520px;height:520px;inset-inline-end:max(-60px,calc(50% - 640px));top:-150px;pointer-events:none}
+.tool-rings circle{fill:none;stroke:var(--teal);stroke-width:.05}
+.tool-rings .dot{fill:var(--amber);stroke:none}
+.tool-hero-in{max-width:calc(1040px + 2*var(--gutter));padding-top:24px;padding-bottom:56px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.tool-hero .crumbs a{color:#fff}
+.tool-hero .crumbs a:hover{color:var(--teal-200)}
 .tool-hero .crumbs .sep{color:#6FA6A2}
 .tool-hero .crumbs [aria-current]{color:var(--line-2)}
-.tool-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#F2C46D;margin-top:8px}
-.tool-eyebrow::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber)}
-.tool-hero h1{font-size:44px;line-height:1.3;font-weight:600;color:#fff}
+.tool-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--teal-200);margin-top:4px}
+.tool-hero h1{font-size:40px;line-height:1.3;font-weight:600;color:#fff}
 .tool-lead{font-family:var(--serif);font-size:24px;line-height:1.7;color:var(--line-2)}
 .tool-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:8px;padding:0 20px;border:1.5px solid rgba(255,255,255,.5);border-radius:999px;color:#fff;font-size:15px;font-weight:500}
 .tool-back:hover{background:#fff;color:var(--ink)}
-.tool-hero :focus-visible{outline-color:#F7EAD0}
+.tool-hero :focus-visible{outline-color:#fff}
 .tool-body{padding-top:48px;padding-bottom:96px}
 .tool-mount{max-width:1040px;margin:0 auto}
 .tool-foot{max-width:1040px;margin:40px auto 0;padding-top:20px;border-top:1px solid var(--line)}
 .tool-foot a{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600}
 @media (max-width:760px){
-  .tool-rings{width:340px;height:340px;inset-inline-start:-130px;top:-150px}
+  .tool-rings{width:260px;height:260px;inset-inline-end:-110px;top:-90px}
   .tool-rings .dot{display:none}
   .tool-hero-in{padding-top:16px;padding-bottom:36px;gap:10px}
   .tool-hero h1{font-size:30px}
@@ -49,10 +49,9 @@
 /* ===== حاسبة ثمن العادة ===== */
 .tool-intro{font-size:17px;line-height:1.8;color:#fff;max-width:620px;margin-top:4px}
 .hc{display:flex;flex-direction:column;gap:28px}
-.hc-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:32px;box-shadow:0 2px 0 rgba(19,52,59,.03)}
+.hc-card{background:#fff;border:1px solid var(--line);border-radius:var(--r-panel);padding:32px}
 .hc-h2{display:flex;align-items:center;gap:12px;margin:0 0 24px;font-size:24px;line-height:1.4;font-weight:600;color:var(--ink)}
 .hc-step{position:relative;width:36px;height:36px;flex-shrink:0;border-radius:50%;background:var(--mist);color:var(--ink);font-size:16px;display:flex;align-items:center;justify-content:center}
-.hc-step::after{content:"";position:absolute;bottom:-1px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--amber);border:2px solid #fff}
 .hc-h3{margin:0;font-size:18px;font-weight:600;color:var(--ink)}
 .hc-intro-txt{margin:-8px 0 24px;font-size:16px;line-height:1.8;color:var(--muted)}
 
@@ -65,12 +64,12 @@
 .hc-chip span{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1.5px solid var(--line-2);border-radius:999px;font-size:15px;font-weight:500;color:var(--ink);background:#fff;transition:background .15s,border-color .15s,color .15s}
 .hc-chip:hover span{border-color:var(--teal)}
 .hc-chip input:checked + span{background:var(--ink);border-color:var(--ink);color:#fff}
-.hc-chip input:focus-visible + span{outline:2.5px solid var(--amber);outline-offset:3px}
+.hc-chip input:focus-visible + span{outline:2px solid var(--teal);outline-offset:3px}
 .hc-other{display:flex;flex-direction:column;gap:8px;margin-top:16px;max-width:420px}
 .hc-other[hidden]{display:none}
 .hc-other label{font-size:14px;font-weight:500;color:var(--muted)}
 .hc input[type="text"],.hc select{width:100%;min-height:48px;padding:0 16px;border:1.5px solid var(--line-2);border-radius:10px;background:#fff;font:inherit;font-size:16px;color:var(--text)}
-.hc input[type="text"]:focus,.hc select:focus{border-color:var(--teal);outline:2.5px solid var(--amber);outline-offset:2px}
+.hc input[type="text"]:focus,.hc select:focus{border-color:var(--teal);outline:2px solid var(--teal);outline-offset:2px}
 .hc select{max-width:420px;cursor:pointer}
 
 .hc-range{margin-bottom:28px}
@@ -84,21 +83,20 @@
 .hc input[type="range"]::-moz-range-progress{height:8px;border-radius:99px;background:var(--teal)}
 .hc input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.2)}
 .hc input[type="range"]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.2)}
-.hc input[type="range"]:focus-visible{outline:2.5px solid var(--amber);outline-offset:4px;border-radius:8px}
+.hc input[type="range"]:focus-visible{outline:2px solid var(--teal);outline-offset:4px;border-radius:8px}
 .hc-scale{display:flex;justify-content:space-between;margin-top:4px;font-size:13px;color:var(--muted)}
 
 /* بطاقات الأرقام */
 .hc-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
 .hc-stats-3{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:4px}
-.hc-stat{display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:18px;border-radius:12px;background:var(--mist);min-width:0}
+.hc-stat{display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:18px;border-radius:var(--r-card);background:var(--mist);min-width:0}
 .hc-stat-label{font-size:14px;font-weight:500;color:var(--muted);line-height:1.5}
-.hc-stat-label small{font-size:12px}
+.hc-stat-label small{font-size:13px}
 .hc-stat-val{font-size:15px;color:var(--ink);line-height:1.2}
 .hc-stat-val b{font-size:32px;font-weight:600;letter-spacing:0}
 .hc-stat-key{background:var(--ink);position:relative}
 .hc-stat-key .hc-stat-label{color:var(--line-2)}
 .hc-stat-key .hc-stat-val{color:#fff}
-.hc-stat-key::after{content:"";position:absolute;top:14px;left:14px;width:9px;height:9px;border-radius:50%;background:var(--amber)}
 .hc-note{margin:16px 0 0;font-size:14px;color:var(--muted)}
 
 /* الرسم */
@@ -107,21 +105,21 @@
 .hc-seg{display:inline-flex;padding:4px;border-radius:999px;background:var(--mist)}
 .hc-seg-btn{min-height:40px;padding:0 16px;border:0;border-radius:999px;background:transparent;font:inherit;font-size:14px;font-weight:500;color:var(--ink);cursor:pointer}
 .hc-seg-btn[aria-pressed="true"]{background:#fff;box-shadow:0 1px 3px rgba(19,52,59,.18);font-weight:600}
-.hc-seg-btn:focus-visible{outline:2.5px solid var(--amber);outline-offset:2px}
+.hc-seg-btn:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .hc-chart{position:relative;width:100%}
 .hc-chart svg{display:block;width:100%;height:auto;overflow:visible;direction:ltr}
 .hc-chart .grid line{stroke:var(--line);stroke-width:1}
 .hc-chart .grid text,.hc-chart .xl{font-family:var(--sans);font-size:12px;fill:var(--muted)}
 .hc-chart .bar rect.b{fill:var(--teal);transition:fill .15s}
 .hc-chart .bar.last rect.b{fill:var(--ink)}
-.hc-chart .bar:hover rect.b,.hc-chart .bar:focus rect.b{fill:var(--amber)}
+.hc-chart .bar:hover rect.b,.hc-chart .bar:focus rect.b{fill:var(--teal-400)}
 .hc-chart .bar:focus{outline:none}
-.hc-chart .bar:focus rect.hit{stroke:var(--amber);stroke-width:2;fill:rgba(217,154,43,.08)}
+.hc-chart .bar:focus rect.hit{stroke:var(--teal);stroke-width:2;fill:rgba(46,125,122,.06)}
 .hc-chart .bar rect.hit{fill:transparent}
 .hc-chart .vl{font-family:var(--sans);font-size:12px;font-weight:600;fill:var(--ink)}
 .hc-tip{position:absolute;z-index:2;pointer-events:none;transform:translate(-50%,-100%);background:var(--ink);color:#fff;border-radius:8px;padding:8px 12px;font-size:13px;line-height:1.6;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 .hc-tip[hidden]{display:none}
-.hc-tip b{color:#F2C46D}
+.hc-tip b{color:var(--teal-200)}
 .hc-chart-hint{margin:8px 0 0;font-size:13px;color:var(--muted)}
 
 /* المقارنة */
@@ -132,17 +130,17 @@
 .hc-bar{display:flex;height:40px;border-radius:10px;overflow:hidden;background:var(--line)}
 .hc-bar span{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;white-space:nowrap;font-size:13px;font-weight:600;transition:flex-basis .25s ease}
 .hc-bar .a{background:var(--teal);color:#fff}
-.hc-bar .b{background:var(--amber);color:var(--ink)}
+.hc-bar .b{background:var(--teal-200);color:var(--ink)}
 .hc-legend{display:flex;gap:20px;flex-wrap:wrap;list-style:none;margin:4px 0 0;padding:0;font-size:14px;color:var(--text)}
 .hc-legend li{display:flex;align-items:center;gap:8px}
 .hc-legend i{width:14px;height:14px;border-radius:4px}
 .lg-a{background:var(--teal)}
-.lg-b{background:var(--amber)}
-.hc-cmp-text{margin:16px 0 0;padding:16px 20px;border-radius:12px;background:var(--mist);font-size:16px;line-height:1.9;color:var(--text)}
+.lg-b{background:var(--teal-200)}
+.hc-cmp-text{margin:16px 0 0;padding:16px 20px;border-radius:var(--r-card);background:var(--mist);font-size:16px;line-height:1.9;color:var(--text)}
 
 /* التأمل */
 .hc-questions{list-style:none;counter-reset:q;margin:0;padding:0;display:grid;gap:12px}
-.hc-questions li{counter-increment:q;position:relative;padding:16px 56px 16px 20px;border-radius:12px;background:var(--mist);font-family:var(--serif);font-size:20px;line-height:1.7;color:var(--ink)}
+.hc-questions li{counter-increment:q;position:relative;padding:16px 56px 16px 20px;border-radius:var(--r-card);background:var(--mist);font-family:var(--serif);font-size:20px;line-height:1.7;color:var(--ink)}
 .hc-questions li::before{content:counter(q,arabic-indic);position:absolute;right:18px;top:16px;width:26px;height:26px;border-radius:50%;background:#fff;color:var(--teal);font-family:var(--sans);font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center}
 
 /* الأزرار */
@@ -150,17 +148,17 @@
 .hc-btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border:1.5px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:16px;font-weight:500;cursor:pointer;transition:background .15s,color .15s}
 .hc-btn:hover{background:var(--mist)}
 .hc-btn-main{background:var(--ink);color:#fff}
-.hc-btn-main:hover{background:#1d4750}
+.hc-btn-main:hover{background:var(--teal);border-color:var(--teal)}
 .hc-status{font-size:14px;font-weight:500;color:var(--teal)}
 .hc-privacy{margin:-12px 0 0;font-size:13px;color:var(--muted)}
 
 /* دليل الموجّه */
-.hc-guide{border:1px solid var(--line-2);border-radius:16px;background:#fff;overflow:hidden}
+.hc-guide{border:1px solid var(--line);border-radius:var(--r-panel);background:#fff;overflow:hidden}
 .hc-guide summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:0 28px;cursor:pointer;list-style:none;font-size:19px;font-weight:600;color:var(--ink);background:var(--mist)}
 .hc-guide summary::-webkit-details-marker{display:none}
 .hc-guide summary svg{transition:transform .2s;flex-shrink:0}
 .hc-guide[open] summary svg{transform:rotate(180deg)}
-.hc-guide summary:focus-visible{outline:2.5px solid var(--amber);outline-offset:-4px}
+.hc-guide summary:focus-visible{outline:2px solid var(--teal);outline-offset:-4px}
 .hc-guide-body{padding:8px 28px 28px;font-size:16px;line-height:1.9}
 .hc-guide-body h3{margin:24px 0 8px;font-size:17px;font-weight:600;color:var(--teal)}
 .hc-guide-body p{margin:0}
@@ -168,7 +166,6 @@
 .hc-guide-body li{margin-bottom:4px}
 
 .hc-motto{margin:8px 0 0;text-align:center;font-family:var(--serif);font-size:28px;line-height:1.6;color:var(--ink)}
-.hc-motto::before{content:"";display:block;width:10px;height:10px;margin:0 auto 14px;border-radius:50%;background:var(--amber)}
 
 @media (max-width:960px){
   .hc-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -356,7 +353,7 @@
         <button type="button" class="hc-btn" id="hcReset"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>إعادة ضبط الحاسبة</button>
         <span class="hc-status" id="hcStatus" role="status" aria-live="polite"></span>
       </div>
-      <p class="hc-privacy">تجري الحسابات في جهازك فقط؛ لا تُحفظ مدخلاتك ولا تُرسل إلى أي جهة.</p>
+      <p class="hc-privacy">تجري الحسابات في جهازك فقط؛ لا تُحفظ مدخلاتك ولا تُرسل إلى أي جهة. <a href="privacy.html">الخصوصية</a></p>
 
       <!-- دليل الموجّه -->
       <details class="hc-guide">

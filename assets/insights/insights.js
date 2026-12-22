@@ -1,7 +1,9 @@
 // المشاركة والنسخ
 (function(){
   function copy(url){
-    if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(url);
+    return navigator.clipboard&&window.isSecureContext?navigator.clipboard.writeText(url).catch(function(){return manual(url);}):manual(url);
+  }
+  function manual(url){
     return new Promise(function(ok,no){
       var t=document.createElement('textarea');t.value=url;t.style.position='fixed';t.style.opacity='0';
       document.body.appendChild(t);t.select();
