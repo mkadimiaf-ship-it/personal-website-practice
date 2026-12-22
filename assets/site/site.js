@@ -1,0 +1,105 @@
+// القائمة ونسخ البريد والبحث. كل جزء يعمل وحده إن غاب عنصره من الصفحة.
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var drawer=$('drawer'),openBtn=$('menuOpen'),closeBtn=$('menuClose');
+  if(drawer){
+    var setMenu=function(open){drawer.hidden=!open;openBtn.setAttribute('aria-expanded',open);document.body.style.overflow=open?'hidden':'';};
+    openBtn.addEventListener('click',function(){setMenu(true);closeBtn.focus();});
+    closeBtn.addEventListener('click',function(){setMenu(false);openBtn.focus();});
+    drawer.addEventListener('click',function(e){if(e.target.closest('nav a'))setMenu(false);});
+    drawer.addEventListener('keydown',function(e){
+      if(e.key==='Escape'){setMenu(false);openBtn.focus();}
+      if(e.key!=='Tab')return;
+      var f=drawer.querySelectorAll('a,button'),first=f[0],last=f[f.length-1];
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+    });
+    window.addEventListener('resize',function(){if(innerWidth>1219&&!drawer.hidden)setMenu(false);});
+  }
+
+  // «عن الموقع»: تُغلق بالضغط خارجها أو بمفتاح Esc
+  var more=document.querySelector('.more');
+  if(more){
+    document.addEventListener('click',function(e){if(more.open&&(!more.contains(e.target)||e.target.closest('a')))more.open=false;});
+    more.addEventListener('keydown',function(e){if(e.key==='Escape'){more.open=false;more.querySelector('summary').focus();}});
+  }
+
+  var btn=$('copyMail');
+  if(btn)btn.addEventListener('click',function(){
+    var mail=btn.dataset.mail;
+    function done(){btn.textContent='نُسخ ✓';$('copyStatus').textContent='نُسخ البريد';setTimeout(function(){btn.textContent='نسخ البريد';},2000);}
+    function fallback(){var t=document.createElement('textarea');t.value=mail;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();try{if(document.execCommand('copy'))done();}catch(e){}t.remove();}
+    if(navigator.clipboard&&isSecureContext)navigator.clipboard.writeText(mail).then(done,fallback);else fallback();
+  });
+
+  // البحث المعرفي: يشمل المقالات بنصوصها والبصائر والأدوات والموارد والأقسام
+  var form=$('searchForm');
+  if(!form)return;
+  var input=$('q'),box=$('results'),index=null,loading=null,on=-1;
+  // توحيد الكتابة: بلا تشكيل، والهمزات والألف المقصورة والتاء المربوطة بصورة واحدة
+  function norm(s){
+    return s.toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
+  }
+  function load(){
+    return loading||(loading=fetch(form.dataset.index).then(function(r){if(!r.ok)throw r;return r.json();}).then(function(d){
+      index=d.map(function(i){return {i:i,t:norm(i.t),d:norm(i.d),x:norm(i.x)};});
+    }).catch(function(e){loading=null;throw e;}));
+  }
+  function esc(s){return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function terms(q){return norm(q).split(/[\s،؛:.؟?!«»"()]+/).filter(Boolean).map(function(w){return w.length>4&&w.slice(0,2)==='ال'?w.slice(2):w;});}
+  function mark(s,ws){   // يُظلَّل اللفظ كما كُتب، مع تجاهل التشكيل
+    return s.split(/(\s+)/).map(function(p){var n=norm(p);return p.trim()&&ws.some(function(w){return w.length>1&&n.indexOf(w)>-1;})?'<mark>'+esc(p)+'</mark>':esc(p);}).join('');
+  }
+  function snippet(r,ws){   // إن كان اللفظ في المتن فقط، يُعرض موضعه
+    if(ws.some(function(w){return r.t.indexOf(w)>-1||r.d.indexOf(w)>-1;}))return r.i.d;
+    var parts=r.i.x.split(/\s+/);
+    for(var k=0;k<parts.length;k++)if(norm(parts[k]).indexOf(ws[0])>-1)return '…'+parts.slice(Math.max(0,k-7),k+12).join(' ')+'…';
+    return r.i.d;
+  }
+  function find(q){
+    var ws=terms(q);
+    return {ws:ws,list:index.map(function(r){
+      var s=0;
+      for(var k=0;k<ws.length;k++){
+        var h=(r.t.indexOf(ws[k])>-1?10:0)+(r.d.indexOf(ws[k])>-1?4:0)+(r.x.indexOf(ws[k])>-1?1:0);
+        if(!h)return null;
+        s+=h;
+      }
+      return {r:r,s:s};
+    }).filter(Boolean).sort(function(a,b){return b.s-a.s;}).slice(0,12)};
+  }
+  function show(open){box.hidden=!open;input.setAttribute('aria-expanded',open);if(!open){on=-1;input.removeAttribute('aria-activedescendant');}}
+  function render(){
+    var q=input.value.trim();
+    if(!terms(q).length){show(false);return Promise.resolve();}
+    return load().then(function(){
+      if(input.value.trim()!==q)return;
+      var f=find(q);on=-1;input.removeAttribute('aria-activedescendant');
+      box.innerHTML=f.list.length?f.list.map(function(m,k){var i=m.r.i;
+        return '<a role="option" id="r'+k+'" tabindex="-1" href="'+esc(i.u)+'"><small>'+esc(i.k)+'</small><b>'+mark(i.t,f.ws)+'</b><span>'+mark(snippet(m.r,f.ws),f.ws)+'</span></a>';}).join('')
+        :'<p>لا نتائج لـ«'+esc(q)+'». جرّب لفظًا آخر، أو تصفّح <a style="display:inline;padding:0" href="articles.html">المقالات</a>.</p>';
+      $('searchStatus').textContent=f.list.length?'عدد النتائج: '+f.list.length:'لا نتائج';
+      show(true);
+    },function(){box.innerHTML='<p>تعذّر تحميل البحث. تحقّق من الاتصال ثم أعد المحاولة.</p>';show(true);});
+  }
+  function pick(n){
+    var a=box.querySelectorAll('[role=option]');if(!a.length)return;
+    on=(n+a.length)%a.length;
+    a.forEach(function(x,k){x.classList.toggle('on',k===on);x.setAttribute('aria-selected',k===on);});
+    a[on].scrollIntoView({block:'nearest'});input.setAttribute('aria-activedescendant','r'+on);
+  }
+  input.addEventListener('focus',function(){load().catch(function(){});if(input.value)render();});
+  input.addEventListener('input',render);
+  input.addEventListener('keydown',function(e){
+    if(e.key==='ArrowDown'&&!box.hidden){e.preventDefault();pick(on+1);}
+    else if(e.key==='ArrowUp'&&!box.hidden){e.preventDefault();pick(on<0?-1:on-1);}
+    else if(e.key==='Escape'){show(false);}
+  });
+  form.addEventListener('submit',function(e){
+    e.preventDefault();var at=on;
+    render().then(function(){var a=box.querySelectorAll('[role=option]');if(at>-1&&a[at])a[at].click();});
+  });
+  box.addEventListener('click',function(e){if(e.target.closest('a'))show(false);});
+  document.addEventListener('click',function(e){if(!e.target.closest('.search'))show(false);});
+  $('searchOpen').addEventListener('click',function(){scrollTo({top:0});input.focus({preventScroll:true});});
+})();

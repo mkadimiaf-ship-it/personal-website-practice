@@ -31,6 +31,7 @@ collections:
       - { name: lead, label: العنوان الفرعي (سطر تحت العنوان), widget: string }
       - { name: description, label: الوصف المختصر لمحركات البحث, widget: text, hint: 'جملتان تقريبًا' }
       - { name: excerpt, label: نبذة تظهر في بطاقة المقال, widget: text }
+      - { name: card_image, label: صورة البطاقة بلا نص (اختياري), widget: image, required: false, hint: 'تظهر في «أبرز ما في الموقع». الأنسب صورة عرضية بلا كتابة، وإن تُركت فارغة استُعمل الغلاف' }
       - { name: axis, label: القسم, widget: select, options: [أصول علم النفس, فهم النفس والسلوك, بناء النفس والسلوك, معجم علم النفس], hint: "القسم الرئيس الذي تظهر تحته المقالة" }
       - { name: read_time, label: زمن القراءة, widget: string, hint: 'بهذه الصيغة: ٣ دقائق للقراءة' }
       - { name: published, label: تاريخ النشر, widget: datetime, date_format: 'YYYY-MM-DD', time_format: false, picker_utc: false, format: 'YYYY-MM-DD' }
@@ -174,3 +175,71 @@ collections:
           - { label: مسودة (مخفية من الموقع), value: draft }
         default: published
         hint: 'لإلغاء نشر بصيرة منشورة: اختر «مسودة» ثم احفظ وانشر التعديل'
+
+  - name: site
+    label: الصفحة الرئيسية والموارد
+    files:
+      - name: home
+        label: الصفحة الرئيسية
+        file: content/home.json
+        format: json
+        fields:
+          - name: hero
+            label: الواجهة التعريفية
+            widget: object
+            fields:
+              - { name: title, label: العنوان الرئيسي, widget: string }
+              - { name: subtitle, label: العنوان الفرعي, widget: string }
+              - { name: button, label: نص الزر, widget: string }
+          - name: featured
+            label: أبرز ما في الموقع
+            widget: object
+            hint: 'اترك المقالة أو البصيرة فارغة ليظهر الأحدث تلقائيًا. حالة الأسبوع تؤخذ من أول حالة في «موارد الموجّه الطلابي»'
+            fields:
+              - { name: article, label: المقالة المختارة, widget: relation, required: false, collection: articles, value_field: slug, display_fields: [title], search_fields: [title] }
+              - { name: insight, label: البصيرة المختارة, widget: relation, required: false, collection: insights, value_field: slug, display_fields: [title], search_fields: [title] }
+              - { name: tool, label: رابط الأداة المختارة, widget: string, required: false, hint: 'كما هو مكتوب في «الأدوات التفاعلية»، مثل: habit-cost.html' }
+              - { name: case_image, label: صورة بطاقة حالة الأسبوع, widget: image }
+              - { name: case_image_alt, label: وصف الصورة, widget: string, required: false }
+      - name: resources
+        label: موارد الموجّه الطلابي
+        file: content/resources.json
+        format: json
+        fields:
+          - name: sections
+            label: الأقسام
+            label_singular: قسم
+            widget: list
+            allow_add: false
+            allow_remove: false
+            summary: '{{fields.name}}'
+            fields:
+              - { name: id, label: المعرّف, widget: hidden }
+              - { name: name, label: اسم القسم, widget: string }
+              - { name: description, label: وصف القسم, widget: text }
+              - name: items
+                label: المواد
+                label_singular: مادة
+                widget: list
+                required: false
+                summary: '{{fields.title}}'
+                fields:
+                  - { name: title, label: العنوان, widget: string }
+                  - { name: description, label: وصف مختصر (اختياري), widget: text, required: false }
+                  - { name: file, label: الملف أو الرابط, widget: file, required: false, media_folder: /files, public_folder: /files, hint: 'ما لم يُرفع ملف تظهر عبارة «الملف يُضاف قريبًا»' }
+      - name: tools
+        label: الأدوات التفاعلية
+        file: content/tools.json
+        format: json
+        fields:
+          - name: tools
+            label: الأدوات
+            label_singular: أداة
+            widget: list
+            summary: '{{fields.title}}'
+            fields:
+              - { name: title, label: اسم الأداة, widget: string }
+              - { name: url, label: رابط صفحتها, widget: string }
+              - { name: description, label: وصف مختصر, widget: string }
+              - { name: image, label: صورة البطاقة, widget: image }
+              - { name: image_alt, label: وصف الصورة, widget: string, required: false }

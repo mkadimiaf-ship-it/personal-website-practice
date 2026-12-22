@@ -4,6 +4,7 @@
           python3 build.py --check    (يتحقق دون كتابة، ويفشل إن اختلف شيء)"""
 import re, json, os, sys, glob
 import insights_build
+import home_build
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
@@ -198,11 +199,7 @@ def outputs():
     out['articles.html'] = fill(read(os.path.join(ROOT, 'templates', 'articles.html')),
         dict(common, article_sections=sections_html(site, arts), sections_nav=sections_nav(site, arts),
              sections_count_text=sections_count_text(len(site['sections']))))
-    out['index.html'] = fill(read(os.path.join(ROOT, 'templates', 'index.html')),
-        dict(common, latest_cards=''.join(card(m, site) for m in arts[:3]),
-             insights_section=insights_build.home(b, insights),
-             insights_footer_link='      <a href="insights/">بصائر في النفس</a>\n' if insights else '',
-             section_tags=''.join('<li>' + esc(s['name']) + '</li>' for s in site['sections'])))
+    out.update(home_build.outputs(b, site, arts, insights))
     out.update(insights_build.outputs(b, insights, arts))
     out['sitemap.xml'] = sitemap(arts, insights_build.sitemap_urls(b, insights))
     out['robots.txt'] = 'User-agent: *\nAllow: /\n\nSitemap: ' + DOMAIN + '/sitemap.xml\n'
