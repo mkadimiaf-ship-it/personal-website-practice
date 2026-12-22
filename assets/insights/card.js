@@ -145,6 +145,7 @@
     canvas.width = W; canvas.height = H;
     var ctx = canvas.getContext('2d');
     ctx.direction = 'rtl'; ctx.textBaseline = 'alphabetic'; ctx.imageSmoothingQuality = 'high';
+    ctx.textRendering = 'geometricPrecision';   // المقاسات نفسها على كل جهاز، دون تقريب إلى حدود البكسل
     var g = layout(ctx, d);
     ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
 
