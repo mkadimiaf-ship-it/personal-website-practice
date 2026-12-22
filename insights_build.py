@@ -1,6 +1,6 @@
 """منتج «بصائر في النفس»: يولّد صفحات insights/ من ملفات content/insights.
 يستدعيه build.py، ولا يُشغَّل وحده."""
-import glob, hashlib, json, os, re, struct
+import glob, hashlib, io, json, os, re, struct
 from urllib.parse import quote, urlsplit
 
 TITLE = 'بصائر في النفس'
@@ -71,13 +71,78 @@ def image_size(path):
         pass
     return 1080, 1920
 
+# النسخ المشتقة من الصورة الأصلية. الأصل لا يُمس، ويُزاد الرقم إن تغيّرت طريقة التوليد.
+MEDIA_DIR = 'insights/img/'
+MEDIA_VERSION = b'1'
+VIEW_W, THUMB_W, OG = 1020, 324, (1200, 630)
+SHAREABLE = {'png': 'image/png', 'jpg': 'image/jpeg', 'jpeg': 'image/jpeg'}
+
 def image(b, m):
+    """مسارات صورة البصيرة من جذر الموقع. في اسم كل نسخة بصمة الأصل، فإن تبدّلت الصورة تبدّل الاسم."""
     src = s(m, 'image').lstrip('/')
     if not src:
         return None
-    w, h = image_size(os.path.join(b.ROOT, src))
-    return {'src': b.esc('../' + quote(src)), 'w': w, 'h': h,
-            'alt': b.esc(s(m, 'image_alt') or 'تصميم بصيرة: ' + m['title'])}
+    path = os.path.join(b.ROOT, src)
+    if not os.path.isfile(path):
+        raise SystemExit('صورة البصيرة «' + m['title'] + '» غير موجودة: ' + src)
+    with open(path, 'rb') as f:
+        base = MEDIA_DIR + m['slug'] + '-' + hashlib.sha256(MEDIA_VERSION + f.read()).hexdigest()[:8]
+    w, h = image_size(path)
+    ext = src.rsplit('.', 1)[-1].lower()
+    # تطبيقات التواصل تقبل PNG وJPEG؛ وما عداهما يُحوَّل إلى PNG بلا فقد وبالأبعاد نفسها
+    file = src if ext in SHAREABLE else base + '.png'
+    ext = ext if ext in SHAREABLE else 'png'
+    return {'path': path, 'src': src, 'w': w, 'h': h, 'file': file, 'type': SHAREABLE[ext], 'name': m['slug'] + '.' + ext,
+            'view': base + '-view.webp', 'thumb': base + '-thumb.webp', 'og': base + '-og.jpg',
+            'alt': s(m, 'image_alt') or 'تصميم بصيرة «' + m['title'] + '»: ' + excerpt(plain(m['text']), 110)}
+
+def media(b, items):
+    """الصور المطلوبة: اسم الملف ← دالة تولّد محتواه."""
+    out = {}
+    for img in filter(None, (image(b, m) for m in items)):
+        for kind in ('view', 'thumb', 'og'):
+            out[img[kind]] = lambda img=img, kind=kind: render_media(img['path'], kind)
+        if img['file'] != img['src']:
+            out[img['file']] = lambda img=img: render_media(img['path'], 'file')
+    return out
+
+def render_media(path, kind):
+    try:
+        from PIL import Image, ImageFilter, ImageOps
+    except ImportError:
+        raise SystemExit('توليد الصور يحتاج مكتبة Pillow:  pip install pillow')
+    with Image.open(path) as im:
+        im = ImageOps.exif_transpose(im)
+        icc = im.info.get('icc_profile')
+        im = im.convert('RGBA' if im.has_transparency_data else 'RGB')
+    buf = io.BytesIO()
+    if kind == 'file':
+        im.save(buf, 'PNG', icc_profile=icc)
+    elif kind == 'og':   # الصورة كاملة دون قص فوق خلفية منها، لأن بطاقات التواصل عرضية
+        flat = Image.new('RGB', im.size, '#F4F1EA')
+        flat.paste(im, mask=im.getchannel('A') if im.mode == 'RGBA' else None)
+        card = ImageOps.fit(flat, OG).filter(ImageFilter.GaussianBlur(36)).point(lambda v: int(v * .72))
+        front = ImageOps.contain(flat, OG)
+        card.paste(front, ((OG[0] - front.width) // 2, (OG[1] - front.height) // 2))
+        card.save(buf, 'JPEG', quality=86, icc_profile=icc)
+    else:
+        w = VIEW_W if kind == 'view' else THUMB_W
+        if im.width > w:
+            im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
+        im.save(buf, 'WEBP', quality=84, icc_profile=icc or b'')
+    return buf.getvalue()
+
+def seo_title(m):
+    """عنوان نتيجة البحث: ما كتبه المحرر، وإلا عنوان البصيرة مع اسم السلسلة إن اتسع المكان."""
+    full = m['title'] + ' · ' + TITLE
+    return s(m, 'seo_title') or (full if len(full) <= 65 else m['title'])
+
+def seo_description(m):
+    return ' '.join(s(m, 'seo_description').split()) or excerpt(plain(m['text']), 155)
+
+def copy_text(b, m):
+    by = '، '.join(x for x in (s(m, 'author'), s(m, 'source')) if x)
+    return plain(m['text'].strip()) + ('\n— ' + by if by else '') + '\n\n' + url_of(b, m)
 
 def meta_html(b, m, link=False):
     topic = s(m, 'topic')
@@ -94,12 +159,12 @@ def url_of(b, m):
 
 def card(b, m):
     img = image(b, m)
-    thumb = ('<div class="ins-thumb"><img src="%(src)s" alt="" width="%(w)s" height="%(h)s" loading="lazy" decoding="async"></div>' % img) if img else ''
+    thumb = ('<div class="ins-thumb"><img src="../%(thumb)s" alt="" width="%(w)s" height="%(h)s" loading="lazy" decoding="async"></div>' % img) if img else ''
     return ('      <article class="ins-card" data-slug="' + m['slug'] + '" data-topic="' + b.esc(s(m, 'topic'))
             + '" data-keys="' + b.esc('|'.join(words(m))) + '">' + thumb + '<div class="ins-card-text">'
             + meta_html(b, m) +
             '<h2><a href="' + m['slug'] + '.html">' + b.esc(m['title']) + '</a></h2>'
-            '<p class="x">' + b.esc(excerpt(m['text'], 150)) + '</p>'
+            '<p class="x">' + b.esc(excerpt(plain(m['text']), 150)) + '</p>'
             '<button class="ins-share-mini" type="button" data-share data-title="' + b.esc(m['title'])
             + '" data-url="' + url_of(b, m) + '">مشاركة</button></div></article>\n')
 
@@ -108,7 +173,7 @@ def archive(b, items):
         return '    <p class="ins-empty">تُنشر البصائر هنا قريبًا.</p>'
     topics = sorted({s(m, 'topic') for m in items} - {''})
     keys = sorted({k for m in items for k in words(m)})
-    out = '    <div class="ins-tools" role="search"><input id="insQ" type="search" placeholder="ابحث في نصوص البصائر" aria-label="ابحث في نصوص البصائر">'
+    out = '    <div class="ins-tools" role="search"><input id="insQ" type="search" placeholder="ابحث في العناوين والنصوص والمصادر" aria-label="ابحث في عناوين البصائر ونصوصها ومصادرها">'
     if keys:
         out += ('<select id="insKey" aria-label="التصفية بحسب المفهوم"><option value="">كل المفاهيم</option>'
                 + ''.join('<option>' + b.esc(k) + '</option>' for k in keys) + '</select>')
@@ -148,7 +213,18 @@ def share_html(b, m):
             '<a href="https://wa.me/?text=' + t + '%20' + q + '"' + ext + '>واتساب</a>'
             '<a href="https://x.com/intent/post?text=' + t + '&amp;url=' + q + '"' + ext + '>X</a>'
             '<a href="https://t.me/share/url?url=' + q + '&amp;text=' + t + '"' + ext + '>تيليجرام</a>'
-            '<button type="button" data-copy data-url="' + url + '">نسخ الرابط</button></div>\n')
+            '<button type="button" data-copy="' + b.esc(copy_text(b, m)) + '">نسخ النص</button>'
+            '<button type="button" data-copy="' + url + '">نسخ الرابط</button></div>\n')
+
+def image_html(b, img):
+    if not img:
+        return ''
+    v = {k: b.esc(str(x)) for k, x in img.items()}
+    v['file'] = '../' + quote(img['file'])
+    return ('      <figure class="ins-image"><img src="../%(view)s" alt="%(alt)s" width="%(w)s" height="%(h)s" fetchpriority="high" decoding="async">'
+            '<div class="ins-image-actions"><a href="%(file)s" download="%(name)s" data-save-image>حفظ الصورة</a>'
+            '<button type="button" hidden data-share-image data-file="%(file)s" data-name="%(name)s" data-type="%(type)s">مشاركة الصورة</button></div>'
+            '<p class="ins-image-note" id="imageNote" role="status" hidden></p></figure>\n' % v)
 
 def reading_html(b, m):
     if not s(m, 'reading'):   # حقل اختياري: يختفي عنوانه معه
@@ -168,8 +244,7 @@ def page(b, m, tpl, arts):
         'title': b.esc(m['title']),
         'meta_html': meta_html(b, m, link=True),
         'has_image': ' has-image' if img else '',
-        'image_html': ('      <figure class="ins-image"><img src="%(src)s" alt="%(alt)s" width="%(w)s" height="%(h)s" loading="lazy" decoding="async">'
-                       '<a class="dl-img" href="%(src)s" download>تنزيل الصورة</a></figure>\n' % img) if img else '',
+        'image_html': image_html(b, img),
         'text_html': b.inline(m['text'].strip()).replace('\n', '<br>'),
         'cite_html': cite,
         'reading_html': reading_html(b, m),
@@ -183,18 +258,25 @@ def fill(tpl, values):
     return re.sub(r'\{\{(\w+)\}\}', lambda x: values[x.group(1)], tpl)
 
 def json_ld(b, m):
-    data = {'@context': 'https://schema.org', '@type': 'Article', 'headline': m['title'], 'inLanguage': 'ar',
-            'mainEntityOfPage': url_of(b, m),
+    home_url, list_url, img = b.DOMAIN + '/', b.DOMAIN + '/insights/', image(b, m)
+    data = {'@type': 'Article', 'headline': m['title'], 'description': seo_description(m), 'inLanguage': 'ar',
+            'mainEntityOfPage': url_of(b, m), 'isPartOf': {'@type': 'CollectionPage', 'name': TITLE, 'url': list_url},
             'author': {'@type': 'Person', 'name': 'أنس بن عبدالرحمن الصامل', 'url': b.DOMAIN + '/'}}
     if day(m):
         data['datePublished'] = day(m)
-    if s(m, 'image'):
-        data['image'] = b.DOMAIN + '/' + quote(s(m, 'image').lstrip('/'))
+    if img:
+        data['image'] = {'@type': 'ImageObject', 'url': b.DOMAIN + '/' + quote(img['file']),
+                         'width': img['w'], 'height': img['h'], 'caption': img['alt']}
+    if s(m, 'source'):   # المصدر المنقول عنه، ولا يُنسب نصه إلى كاتب الموقع
+        data['citation'] = '، '.join(x for x in (s(m, 'author'), s(m, 'source')) if x)
     if words(m):
         data['keywords'] = words(m)
+    crumbs = {'@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': i, 'name': n, 'item': u}
+        for i, (n, u) in enumerate((('الرئيسية', home_url), (TITLE, list_url), (m['title'], url_of(b, m))), 1)]}
     published = '<meta property="article:published_time" content="' + day(m) + '">\n' if day(m) else ''
     return (published + '<script type="application/ld+json">'
-            + json.dumps(data, ensure_ascii=False).replace('<', '\\u003c') + '</script>\n')
+            + json.dumps({'@context': 'https://schema.org', '@graph': [data, crumbs]}, ensure_ascii=False).replace('<', '\\u003c') + '</script>\n')
 
 def outputs(b, items, arts):
     T = os.path.join(b.ROOT, 'templates', 'insights')
@@ -202,20 +284,24 @@ def outputs(b, items, arts):
     A = os.path.join(b.ROOT, 'assets', 'insights')
     version = hashlib.sha256((b.read(os.path.join(A, 'insights.css')) + b.read(os.path.join(A, 'insights.js'))).encode()).hexdigest()[:8]
     common = {'domain': b.DOMAIN, 'version': version, 'n_articles': b.ar(len(arts))}
-    out = {'insights/index.html': fill(shell, dict(common, title=TITLE, description=TAGLINE + '.', url=b.DOMAIN + '/insights/',
+    default_og = {'og_image': b.DOMAIN + '/assets/insights/og.jpg', 'og_image_alt': TITLE + ' · أنس الصامل'}
+    out = {'insights/index.html': fill(shell, dict(common, **default_og, title=TITLE, page_title=TITLE + ' · أنس بن عبدالرحمن الصامل', description=TAGLINE + '.', url=b.DOMAIN + '/insights/',
         og_type='website', extra_head='' if items else '<meta name="robots" content="noindex">\n',
         main=fill(b.read(os.path.join(T, 'archive.html')), {'tagline': TAGLINE + '.', 'content': archive(b, items)}).rstrip()))}
     for m in items:
-        out['insights/' + m['slug'] + '.html'] = fill(shell, dict(common, title=b.esc(m['title']),
-            description=b.esc(excerpt(plain(m['text']), 160)), url=url_of(b, m), og_type='article',
+        img = image(b, m)
+        og = {'og_image': b.DOMAIN + '/' + img['og'], 'og_image_alt': b.esc(img['alt'])} if img else default_og
+        out['insights/' + m['slug'] + '.html'] = fill(shell, dict(common, **og, title=b.esc(s(m, 'seo_title') or m['title']),
+            page_title=b.esc(seo_title(m)), description=b.esc(seo_description(m)), url=url_of(b, m), og_type='article',
             extra_head=json_ld(b, m), main=page(b, m, tpl, arts).rstrip()))
     out['insights/search.json'] = json.dumps({m['slug']: ' '.join([m['title'], m['text'], plain(s(m, 'reading')), s(m, 'author'),
         s(m, 'source'), s(m, 'topic')] + words(m)) for m in items}, ensure_ascii=False)
     return out
 
 def stale(b, out):
-    """صفحات بصائر أُلغي نشرها أو حُذفت، فيجب أن تختفي من الموقع."""
-    found = ('insights/' + os.path.basename(p) for p in glob.glob(os.path.join(b.ROOT, 'insights', '*.html')))
+    """صفحات بصائر أُلغي نشرها أو حُذفت وصورها المشتقة، فيجب أن تختفي من الموقع."""
+    found = [d + os.path.basename(p) for d, ext in (('insights/', '*.html'), (MEDIA_DIR, '*.*'))
+             for p in glob.glob(os.path.join(b.ROOT, d, ext))]
     return sorted(n for n in found if n not in out)
 
 def home(b, items):
@@ -234,4 +320,4 @@ def home(b, items):
 def sitemap_urls(b, items):
     if not items:
         return []
-    return [(b.DOMAIN + '/insights/', '')] + [(url_of(b, m), day(m)) for m in items]
+    return [(b.DOMAIN + '/insights/', '')] + [(url_of(b, m), day(m), b.DOMAIN + '/' + image(b, m)['view'] if s(m, 'image') else '') for m in items]

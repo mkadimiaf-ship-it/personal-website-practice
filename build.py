@@ -219,19 +219,35 @@ def sitemap(arts, extra=()):
     for m in arts:
         urls.append((DOMAIN + '/' + m['slug'] + '.html', m.get('published', '')))
     urls.extend(extra)
-    rows = ''.join('  <url><loc>' + u + '</loc>' + ('<lastmod>' + d + '</lastmod>' if d else '') + '</url>\n' for u, d in urls)
-    return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + rows + '</urlset>\n'
+    rows = ''.join('  <url><loc>' + u + '</loc>' + ('<lastmod>' + d + '</lastmod>' if d else '')
+                   + ''.join('<image:image><image:loc>' + i + '</image:loc></image:image>' for i in img if i) + '</url>\n' for u, d, *img in urls)
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + rows + '</urlset>\n'
 
 def main():
     check = '--check' in sys.argv
     bad = 0
     out = outputs()
-    for name in insights_build.stale(sys.modules[__name__], out):
+    b = sys.modules[__name__]
+    media = insights_build.media(b, insights_build.load(b))
+    for name in insights_build.stale(b, set(out) | set(media)):
         print(('زائد: ' if check else 'حُذف: ') + name)
         if check:
             bad += 1
         else:
             os.remove(os.path.join(ROOT, name))
+    for name, make in sorted(media.items()):   # بصمة الأصل في الاسم، فوجود الملف يعني أنه محدَّث
+        target = os.path.join(ROOT, name)
+        if os.path.exists(target):
+            continue
+        if check:
+            print('ناقص: ' + name)
+            bad += 1
+            continue
+        data = make()
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        with open(target, 'wb') as f:
+            f.write(data)
+        print('صورة: ' + name)
     for name, html_out in sorted(out.items()):
         target = os.path.join(ROOT, name)
         current = read(target) if os.path.exists(target) else None

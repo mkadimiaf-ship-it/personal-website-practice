@@ -177,9 +177,12 @@ button,input,select{font:inherit}
 .ins-body{max-width:680px;margin-inline:auto}
 .ins-body.has-image{max-width:1040px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:56px;align-items:start}
 .ins:has(.has-image) .page-head,.ins:has(.has-image) .post-end{max-width:1040px}
-.ins-image a{display:block}
 .ins-image img{display:block;width:100%;height:auto;border-radius:6px;background:var(--mist)}
-.ins-image .dl-img{display:inline-flex;min-height:44px;align-items:center;font-size:14px;font-weight:500}
+.ins-image-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.ins-image-actions a,.ins-image-actions button{flex:1 1 130px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font-size:14px;font-weight:500;cursor:pointer}
+.ins-image-actions button{background:var(--ink);color:#fff}
+.ins-image-actions [hidden]{display:none}
+.ins-image-note{margin-top:10px;font-size:14px;line-height:1.7;color:var(--muted)}
 .ins-core{border-right:3px solid var(--amber);padding-right:24px}
 .ins-core blockquote{font-family:var(--serif);font-size:28px;line-height:1.75;color:var(--ink)}
 .ins-core figcaption{margin-top:12px;font-size:15px;line-height:1.7;color:var(--muted)}

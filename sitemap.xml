@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url><loc>https://alsaml.com/</loc></url>
   <url><loc>https://alsaml.com/articles.html</loc></url>
   <url><loc>https://alsaml.com/habit-cost.html</loc></url>
@@ -8,5 +8,5 @@
   <url><loc>https://alsaml.com/usool-ilm-alnafs.html</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://alsaml.com/madkhalat-albinya.html</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://alsaml.com/insights/</loc></url>
-  <url><loc>https://alsaml.com/insights/qalb-ruh-nafs-aql.html</loc></url>
+  <url><loc>https://alsaml.com/insights/qalb-ruh-nafs-aql.html</loc><image:image><image:loc>https://alsaml.com/insights/img/qalb-ruh-nafs-aql-89080f35-view.webp</image:loc></image:image></url>
 </urlset>

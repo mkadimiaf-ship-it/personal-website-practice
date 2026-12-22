@@ -20,7 +20,7 @@
   });
 })();
 
-// المشاركة
+// المشاركة والنسخ
 (function(){
   function copy(url){
     if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(url);
@@ -33,8 +33,10 @@
   }
   function copyWith(btn){
     var label=btn.textContent;
-    copy(btn.dataset.url).then(function(){btn.textContent='نُسخ الرابط ✓';},function(){btn.textContent='تعذّر النسخ';})
-      .then(function(){setTimeout(function(){btn.textContent=label;},2000);});
+    if(btn.dataset.busy)return;
+    btn.dataset.busy='1';
+    copy(btn.dataset.copy||btn.dataset.url).then(function(){btn.textContent=label==='نسخ النص'?'نُسخ النص ✓':'نُسخ الرابط ✓';},function(){btn.textContent='تعذّر النسخ';})
+      .then(function(){setTimeout(function(){btn.textContent=label;delete btn.dataset.busy;},2000);});
   }
   document.querySelectorAll('[data-native]').forEach(function(b){if(navigator.share)b.hidden=false;});
   document.addEventListener('click',function(e){
@@ -43,6 +45,40 @@
     if(!b.hasAttribute('data-copy')&&navigator.share){
       navigator.share({title:b.dataset.title,url:b.dataset.url}).catch(function(err){if(err.name!=='AbortError')copyWith(b);});
     }else copyWith(b);
+  });
+})();
+
+// مشاركة صورة البصيرة نفسها ملفًّا، لا رابط الصفحة
+(function(){
+  var btn=document.querySelector('[data-share-image]');
+  if(!btn)return;
+  var d=btn.dataset,label=btn.textContent,note=document.getElementById('imageNote'),
+      save=document.querySelector('[data-save-image]'),file=null,loading=null,busy=false;
+  function say(t){note.textContent=t;note.hidden=!t;}
+  function supported(){
+    try{return !!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([''],d.name,{type:d.type})]}));}
+    catch(e){return false;}
+  }
+  if(!supported()){say('متصفحك لا يدعم مشاركة الصور مباشرة. احفظ الصورة ثم أرسلها من جهازك.');return;}
+  btn.hidden=false;
+  function load(){
+    return loading||(loading=fetch(d.file).then(function(r){if(!r.ok)throw new Error('http');return r.blob();})
+      .then(function(blob){return file=new File([blob],d.name,{type:d.type});})
+      .catch(function(e){loading=null;throw e;}));
+  }
+  // التحميل يبدأ مع اللمس، لأن المتصفح يشترط أن تُفتح نافذة المشاركة عقب الضغط مباشرة
+  btn.addEventListener('pointerdown',function(){load().catch(function(){});});
+  btn.addEventListener('click',function(){
+    if(busy)return;
+    busy=true;say('');
+    if(!file)btn.textContent='تُجهَّز الصورة…';
+    (file?navigator.share({files:[file]}):load().then(function(f){return navigator.share({files:[f]});}))
+      .catch(function(err){
+        if(err.name==='AbortError')return;
+        if(err.name==='NotAllowedError'&&file)say('الصورة جاهزة. اضغط «مشاركة الصورة» مرة أخرى.');
+        else if(!file)say('تعذّر تحميل الصورة. تحقق من الاتصال ثم أعد المحاولة.');
+        else{say('تعذّرت المشاركة، فحُفظت الصورة على جهازك.');save.click();}
+      }).then(function(){busy=false;btn.textContent=label;});
   });
 })();
 
