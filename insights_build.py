@@ -1,11 +1,13 @@
 """منتج «بصائر في النفس»: يولّد صفحات insights/ من ملفات content/insights.
 يستدعيه build.py، ولا يُشغَّل وحده."""
-import glob, hashlib, io, json, os, re, struct
-from urllib.parse import quote, urlsplit
+import base64, glob, hashlib, io, json, os, re, shutil, subprocess, tempfile
+from urllib.parse import quote
 
 TITLE = 'بصائر في النفس'
-TAGLINE = 'قراءات معرفية قصيرة، تتسع فيها مساحات النظر والتأمل في النفس والإنسان'
-REQUIRED = {'slug': 'الاسم في الرابط', 'title': 'العنوان', 'text': 'النص أو الفكرة المركزية'}
+TAGLINE = 'تأملات وقراءات حرة في النفس والإنسان والسلوك'
+WRITER = 'أنس الصامل'
+WRITER_FULL = 'أنس بن عبدالرحمن الصامل'
+REQUIRED = {'title': 'العنوان الرئيسي', 'text': 'نص البصيرة'}
 
 def s(m, key):
     return str(m.get(key) or '').strip()
@@ -13,9 +15,6 @@ def s(m, key):
 def day(m):
     """تاريخ النشر بلا وقت، أو نص فارغ لأنه حقل اختياري."""
     return s(m, 'published')[:10]
-
-def words(m):
-    return [k.strip() for k in (m.get('keywords') or []) if k and k.strip()]
 
 def excerpt(text, limit):
     text = ' '.join(text.split())
@@ -30,6 +29,7 @@ def load(b):
         m = json.loads(b.read(jf))
         if m.get('status') != 'published':
             continue
+        m['slug'] = s(m, 'slug') or os.path.basename(jf)[:-5]   # الرابط الدائم من اسم الملف ما لم يُكتب في السجل
         for key, label in REQUIRED.items():
             if not s(m, key):
                 raise SystemExit('بصيرة ناقصة (' + os.path.basename(jf) + '): الحقل «' + label + '» فارغ')
@@ -41,44 +41,14 @@ def load(b):
     items.sort(key=lambda m: (s(m, 'published'), m['slug']), reverse=True)
     return items
 
-def image_size(path):
-    """مقاس الصورة من ترويسة الملف، حتى تُحجز مساحتها قبل تحميلها."""
-    try:
-        with open(path, 'rb') as f:
-            d = f.read()
-        if d[:4] == b'RIFF' and d[8:12] == b'WEBP':
-            kind = d[12:16]
-            if kind == b'VP8X':
-                return 1 + int.from_bytes(d[24:27], 'little'), 1 + int.from_bytes(d[27:30], 'little')
-            if kind == b'VP8L':
-                n = int.from_bytes(d[21:25], 'little')
-                return (n & 0x3FFF) + 1, ((n >> 14) & 0x3FFF) + 1
-            w, h = struct.unpack('<HH', d[26:30])
-            return w & 0x3FFF, h & 0x3FFF
-        if d[:8] == b'\x89PNG\r\n\x1a\n':
-            return struct.unpack('>II', d[16:24])
-        if d[:2] == b'\xff\xd8':
-            i = 2
-            while i < len(d) - 9:
-                if d[i + 1] in (0xC0, 0xC1, 0xC2):
-                    h, w = struct.unpack('>HH', d[i + 5:i + 9])
-                    return w, h
-                i += 2 + struct.unpack('>H', d[i + 2:i + 4])[0]
-        at = d.find(b'ispe')
-        if at > 0:
-            return struct.unpack('>II', d[at + 8:at + 16])
-    except (OSError, struct.error, IndexError):
-        pass
-    return 1080, 1920
-
-# النسخ المشتقة من الصورة الأصلية. الأصل لا يُمس، ويُزاد الرقم إن تغيّرت طريقة التوليد.
+# الملفات المولَّدة لكل بصيرة. في اسم كل ملف بصمة ما وُلِّد منه، فإن تغيّر نص أو صورة أو قالب تولّدت بطاقة جديدة.
 MEDIA_DIR = 'insights/img/'
-MEDIA_VERSION = b'1'
-VIEW_W, THUMB_W, OG = 1020, 324, (1200, 630)
-SHAREABLE = {'png': 'image/png', 'jpg': 'image/jpeg', 'jpeg': 'image/jpeg'}
+CARD_W, CARD_H = 1080, 1920
+THUMB_W, PHOTO_W, OG = 540, 1020, (1200, 630)
+CARD_FIELDS = ('title', 'subtitle', 'text', 'source', 'author')
 
-def image(b, m):
-    """مسارات صورة البصيرة من جذر الموقع. في اسم كل نسخة بصمة الأصل، فإن تبدّلت الصورة تبدّل الاسم."""
+def photo(b, m):
+    """الصورة الأصلية التي رفعها الكاتب، ولا تُمس. تُشتق منها نسخة خفيفة لبطاقة الصفحة الرئيسية."""
     src = s(m, 'image').lstrip('/')
     if not src:
         return None
@@ -86,50 +56,105 @@ def image(b, m):
     if not os.path.isfile(path):
         raise SystemExit('صورة البصيرة «' + m['title'] + '» غير موجودة: ' + src)
     with open(path, 'rb') as f:
-        base = MEDIA_DIR + m['slug'] + '-' + hashlib.sha256(MEDIA_VERSION + f.read()).hexdigest()[:8]
-    w, h = image_size(path)
-    ext = src.rsplit('.', 1)[-1].lower()
-    # تطبيقات التواصل تقبل PNG وJPEG؛ وما عداهما يُحوَّل إلى PNG بلا فقد وبالأبعاد نفسها
-    file = src if ext in SHAREABLE else base + '.png'
-    ext = ext if ext in SHAREABLE else 'png'
-    return {'path': path, 'src': src, 'w': w, 'h': h, 'file': file, 'type': SHAREABLE[ext], 'name': m['slug'] + '.' + ext,
-            'view': base + '-view.webp', 'thumb': base + '-thumb.webp', 'og': base + '-og.jpg',
-            'alt': s(m, 'image_alt') or 'تصميم بصيرة «' + m['title'] + '»: ' + excerpt(plain(m['text']), 110)}
+        data = f.read()
+    return {'path': path, 'src': src, 'data': data, 'view': MEDIA_DIR + m['slug'] + '-' + hashlib.sha256(b'1' + data).hexdigest()[:8] + '-view.webp',
+            'alt': s(m, 'image_alt')}
+
+def card_data(b, m):
+    d = {k: s(m, k) for k in CARD_FIELDS}
+    d.update(author=d['author'] or WRITER, crop=m.get('crop') or None)
+    return d
+
+def card(b, m):
+    """البطاقة البصرية: مسارات نسخها من جذر الموقع."""
+    img = photo(b, m)
+    engine = b.read(os.path.join(b.ROOT, 'assets', 'insights', 'card.js'))
+    key = hashlib.sha256((engine + json.dumps(card_data(b, m), ensure_ascii=False, sort_keys=True)).encode() + (img['data'] if img else b'')).hexdigest()[:8]
+    base = MEDIA_DIR + m['slug'] + '-card-' + key
+    return {'png': base + '.png', 'view': base + '.webp', 'thumb': base + '-thumb.webp', 'og': base + '-og.jpg', 'name': m['slug'] + '.png',
+            'alt': '، '.join(x for x in (m['title'], s(m, 'subtitle')) if x) + '. ' + ' '.join(plain(m['text']).split())
+                   + (' المصدر: ' + s(m, 'source') if s(m, 'source') else '')}
 
 def media(b, items):
-    """الصور المطلوبة: اسم الملف ← دالة تولّد محتواه."""
+    """الملفات المطلوبة: اسم الملف ← دالة تولّد محتواه."""
     out = {}
-    for img in filter(None, (image(b, m) for m in items)):
+    for m in items:
+        c, img, made = card(b, m), photo(b, m), {}
+        def png(m=m, c=c, made=made):
+            path = os.path.join(b.ROOT, c['png'])
+            if 'png' not in made:
+                made['png'] = open(path, 'rb').read() if os.path.exists(path) else render_card(b, m)
+            return made['png']
+        out[c['png']] = png
         for kind in ('view', 'thumb', 'og'):
-            out[img[kind]] = lambda img=img, kind=kind: render_media(img['path'], kind)
-        if img['file'] != img['src']:
-            out[img['file']] = lambda img=img: render_media(img['path'], 'file')
+            out[c[kind]] = lambda png=png, kind=kind: derive(io.BytesIO(png()), kind)
+        if img:
+            out[img['view']] = lambda img=img: derive(img['path'], 'photo')
     return out
 
-def render_media(path, kind):
+def data_uri(kind, data):
+    return 'data:' + kind + ';base64,' + base64.b64encode(data).decode()
+
+def find_chrome():
+    for name in (os.environ.get('CHROME'), 'google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser',
+                 '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'):
+        path = name and shutil.which(name)
+        if path:
+            return path
+    raise SystemExit('توليد البطاقات يحتاج متصفح Chrome. إن كان في مسار آخر فاكتبه في المتغير CHROME')
+
+def render_card(b, m):
+    """يرسم البطاقة بالمحرك نفسه الذي تستعمله لوحة الإدارة: assets/insights/card.js"""
+    A = os.path.join(b.ROOT, 'assets', 'insights')
+    fonts = {}
+    for w in (400, 500, 600, 700):
+        for sub in ('ar', 'la'):
+            with open(os.path.join(A, 'fonts', 'plex-%d-%s.woff2' % (w, sub)), 'rb') as f:
+                fonts['%d%s' % (w, sub)] = data_uri('font/woff2', f.read())
+    img = photo(b, m)
+    kinds = {'jpg': 'jpeg', 'jpeg': 'jpeg', 'webp': 'webp', 'png': 'png', 'avif': 'avif'}
+    ext = img['src'].rsplit('.', 1)[-1].lower() if img else ''
+    if img and ext not in kinds:
+        raise SystemExit('صيغة صورة غير مدعومة في البصيرة «' + m['title'] + '»: ' + ext)
+    payload = {'fonts': fonts, 'data': card_data(b, m), 'image': data_uri('image/' + kinds[ext], img['data']) if img else ''}
+    html = ('<!doctype html><meta charset="utf-8"><body><script>' + b.read(os.path.join(A, 'card.js')) + '</script><script>(async function(){var out;try{var p='
+            + json.dumps(payload).replace('<', '\\u003c') + ';await BasairCard.loadFonts(function(w,s){return p.fonts[w+s];});'
+            'if(p.image){p.data.image=await new Promise(function(ok,no){var i=new Image();i.onload=function(){ok(i);};i.onerror=function(){no("image");};i.src=p.image;});}'
+            'var c=document.createElement("canvas");BasairCard.draw(c,p.data);out=c.toDataURL("image/png");}catch(e){out="ERROR "+e;}'
+            'document.body.textContent="[["+out+"]]";})();</script></body>')
+    with tempfile.TemporaryDirectory() as tmp:
+        page_file = os.path.join(tmp, 'card.html')
+        with open(page_file, 'w', encoding='utf-8') as f:
+            f.write(html)
+        run = subprocess.run([find_chrome(), '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--force-color-profile=srgb', '--font-render-hinting=none',
+                              '--user-data-dir=' + os.path.join(tmp, 'profile'), '--virtual-time-budget=30000', '--dump-dom', 'file://' + page_file],
+                             capture_output=True, text=True, encoding='utf-8', timeout=180)
+    found = re.search(r'\[\[data:image/png;base64,([A-Za-z0-9+/=]+)\]\]', run.stdout)
+    if not found:
+        error = re.search(r'\[\[(ERROR[^\]]*)', run.stdout)
+        raise SystemExit('تعذّر توليد بطاقة «' + m['title'] + '»: ' + (error.group(1) if error else run.stderr[-600:]))
+    return base64.b64decode(found.group(1))
+
+def derive(source, kind):
     try:
-        from PIL import Image, ImageFilter, ImageOps
+        from PIL import Image, ImageOps
     except ImportError:
         raise SystemExit('توليد الصور يحتاج مكتبة Pillow:  pip install pillow')
-    with Image.open(path) as im:
+    with Image.open(source) as im:
         im = ImageOps.exif_transpose(im)
         icc = im.info.get('icc_profile')
-        im = im.convert('RGBA' if im.has_transparency_data else 'RGB')
+        im = im.convert('RGBA' if im.has_transparency_data else 'RGB') if kind == 'photo' else im.convert('RGB')
     buf = io.BytesIO()
-    if kind == 'file':
-        im.save(buf, 'PNG', icc_profile=icc)
-    elif kind == 'og':   # الصورة كاملة دون قص فوق خلفية منها، لأن بطاقات التواصل عرضية
-        flat = Image.new('RGB', im.size, '#F4F1EA')
-        flat.paste(im, mask=im.getchannel('A') if im.mode == 'RGBA' else None)
-        card = ImageOps.fit(flat, OG).filter(ImageFilter.GaussianBlur(36)).point(lambda v: int(v * .72))
-        front = ImageOps.contain(flat, OG)
-        card.paste(front, ((OG[0] - front.width) // 2, (OG[1] - front.height) // 2))
-        card.save(buf, 'JPEG', quality=86, icc_profile=icc)
-    else:
-        w = VIEW_W if kind == 'view' else THUMB_W
-        if im.width > w:
-            im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
-        im.save(buf, 'WEBP', quality=84, icc_profile=icc or b'')
+    if kind == 'og':   # البطاقة كاملة دون قص، على خلفية القالب نفسها
+        sheet = Image.new('RGB', OG, '#0C2328')
+        front = ImageOps.contain(im, OG, Image.LANCZOS)
+        sheet.paste(front, ((OG[0] - front.width) // 2, (OG[1] - front.height) // 2))
+        sheet.save(buf, 'JPEG', quality=90)
+        return buf.getvalue()
+    w = {'view': CARD_W, 'thumb': THUMB_W, 'photo': PHOTO_W}[kind]
+    if im.width > w:
+        im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
+    im.save(buf, 'WEBP', quality=84 if kind == 'photo' else 90, icc_profile=icc or b'')
     return buf.getvalue()
 
 def seo_title(m):
@@ -140,117 +165,53 @@ def seo_title(m):
 def seo_description(m):
     return ' '.join(s(m, 'seo_description').split()) or excerpt(plain(m['text']), 155)
 
-def copy_text(b, m):
-    by = '، '.join(x for x in (s(m, 'author'), s(m, 'source')) if x)
-    return plain(m['text'].strip()) + ('\n— ' + by if by else '') + '\n\n' + url_of(b, m)
-
-def meta_html(b, m, link=False):
-    topic = s(m, 'topic')
-    parts = []
-    if topic:
-        parts.append('<a class="topic" href="./?topic=' + quote(topic) + '">' + b.esc(topic) + '</a>' if link
-               else '<span class="topic">' + b.esc(topic) + '</span>')
-    if day(m):
-        parts.append('<time datetime="' + day(m) + '">' + b.ar_date(day(m)) + '</time>')
-    return '<p class="ins-meta">' + '<span aria-hidden="true">·</span>'.join(parts) + '</p>' if parts else ''
-
 def url_of(b, m):
     return b.DOMAIN + '/insights/' + m['slug'] + '.html'
 
-def card(b, m):
-    img = image(b, m)
-    thumb = ('<div class="ins-thumb"><img src="../%(thumb)s" alt="" width="%(w)s" height="%(h)s" loading="lazy" decoding="async"></div>' % img) if img else ''
-    return ('      <article class="ins-card" data-slug="' + m['slug'] + '" data-topic="' + b.esc(s(m, 'topic'))
-            + '" data-keys="' + b.esc('|'.join(words(m))) + '">' + thumb + '<div class="ins-card-text">'
-            + meta_html(b, m) +
-            '<h2><a href="' + m['slug'] + '.html">' + b.esc(m['title']) + '</a></h2>'
-            '<p class="x">' + b.esc(excerpt(plain(m['text']), 150)) + '</p>'
-            '<button class="ins-share-mini" type="button" data-share data-title="' + b.esc(m['title'])
-            + '" data-url="' + url_of(b, m) + '">مشاركة</button></div></article>\n')
+def tile(b, m, i):
+    """بطاقة في المعرض: صورة البطاقة وحدها، ونصها كاملًا في الوصف البديل. الضغط يكبّرها، والرابط صفحتها المستقلة."""
+    c = card(b, m)
+    lazy = ' fetchpriority="high"' if i < 2 else ' loading="lazy"' if i > 4 else ''
+    return ('      <li><a class="ins-tile" href="' + m['slug'] + '.html" data-view="../' + c['view'] + '" data-png="../' + c['png'] + '" data-name="' + c['name']
+            + '" data-title="' + b.esc(m['title']) + '" data-url="' + url_of(b, m) + '"><img src="../' + c['thumb'] + '" alt="' + b.esc(c['alt'])
+            + '" width="' + str(THUMB_W) + '" height="' + str(THUMB_W * CARD_H // CARD_W) + '" decoding="async"' + lazy + '></a></li>\n')
+
+ACTIONS = ('<a class="btn btn-main" data-save href="%(png)s" download="%(name)s">حفظ البطاقة</a>'
+           '<button class="btn" type="button" data-share>مشاركة</button>'
+           '<button class="btn" type="button" data-copy>نسخ الرابط</button>')
 
 def archive(b, items):
     if not items:
         return '    <p class="ins-empty">تُنشر البصائر هنا قريبًا.</p>'
-    topics = sorted({s(m, 'topic') for m in items} - {''})
-    keys = sorted({k for m in items for k in words(m)})
-    out = '    <div class="ins-tools" role="search"><input id="insQ" type="search" placeholder="ابحث في العناوين والنصوص والمصادر" aria-label="ابحث في عناوين البصائر ونصوصها ومصادرها">'
-    if keys:
-        out += ('<select id="insKey" aria-label="التصفية بحسب المفهوم"><option value="">كل المفاهيم</option>'
-                + ''.join('<option>' + b.esc(k) + '</option>' for k in keys) + '</select>')
-    out += '</div>\n'
-    if topics:
-        out += ('    <div class="ins-topics" id="insTopics" role="group" aria-label="التصفية بحسب الموضوع"><button type="button" data-topic="" aria-pressed="true">الكل</button>'
-                + ''.join('<button type="button" data-topic="' + b.esc(t) + '" aria-pressed="false">' + b.esc(t) + '</button>' for t in topics) + '</div>\n')
-    return (out + '    <p class="ins-status" id="insStatus" role="status"></p>\n'
-            '    <div class="ins-list" id="insList" data-index="search.json">\n' + ''.join(card(b, m) for m in items) + '    </div>\n'
-            '    <button class="btn ins-more" id="insMore" type="button" hidden>عرض المزيد</button>')
-
-def links_html(b, m, arts):
-    by_slug = {a['slug']: a for a in arts}
-    out = []
-    for l in m.get('links') or []:
-        if l.get('type') == 'article':
-            a = by_slug.get(l.get('article'))   # مقالة حُذفت أو أُرشفت: يُترك الرابط بلا خطأ
-            if a:
-                out.append(('../' + a['slug'] + '.html', a['axis'] + ' · مقالة مرتبطة', a['title']))
-        elif l.get('type') == 'page' and s(l, 'label') and s(l, 'url'):
-            u = urlsplit(s(l, 'url'))
-            if u.scheme not in ('', 'http', 'https'):
-                continue
-            href = s(l, 'url') if u.scheme else '../' + s(l, 'url').lstrip('/')
-            out.append((href, 'من الموقع', s(l, 'label')))
-    if not out:
-        return ''
-    return ('      <div class="ins-links">' + ''.join('<a class="related" href="' + b.esc(h) + '"><small>' + b.esc(k) + '</small><b>'
-            + b.esc(t) + '</b></a>' for h, k, t in out) + '</div>\n')
+    return ('    <ul class="ins-gallery" id="insGallery">\n' + ''.join(tile(b, m, i) for i, m in enumerate(items)) + '    </ul>\n'
+            '    <button class="btn ins-more" id="insMore" type="button" hidden>تحميل المزيد</button>\n'
+            '    <dialog class="ins-view" id="insView" aria-label="عرض البصيرة">\n'
+            '      <button class="ins-close" type="button" data-close aria-label="إغلاق">✕</button>\n'
+            '      <img alt="" width="1080" height="1920">\n'
+            '      <div class="ins-actions">' + ACTIONS % {'png': '', 'name': ''} + '</div>\n'
+            '      <p class="ins-note" role="status"></p>\n'
+            '    </dialog>')
 
 def share_html(b, m):
-    url, title = url_of(b, m), b.esc(m['title'])
-    q, t = quote(url, safe=''), quote(m['title'], safe='')
+    q, t = quote(url_of(b, m), safe=''), quote(m['title'], safe='')
     ext = ' target="_blank" rel="noopener"'
-    return ('        <div class="ins-share" role="group" aria-label="مشاركة البصيرة"><span>شارك البصيرة:</span>'
-            '<button type="button" data-native hidden data-title="' + title + '" data-url="' + url + '">مشاركة…</button>'
-            '<a href="https://wa.me/?text=' + t + '%20' + q + '"' + ext + '>واتساب</a>'
+    return ('<p class="ins-share">مشاركة الرابط: <a href="https://wa.me/?text=' + t + '%20' + q + '"' + ext + '>واتساب</a>'
             '<a href="https://x.com/intent/post?text=' + t + '&amp;url=' + q + '"' + ext + '>X</a>'
-            '<a href="https://t.me/share/url?url=' + q + '&amp;text=' + t + '"' + ext + '>تيليجرام</a>'
-            '<button type="button" data-copy="' + b.esc(copy_text(b, m)) + '">نسخ النص</button>'
-            '<button type="button" data-copy="' + url + '">نسخ الرابط</button></div>\n')
+            '<a href="https://t.me/share/url?url=' + q + '&amp;text=' + t + '"' + ext + '>تيليجرام</a></p>')
 
-def image_html(b, img):
-    if not img:
-        return ''
-    v = {k: b.esc(str(x)) for k, x in img.items()}
-    v['file'] = '../' + quote(img['file'])
-    return ('      <figure class="ins-image"><img src="../%(view)s" alt="%(alt)s" width="%(w)s" height="%(h)s" fetchpriority="high" decoding="async">'
-            '<div class="ins-image-actions"><a href="%(file)s" download="%(name)s" data-save-image>حفظ الصورة</a>'
-            '<button type="button" hidden data-share-image data-file="%(file)s" data-name="%(name)s" data-type="%(type)s">مشاركة الصورة</button></div>'
-            '<p class="ins-image-note" id="imageNote" role="status" hidden></p></figure>\n' % v)
-
-def reading_html(b, m):
-    if not s(m, 'reading'):   # حقل اختياري: يختفي عنوانه معه
-        return ''
-    return ('        <h2>القراءة التأملية</h2>\n        <div class="ins-reading">\n'
-            + b.render_body([{'type': 'paragraph', 'text': m['reading']}]) + '\n        </div>\n')
-
-def page(b, m, tpl, arts):
-    img = image(b, m)
-    author, source = s(m, 'author'), s(m, 'source')
-    cite = ''
-    if author or source:
-        cite = ('          <figcaption>' + ('<b>' + b.esc(author) + '</b>' if author else '')
-                + ('<cite>' + b.esc(source) + '</cite>' if source else '') + '</figcaption>\n')
-    keys = words(m)
+def page(b, m, tpl):
+    c = card(b, m)
+    png = '../' + c['png']
+    date = ('<time datetime="' + day(m) + '">' + b.ar_date(day(m)) + '</time>') if day(m) else ''
     return fill(tpl, {
         'title': b.esc(m['title']),
-        'meta_html': meta_html(b, m, link=True),
-        'has_image': ' has-image' if img else '',
-        'image_html': image_html(b, img),
-        'text_html': b.inline(m['text'].strip()).replace('\n', '<br>'),
-        'cite_html': cite,
-        'reading_html': reading_html(b, m),
-        'keywords_html': ('        <ul class="ins-keys" aria-label="المفاهيم">' + ''.join('<li><a href="./?key=' + quote(k) + '">' + b.esc(k) + '</a></li>' for k in keys) + '</ul>\n') if keys else '',
+        'subtitle_html': '<p class="ins-sub">' + b.esc(s(m, 'subtitle')) + '</p>' if s(m, 'subtitle') else '',
+        'text_html': '\n'.join('          <p>' + b.inline(p.strip()) + '</p>' for p in re.split(r'\n+', m['text'].strip()) if p.strip()),
+        'source_html': '<p class="ins-source"><b>المصدر</b> ' + b.esc(s(m, 'source')) + '</p>' if s(m, 'source') else '',
+        'by_html': '<p class="ins-by"><b>' + b.esc(s(m, 'author') or WRITER) + '</b>' + date + '</p>',
         'share_html': share_html(b, m),
-        'links_html': links_html(b, m, arts),
+        'actions': ACTIONS % {'png': png, 'name': c['name']},
+        'png': png, 'name': c['name'], 'view': '../' + c['view'], 'url': url_of(b, m), 'alt': b.esc('بطاقة بصيرة: ' + m['title']),
     })
 
 def fill(tpl, values):
@@ -258,19 +219,17 @@ def fill(tpl, values):
     return re.sub(r'\{\{(\w+)\}\}', lambda x: values[x.group(1)], tpl)
 
 def json_ld(b, m):
-    home_url, list_url, img = b.DOMAIN + '/', b.DOMAIN + '/insights/', image(b, m)
-    data = {'@type': 'Article', 'headline': m['title'], 'description': seo_description(m), 'inLanguage': 'ar',
+    home_url, list_url, c = b.DOMAIN + '/', b.DOMAIN + '/insights/', card(b, m)
+    data = {'@type': 'Article', 'headline': m['title'], 'description': seo_description(m), 'inLanguage': 'ar', 'articleBody': plain(m['text'].strip()),
             'mainEntityOfPage': url_of(b, m), 'isPartOf': {'@type': 'CollectionPage', 'name': TITLE, 'url': list_url},
-            'author': {'@type': 'Person', 'name': 'أنس بن عبدالرحمن الصامل', 'url': b.DOMAIN + '/'}}
+            'author': {'@type': 'Person', 'name': WRITER_FULL, 'url': home_url},
+            'image': {'@type': 'ImageObject', 'url': b.DOMAIN + '/' + c['png'], 'width': CARD_W, 'height': CARD_H}}
+    if s(m, 'subtitle'):
+        data['alternativeHeadline'] = s(m, 'subtitle')
     if day(m):
         data['datePublished'] = day(m)
-    if img:
-        data['image'] = {'@type': 'ImageObject', 'url': b.DOMAIN + '/' + quote(img['file']),
-                         'width': img['w'], 'height': img['h'], 'caption': img['alt']}
-    if s(m, 'source'):   # المصدر المنقول عنه، ولا يُنسب نصه إلى كاتب الموقع
-        data['citation'] = '، '.join(x for x in (s(m, 'author'), s(m, 'source')) if x)
-    if words(m):
-        data['keywords'] = words(m)
+    if s(m, 'source'):
+        data['citation'] = s(m, 'source')
     crumbs = {'@type': 'BreadcrumbList', 'itemListElement': [
         {'@type': 'ListItem', 'position': i, 'name': n, 'item': u}
         for i, (n, u) in enumerate((('الرئيسية', home_url), (TITLE, list_url), (m['title'], url_of(b, m))), 1)]}
@@ -278,24 +237,30 @@ def json_ld(b, m):
     return (published + '<script type="application/ld+json">'
             + json.dumps({'@context': 'https://schema.org', '@graph': [data, crumbs]}, ensure_ascii=False).replace('<', '\\u003c') + '</script>\n')
 
-def outputs(b, items, arts):
+def record(b, m):
+    """السجل المترابط للبصيرة: نصها وصورتها الأصلية وبطاقتها ورابطها وبيانات البحث."""
+    img = photo(b, m)
+    return {'title': m['title'], 'subtitle': s(m, 'subtitle'), 'text': m['text'].strip(), 'source': s(m, 'source'), 'published': day(m),
+            'author': s(m, 'author') or WRITER, 'image': b.DOMAIN + '/' + quote(img['src']) if img else '', 'card': b.DOMAIN + '/' + card(b, m)['png'],
+            'url': url_of(b, m), 'seo': {'title': seo_title(m), 'description': seo_description(m)}}
+
+def outputs(b, items):
     T = os.path.join(b.ROOT, 'templates', 'insights')
     shell, tpl = b.read(os.path.join(T, 'shell.html')), b.read(os.path.join(T, 'insight.html'))
     A = os.path.join(b.ROOT, 'assets', 'insights')
     version = hashlib.sha256((b.read(os.path.join(A, 'insights.css')) + b.read(os.path.join(A, 'insights.js'))).encode()).hexdigest()[:8]
     common = {'domain': b.DOMAIN, 'version': version}
-    default_og = {'og_image': b.DOMAIN + '/assets/insights/og.jpg', 'og_image_alt': TITLE + ' · أنس الصامل'}
+    default_og = {'og_image': b.DOMAIN + '/assets/insights/og.jpg', 'og_image_alt': TITLE + ' · ' + WRITER}
     out = {'insights/index.html': fill(shell, dict(common, **default_og, **b.chrome('insights', '../'), title=TITLE, page_title=TITLE + ' · أنس بن عبدالرحمن الصامل', description=TAGLINE + '.', url=b.DOMAIN + '/insights/',
         og_type='website', extra_head='' if items else '<meta name="robots" content="noindex">\n',
         main=fill(b.read(os.path.join(T, 'archive.html')), {'tagline': TAGLINE + '.', 'content': archive(b, items)}).rstrip()))}
     for m in items:
-        img = image(b, m)
-        og = {'og_image': b.DOMAIN + '/' + img['og'], 'og_image_alt': b.esc(img['alt'])} if img else default_og
+        c = card(b, m)
+        og = {'og_image': b.DOMAIN + '/' + c['og'], 'og_image_alt': b.esc('بطاقة بصيرة: ' + m['title'])}
         out['insights/' + m['slug'] + '.html'] = fill(shell, dict(common, **og, **b.chrome('insights', '../', exact=False), title=b.esc(s(m, 'seo_title') or m['title']),
             page_title=b.esc(seo_title(m)), description=b.esc(seo_description(m)), url=url_of(b, m), og_type='article',
-            extra_head=json_ld(b, m), main=page(b, m, tpl, arts).rstrip()))
-    out['insights/search.json'] = json.dumps({m['slug']: ' '.join([m['title'], m['text'], plain(s(m, 'reading')), s(m, 'author'),
-        s(m, 'source'), s(m, 'topic')] + words(m)) for m in items}, ensure_ascii=False)
+            extra_head=json_ld(b, m), main=page(b, m, tpl).rstrip()))
+    out['insights/index.json'] = json.dumps([record(b, m) for m in items], ensure_ascii=False, indent=1) + '\n'
     return out
 
 def stale(b, out):
@@ -320,4 +285,4 @@ def home(b, items):
 def sitemap_urls(b, items):
     if not items:
         return []
-    return [(b.DOMAIN + '/insights/', '')] + [(url_of(b, m), day(m), b.DOMAIN + '/' + image(b, m)['view'] if s(m, 'image') else '') for m in items]
+    return [(b.DOMAIN + '/insights/', '')] + [(url_of(b, m), day(m), b.DOMAIN + '/' + card(b, m)['png']) for m in items]
