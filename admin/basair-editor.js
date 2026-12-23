@@ -2,7 +2,7 @@
 (function () {
   if (!window.CMS || !CMS.React || !window.BasairCard) return;
   var R = CMS.React, h = R.createElement, Card = window.BasairCard;
-  var INK = '#13343B', TEAL = '#2E7D7A', AMBER = '#D99A2B';
+  var INK = '#075550', TEAL = '#29786E', AMBER = '#BD6C27';
   var KEYS = ['title', 'subtitle', 'text', 'source', 'published', 'author'];
 
   function plainValue(v) { return v && v.toJS ? v.toJS() : v; }
@@ -52,8 +52,8 @@
     return ['ok', 'النص مناسب لمساحة البطاقة.'];
   }
   function statusLine(s) {
-    return s && h('p', { role: 'status', style: { margin: 0, padding: '10px 14px', borderRadius: '10px', fontSize: '14px', lineHeight: 1.7, fontWeight: 500,
-      background: s[0] === 'bad' ? '#FBE9E7' : '#EEF4F3', color: s[0] === 'bad' ? '#8C1D18' : INK } }, s[1]);
+    return s && h('p', { role: 'status', style: { margin: 0, padding: '10px 14px', fontSize: '14px', lineHeight: 1.7, fontWeight: 500,
+      background: s[0] === 'bad' ? '#FBE9E7' : '#F8F6F0', color: s[0] === 'bad' ? '#8C1D18' : INK } }, s[1]);
   }
 
   /* ===== المعاينة الحية ===== */
@@ -83,8 +83,8 @@
     var can = ready && data.title && data.text;
     return h('div', { dir: 'rtl', lang: 'ar', style: { fontFamily: '"IBM Plex Sans Arabic",sans-serif', maxWidth: '420px', margin: '0 auto', padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' } },
       im.bad ? statusLine(['bad', 'تعذّر عرض الصورة. جرّب رفعها من جديد بصيغة PNG أو JPEG.']) : data.text ? statusLine(status(info)) : null,
-      h('canvas', { ref: ref, width: Card.W, height: Card.H, role: 'img', 'aria-label': 'معاينة البطاقة', style: { display: 'block', width: '100%', height: 'auto', borderRadius: '14px', background: '#0C2328' } }),
-      h('button', { type: 'button', onClick: save, disabled: !can, style: { minHeight: '48px', border: 0, borderRadius: '999px', background: INK, color: '#fff', font: '500 16px "IBM Plex Sans Arabic",sans-serif', cursor: can ? 'pointer' : 'default', opacity: can ? 1 : .45 } }, 'تحميل البطاقة PNG'));
+      h('canvas', { ref: ref, width: Card.W, height: Card.H, role: 'img', 'aria-label': 'معاينة البطاقة', style: { display: 'block', width: '100%', height: 'auto', background: '#063C39' } }),
+      h('button', { type: 'button', onClick: save, disabled: !can, style: { minHeight: '48px', border: 0, background: INK, color: '#fff', font: '500 16px "IBM Plex Sans Arabic",sans-serif', cursor: can ? 'pointer' : 'default', opacity: can ? 1 : .45 } }, 'تحميل البطاقة PNG'));
   }
   CMS.registerPreviewStyle('/assets/site/site.css', { collection: 'insights' });
   CMS.registerPreviewTemplate('insights', CardPreview);
@@ -92,7 +92,7 @@
   /* ===== قص الصورة ===== */
   function CropControl(props) {
     var get = reader(props.entry), path = get('image') || '', im = useImage(path, props.getAsset), ready = useFonts();
-    var ref = R.useRef(null), drag = R.useRef(null), box = R.useRef({ w: 780, h: 455 });
+    var ref = R.useRef(null), drag = R.useRef(null), box = R.useRef({ w: 912, h: 455 });
     var v = Object.assign({ x: 50, y: 50, zoom: 1 }, plainValue(props.value) || {});
     var data = {}; KEYS.forEach(function (k) { data[k] = get(k); });
     var latest = R.useRef(v); latest.current = v;
@@ -124,7 +124,7 @@
     if (!im.img) return h('p', { style: { margin: 0, fontSize: '14px' } }, im.bad ? 'تعذّر عرض الصورة.' : 'تُحمَّل الصورة…');
     return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px', maxWidth: '520px' } },
       h('canvas', { ref: ref, id: props.forID, tabIndex: 0, role: 'application', 'aria-label': 'اسحب الصورة لضبط موضعها، أو استعمل مفاتيح الأسهم',
-        style: { width: '100%', height: 'auto', display: 'block', boxSizing: 'border-box', border: '3px solid ' + AMBER, borderRadius: '14px', cursor: 'grab', touchAction: 'none' },
+        style: { width: '100%', height: 'auto', display: 'block', boxSizing: 'border-box', border: '3px solid ' + AMBER, cursor: 'grab', touchAction: 'none' },
         onPointerDown: function (e) { e.currentTarget.setPointerCapture(e.pointerId); drag.current = [e.clientX, e.clientY]; },
         onPointerMove: function (e) {
           if (!drag.current) return;
@@ -138,7 +138,7 @@
         } }),
       h('label', { style: { display: 'flex', alignItems: 'center', gap: '12px', fontSize: '14px' } }, 'التكبير',
         h('input', { type: 'range', min: 1, max: 3, step: .05, value: v.zoom, style: { flex: 1, accentColor: TEAL }, onChange: function (e) { put({ x: v.x, y: v.y, zoom: +e.target.value }); } }),
-        h('button', { type: 'button', style: { minHeight: '36px', padding: '0 14px', border: '1px solid currentColor', borderRadius: '999px', background: 'none', color: 'inherit', font: 'inherit', cursor: 'pointer' }, onClick: function () { put({ x: 50, y: 50, zoom: 1 }); } }, 'إعادة الضبط')),
+        h('button', { type: 'button', style: { minHeight: '36px', padding: '0 14px', border: '1px solid currentColor', background: 'none', color: 'inherit', font: 'inherit', cursor: 'pointer' }, onClick: function () { put({ x: 50, y: 50, zoom: 1 }); } }, 'إعادة الضبط')),
       h('p', { style: { margin: 0, fontSize: '13px', opacity: .75 } }, 'اسحب الصورة داخل الإطار لاختيار الجزء الظاهر.'));
   }
   CMS.registerFieldType('basair-crop', CropControl);

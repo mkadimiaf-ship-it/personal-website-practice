@@ -146,7 +146,7 @@ def derive(source, kind):
         im = im.convert('RGBA' if im.has_transparency_data else 'RGB') if kind == 'photo' else im.convert('RGB')
     buf = io.BytesIO()
     if kind == 'og':   # البطاقة كاملة دون قص، على خلفية القالب نفسها
-        sheet = Image.new('RGB', OG, '#0C2328')
+        sheet = Image.new('RGB', OG, '#063C39')
         front = ImageOps.contain(im, OG, Image.LANCZOS)
         sheet.paste(front, ((OG[0] - front.width) // 2, (OG[1] - front.height) // 2))
         sheet.save(buf, 'JPEG', quality=90)

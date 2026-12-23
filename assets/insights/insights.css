@@ -5,14 +5,14 @@
 .ins-gallery{grid-column:span 12;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,1.4vw,20px)}
 .ins-tile{display:block;border-radius:var(--r-card);overflow:hidden;background:var(--ink-900);transition:transform .18s,box-shadow .18s}
 .ins-tile img{display:block;width:100%;height:auto}
-.ins-tile:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(19,52,59,.2)}
+.ins-tile:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(6,60,57,.22)}
 .ins-tile:focus-visible{border-radius:var(--r-card)}
 .ins-more{grid-column:span 12;justify-self:center;align-self:center;margin-top:36px}
 .ins-empty{grid-column:span 12;padding:40px 0;font-size:18px;color:var(--muted)}
 
 /* ===== تكبير البطاقة ===== */
 .ins-view{width:min(100vw,calc((100dvh - 132px)*.5625 + 32px));max-width:none;max-height:none;margin:auto;padding:0 16px;border:0;background:none;overflow:visible}
-.ins-view::backdrop{background:rgba(8,24,28,.88)}
+.ins-view::backdrop{background:rgba(6,60,57,.94)}
 .ins-view>img{display:block;width:100%;height:auto;border-radius:var(--r-card);background:var(--ink-900)}
 .ins-close{position:fixed;top:12px;inset-inline-start:12px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font:500 18px/1 var(--sans);cursor:pointer}
 .ins-close:hover{background:rgba(255,255,255,.26)}
@@ -29,9 +29,9 @@
 /* ===== صفحة البصيرة ===== */
 .page.ins{display:block;padding-top:24px}
 .ins-body{max-width:1060px;margin:16px auto 0;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:clamp(32px,5vw,72px);align-items:start}
-.ins-text h1{font-size:36px;line-height:1.4}
+.ins-text h1{font-size:40px;line-height:1.5}
 .ins-sub{margin-top:10px;font-size:20px;font-weight:600;color:var(--teal)}
-.ins-core{margin-top:28px;font-size:20px;line-height:2}
+.ins-core{margin-top:28px;font:400 20px/1.9 var(--serif)}
 .ins-core p+p{margin-top:16px}
 .ins-source{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);font-size:16px}
 .ins-source b{margin-inline-end:8px;font-weight:600;color:var(--ink)}
@@ -46,7 +46,7 @@
 @media (max-width:860px){
   .ins-body{grid-template-columns:1fr;gap:32px}
   .ins-card{order:-1;max-width:420px;width:100%;margin-inline:auto}
-  .ins-text h1{font-size:26px}
+  .ins-text h1{font-size:30px}
   .ins-core{font-size:18px}
 }
 @media (max-width:620px){.ins-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
