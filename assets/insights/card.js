@@ -6,7 +6,7 @@
   var W = 1080, H = 1920, L = 84, R = 996, CW = R - L;
   var C = { bg: '#063C39', sun: '#F2B566', lines: '#65AA9D', white: '#FFFFFF' };
   var FAMILY = '"Basair Plex Ar","Basair Plex La"';
-  var SERIES = 'بصائر في النفس', WRITER = 'أنس الصامل', SITE = 'alsaml.com';
+  var SERIES = 'بصائر في النفس', SITE = 'alsaml.com';
 
   var T = {
     logo: { x: 706, y: 196, k: .25 }, siteBase: 247,      // رأس البطاقة: الشعار يمينًا وعنوان الموقع يسارًا
@@ -16,7 +16,7 @@
     title: { size: 65, min: 46, weight: 700, lh: 1.45, maxLines: 3 },
     sub: { size: 42, min: 32, weight: 500, lh: 1.45, maxLines: 2, before: 14 },
     body: { size: 39, min: 30, floor: 18, max: 46, weight: 400, lh: 1.7, before: 26, para: .4 },
-    source: { size: 29, lh: 42, before: 34 }, author: { size: 34, before: 40 },
+    source: { size: 29, lh: 42, before: 34 },
     contours: { y: 1590, sx: 1.08, sy: 1.25 }
   };
 
@@ -88,7 +88,7 @@
     return { rows: rows, size: size, h: y };
   }
 
-  // ترتيب العناصر من الأعلى: الصورة، فالفاصل واسم السلسلة، فالعنوان، فالنص، فالمصدر، فالكاتب
+  // ترتيب العناصر من الأعلى: الصورة، فالفاصل واسم السلسلة، فالعنوان، فالنص، فالمصدر. اسم الكاتب في شعار الرأس وحده
   function layout(ctx, d) {
     var title = heading(ctx, plain(d.title), T.title), sub = heading(ctx, plain(d.subtitle), T.sub);
     var text = plain(d.text), source = plain(d.source), hasImage = !!d.image, src = null;
@@ -99,7 +99,7 @@
       src = { x: x, lines: lines(ctx, source, x - L) };
     }
     var head = T.head.dashH + T.head.kicker + T.head.after + (title ? title.h : 0) + (sub ? T.sub.before + sub.h : 0);
-    var tail = (src ? T.source.before + src.lines.length * T.source.lh : 0) + T.author.before + T.author.size;
+    var tail = src ? T.source.before + src.lines.length * T.source.lh : 0;
     var room = T.bottom - T.top - head - tail;     // ما يتبقى للصورة والنص
     function need(b) { return text ? T.body.before + b.h : 0; }
 
@@ -119,7 +119,6 @@
     if (sub) { y += T.sub.before; out.subY = y; y += sub.h; }
     if (text) { y += T.body.before; out.bodyY = y; y += b.h; }
     if (src) { y += T.source.before; out.srcY = y; y += src.lines.length * T.source.lh; }
-    out.authorY = y + T.author.before + T.author.size * .8;
     // نسبة امتلاء مساحة النص، لعدّاد لوحة الإدارة
     var m = bodyBlock(ctx, text, T.body.min);
     out.fill = room - minImg > 0 ? need(m) / (room - minImg) : 2;
@@ -174,7 +173,6 @@
       ctx.fillStyle = C.white; font(ctx, 400, T.source.size);
       g.src.lines.forEach(function (l, i) { ctx.fillText(l, g.src.x, g.srcY + i * T.source.lh + T.source.lh * .7); });
     }
-    ctx.fillStyle = C.white; font(ctx, 500, T.author.size); ctx.fillText(str(d.author) || WRITER, R, g.authorY);
     return g;
   }
 
