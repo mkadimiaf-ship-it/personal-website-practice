@@ -14,23 +14,21 @@
 <meta property="og:url" content="https://alsaml.com/habit-cost.html">
 <meta property="og:image" content="https://alsaml.com/images/cards/habit-cost.webp">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#13343B">
+<meta name="theme-color" content="#063C39">
 <link rel="icon" type="image/svg+xml" href="assets/insights/favicon.svg">
 {{styles}}<style>
 /* ===== صفحة أداة تفاعلية (حاسبة ثمن العادة) ===== */
 .tool-hero{background:var(--ink);color:#fff;position:relative;overflow:hidden;isolation:isolate}
-.tool-rings{position:absolute;z-index:-1;width:520px;height:520px;inset-inline-end:max(-60px,calc(50% - 640px));top:-150px;pointer-events:none}
-.tool-rings circle{fill:none;stroke:var(--teal);stroke-width:.05}
-.tool-rings .dot{fill:var(--amber);stroke:none}
+.tool-hero::after{content:"";position:absolute;z-index:-1;left:0;bottom:28px;width:40%;aspect-ratio:5;background:url(assets/site/v2/contours-reverse.svg) center/100% 100% no-repeat}
 .tool-hero-in{max-width:calc(1040px + 2*var(--gutter));padding-top:24px;padding-bottom:56px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
 .tool-hero .crumbs a{color:#fff}
 .tool-hero .crumbs a:hover{color:var(--teal-200)}
-.tool-hero .crumbs .sep{color:#6FA6A2}
+.tool-hero .crumbs .sep{color:var(--teal-200)}
 .tool-hero .crumbs [aria-current]{color:var(--line-2)}
 .tool-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--teal-200);margin-top:4px}
 .tool-hero h1{font-size:40px;line-height:1.3;font-weight:600;color:#fff}
 .tool-lead{font-family:var(--serif);font-size:24px;line-height:1.7;color:var(--line-2)}
-.tool-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:8px;padding:0 20px;border:1.5px solid rgba(255,255,255,.5);border-radius:999px;color:#fff;font-size:15px;font-weight:500}
+.tool-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:8px;padding:0 20px;border:1.5px solid rgba(255,255,255,.5);border-radius:0;color:#fff;font-size:15px;font-weight:500}
 .tool-back:hover{background:#fff;color:var(--ink)}
 .tool-hero :focus-visible{outline-color:#fff}
 .tool-body{padding-top:48px;padding-bottom:96px}
@@ -38,9 +36,8 @@
 .tool-foot{max-width:1040px;margin:40px auto 0;padding-top:20px;border-top:1px solid var(--line)}
 .tool-foot a{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600}
 @media (max-width:760px){
-  .tool-rings{width:260px;height:260px;inset-inline-end:-110px;top:-90px}
-  .tool-rings .dot{display:none}
-  .tool-hero-in{padding-top:16px;padding-bottom:36px;gap:10px}
+  .tool-hero::after{width:100%;bottom:8px}
+  .tool-hero-in{padding-top:16px;padding-bottom:104px;gap:10px}
   .tool-hero h1{font-size:30px}
   .tool-lead{font-size:20px}
   .tool-body{padding-top:28px;padding-bottom:48px}
@@ -50,7 +47,7 @@
 .tool-intro{font-size:17px;line-height:1.8;color:#fff;max-width:620px;margin-top:4px}
 .hc{display:flex;flex-direction:column;gap:28px}
 .hc-card{background:#fff;border:1px solid var(--line);border-radius:var(--r-panel);padding:32px}
-.hc-h2{display:flex;align-items:center;gap:12px;margin:0 0 24px;font-size:24px;line-height:1.4;font-weight:600;color:var(--ink)}
+.hc-h2{display:flex;align-items:center;gap:12px;margin:0 0 24px;font-size:var(--fs-h2);line-height:1.4;font-weight:600;color:var(--ink)}
 .hc-step{position:relative;width:36px;height:36px;flex-shrink:0;border-radius:50%;background:var(--mist);color:var(--ink);font-size:16px;display:flex;align-items:center;justify-content:center}
 .hc-h3{margin:0;font-size:18px;font-weight:600;color:var(--ink)}
 .hc-intro-txt{margin:-8px 0 24px;font-size:16px;line-height:1.8;color:var(--muted)}
@@ -61,14 +58,14 @@
 .hc-chips{display:flex;flex-wrap:wrap;gap:10px}
 .hc-chip{position:relative;cursor:pointer}
 .hc-chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
-.hc-chip span{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1.5px solid var(--line-2);border-radius:999px;font-size:15px;font-weight:500;color:var(--ink);background:#fff;transition:background .15s,border-color .15s,color .15s}
+.hc-chip span{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1.5px solid var(--line-2);border-radius:0;font-size:15px;font-weight:500;color:var(--ink);background:#fff;transition:background .15s,border-color .15s,color .15s}
 .hc-chip:hover span{border-color:var(--teal)}
-.hc-chip input:checked + span{background:var(--ink);border-color:var(--ink);color:#fff}
+.hc-chip input:checked + span{background:var(--action);border-color:var(--action);color:#fff}
 .hc-chip input:focus-visible + span{outline:2px solid var(--teal);outline-offset:3px}
 .hc-other{display:flex;flex-direction:column;gap:8px;margin-top:16px;max-width:420px}
 .hc-other[hidden]{display:none}
 .hc-other label{font-size:14px;font-weight:500;color:var(--muted)}
-.hc input[type="text"],.hc select{width:100%;min-height:48px;padding:0 16px;border:1.5px solid var(--line-2);border-radius:10px;background:#fff;font:inherit;font-size:16px;color:var(--text)}
+.hc input[type="text"],.hc select{width:100%;min-height:48px;padding:0 16px;border:1.5px solid var(--line-2);border-radius:0;background:#fff;font:inherit;font-size:16px;color:var(--text)}
 .hc input[type="text"]:focus,.hc select:focus{border-color:var(--teal);outline:2px solid var(--teal);outline-offset:2px}
 .hc select{max-width:420px;cursor:pointer}
 
@@ -76,22 +73,22 @@
 .hc-range:last-child{margin-bottom:0}
 .hc-range-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
 .hc-range-head label{font-size:16px;font-weight:600;color:var(--text)}
-.hc-range-head output{font-size:18px;font-weight:600;color:var(--ink);background:var(--mist);border-radius:8px;padding:2px 12px}
+.hc-range-head output{font-size:18px;font-weight:600;color:var(--ink);background:var(--mist);border-radius:0;padding:2px 12px}
 .hc input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:32px;margin:0;background:transparent;cursor:pointer;--fill:50%}
-.hc input[type="range"]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(to left,var(--teal) var(--fill),var(--line) var(--fill))}
-.hc input[type="range"]::-moz-range-track{height:8px;border-radius:99px;background:var(--line)}
-.hc input[type="range"]::-moz-range-progress{height:8px;border-radius:99px;background:var(--teal)}
+.hc input[type="range"]::-webkit-slider-runnable-track{height:8px;border-radius:0;background:linear-gradient(to left,var(--teal) var(--fill),var(--line) var(--fill))}
+.hc input[type="range"]::-moz-range-track{height:8px;border-radius:0;background:var(--line)}
+.hc input[type="range"]::-moz-range-progress{height:8px;border-radius:0;background:var(--teal)}
 .hc input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.2)}
 .hc input[type="range"]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.2)}
-.hc input[type="range"]:focus-visible{outline:2px solid var(--teal);outline-offset:4px;border-radius:8px}
-.hc-scale{display:flex;justify-content:space-between;margin-top:4px;font-size:13px;color:var(--muted)}
+.hc input[type="range"]:focus-visible{outline:2px solid var(--teal);outline-offset:4px;border-radius:0}
+.hc-scale{display:flex;justify-content:space-between;margin-top:4px;font-size:14px;color:var(--muted)}
 
 /* بطاقات الأرقام */
 .hc-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
 .hc-stats-3{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:4px}
 .hc-stat{display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:18px;border-radius:var(--r-card);background:var(--mist);min-width:0}
 .hc-stat-label{font-size:14px;font-weight:500;color:var(--muted);line-height:1.5}
-.hc-stat-label small{font-size:13px}
+.hc-stat-label small{font-size:14px}
 .hc-stat-val{font-size:15px;color:var(--ink);line-height:1.2}
 .hc-stat-val b{font-size:32px;font-weight:600;letter-spacing:0}
 .hc-stat-key{background:var(--ink);position:relative}
@@ -102,9 +99,9 @@
 /* الرسم */
 .hc-chart-wrap{margin-top:32px;padding-top:28px;border-top:1px solid var(--line)}
 .hc-chart-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.hc-seg{display:inline-flex;padding:4px;border-radius:999px;background:var(--mist)}
-.hc-seg-btn{min-height:40px;padding:0 16px;border:0;border-radius:999px;background:transparent;font:inherit;font-size:14px;font-weight:500;color:var(--ink);cursor:pointer}
-.hc-seg-btn[aria-pressed="true"]{background:#fff;box-shadow:0 1px 3px rgba(19,52,59,.18);font-weight:600}
+.hc-seg{display:inline-flex;padding:4px;border-radius:0;background:var(--mist)}
+.hc-seg-btn{min-height:40px;padding:0 16px;border:0;border-radius:0;background:transparent;font:inherit;font-size:14px;font-weight:500;color:var(--ink);cursor:pointer}
+.hc-seg-btn[aria-pressed="true"]{background:#fff;box-shadow:0 1px 3px rgba(6,60,57,.2);font-weight:600}
 .hc-seg-btn:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .hc-chart{position:relative;width:100%}
 .hc-chart svg{display:block;width:100%;height:auto;overflow:visible;direction:ltr}
@@ -114,26 +111,26 @@
 .hc-chart .bar.last rect.b{fill:var(--ink)}
 .hc-chart .bar:hover rect.b,.hc-chart .bar:focus rect.b{fill:var(--teal-400)}
 .hc-chart .bar:focus{outline:none}
-.hc-chart .bar:focus rect.hit{stroke:var(--teal);stroke-width:2;fill:rgba(46,125,122,.06)}
+.hc-chart .bar:focus rect.hit{stroke:var(--teal);stroke-width:2;fill:rgba(41,120,110,.08)}
 .hc-chart .bar rect.hit{fill:transparent}
 .hc-chart .vl{font-family:var(--sans);font-size:12px;font-weight:600;fill:var(--ink)}
-.hc-tip{position:absolute;z-index:2;pointer-events:none;transform:translate(-50%,-100%);background:var(--ink);color:#fff;border-radius:8px;padding:8px 12px;font-size:13px;line-height:1.6;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.hc-tip{position:absolute;z-index:2;pointer-events:none;transform:translate(-50%,-100%);background:var(--ink);color:#fff;border-radius:0;padding:8px 12px;font-size:14px;line-height:1.6;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 .hc-tip[hidden]{display:none}
 .hc-tip b{color:var(--teal-200)}
-.hc-chart-hint{margin:8px 0 0;font-size:13px;color:var(--muted)}
+.hc-chart-hint{margin:8px 0 0;font-size:14px;color:var(--muted)}
 
 /* المقارنة */
 .hc-compare{margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
 .hc-compare .hc-h3{margin-bottom:16px}
 .hc-cmp-row{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:12px;margin-bottom:12px}
 .hc-cmp-label{font-size:14px;font-weight:600;color:var(--muted)}
-.hc-bar{display:flex;height:40px;border-radius:10px;overflow:hidden;background:var(--line)}
-.hc-bar span{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;white-space:nowrap;font-size:13px;font-weight:600;transition:flex-basis .25s ease}
+.hc-bar{display:flex;height:40px;border-radius:0;overflow:hidden;background:var(--line)}
+.hc-bar span{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;white-space:nowrap;font-size:14px;font-weight:600;transition:flex-basis .25s ease}
 .hc-bar .a{background:var(--teal);color:#fff}
 .hc-bar .b{background:var(--teal-200);color:var(--ink)}
 .hc-legend{display:flex;gap:20px;flex-wrap:wrap;list-style:none;margin:4px 0 0;padding:0;font-size:14px;color:var(--text)}
 .hc-legend li{display:flex;align-items:center;gap:8px}
-.hc-legend i{width:14px;height:14px;border-radius:4px}
+.hc-legend i{width:14px;height:14px;border-radius:0}
 .lg-a{background:var(--teal)}
 .lg-b{background:var(--teal-200)}
 .hc-cmp-text{margin:16px 0 0;padding:16px 20px;border-radius:var(--r-card);background:var(--mist);font-size:16px;line-height:1.9;color:var(--text)}
@@ -145,12 +142,12 @@
 
 /* الأزرار */
 .hc-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.hc-btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border:1.5px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:16px;font-weight:500;cursor:pointer;transition:background .15s,color .15s}
+.hc-btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border:1.5px solid var(--action);border-radius:0;background:#fff;color:var(--action);font:inherit;font-size:16px;font-weight:500;cursor:pointer;transition:background .15s,color .15s}
 .hc-btn:hover{background:var(--mist)}
-.hc-btn-main{background:var(--ink);color:#fff}
+.hc-btn-main{background:var(--action);color:#fff}
 .hc-btn-main:hover{background:var(--teal);border-color:var(--teal)}
 .hc-status{font-size:14px;font-weight:500;color:var(--teal)}
-.hc-privacy{margin:-12px 0 0;font-size:13px;color:var(--muted)}
+.hc-privacy{margin:-12px 0 0;font-size:14px;color:var(--muted)}
 
 /* دليل الموجّه */
 .hc-guide{border:1px solid var(--line);border-radius:var(--r-panel);background:#fff;overflow:hidden}
@@ -174,8 +171,8 @@
 @media (max-width:760px){
   .tool-intro{font-size:16px}
   .hc{gap:20px}
-  .hc-card{padding:20px;border-radius:14px}
-  .hc-h2{font-size:20px;margin-bottom:18px}
+  .hc-card{padding:20px;border-radius:0}
+  .hc-h2{margin-bottom:18px}
   .hc-chip span{font-size:14px;padding:0 14px}
   .hc-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .hc-stats .hc-stat-key{grid-column:span 2}
@@ -199,7 +196,6 @@
 {{header}}
 <main id="main">
   <section class="tool-hero" aria-labelledby="page-title">
-    <svg class="tool-rings" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><circle cx="10" cy="12.25" r="6.25"/><circle cx="10" cy="14.5" r="4"/><circle class="dot" cx="10" cy="18.1" r=".45"/></svg>
     <div class="wrap tool-hero-in">
       <nav class="crumbs" aria-label="مسار التصفح"><a href="index.html">الرئيسية</a><span class="sep" aria-hidden="true">›</span><a href="index.html#latest-resources">موارد الموجّه الطلابي</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">حاسبة ثمن العادة</span></nav>
       <span class="tool-eyebrow">أداة تفاعلية · لوليّ الأمر والموجّه الطلابي</span>

@@ -3,20 +3,20 @@
 import hashlib, json, os, re
 import insights_build
 
-S = '<svg width="{0}" height="{0}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{1}</svg>'
-ICONS = {   # شبكة ٢٤ وخط ١٫٥ بلا ملء، كما في دليل الهوية
-    'articles': '<path d="M12 7v13"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
-    'counselor': '<circle cx="12" cy="8.5" r="3.5"/><path d="M5.5 20.5a6.5 6.5 0 0 1 13 0"/><path d="M6.2 4.6a3 3 0 0 0-1 5.4M1.8 17.5a5 5 0 0 1 3-4.3"/><path d="M17.8 4.6a3 3 0 0 1 1 5.4M22.2 17.5a5 5 0 0 0-3-4.3"/>',
-    'cases': '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9L9.6 3.9A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/>',
-    'skills': '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 8.5h8M8 12.5h5"/>',
-    'lexicon': '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M9 7h6"/>',
-    'tools': '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',
-    'insights': '<path d="M9 18h6M10 21.5h4"/><path d="M15.1 14.5c.2-1 .7-1.7 1.4-2.5A5.6 5.6 0 0 0 18 8 6 6 0 0 0 6 8c0 1.3.5 2.6 1.5 3.6.7.8 1.2 1.7 1.4 2.9z"/>',
-    'forms': '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8M8 17h5"/>',
-    'guides': '<path d="M12 7v13"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+S = '<svg width="{0}" height="{0}" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{1}</svg>'
+ICONS = {   # أيقونات الهوية 2.0 (09-Icons)، و«counselor» و«skills» و«guides» مرسومة على الشبكة والخط نفسيهما
+    'articles': '<path d="M4 5Q14 2 24 9Q34 2 44 5V39Q34 36 24 43Q14 36 4 39Z M24 9V43"/>',
+    'counselor': '<path d="M17 22a7 7 0 1 0 0-14a7 7 0 0 0 0 14Z M5 42V37Q5 28 17 28Q29 28 29 37V42 M35 26a5 5 0 1 0 0-10a5 5 0 0 0 0 10Z M34 31Q43 31 43 38V42"/>',
+    'cases': '<path d="M5 8H43V34H26L14 43V34H5Z M14 18H34M14 25H27"/>',
+    'skills': '<path d="M5 6H31V24H17L10 30V24H5Z M36 16H43V36H38V42L31 36H19V30"/>',
+    'lexicon': '<path d="M5 10Q14 3 24 10Q34 3 43 10V38Q34 31 24 38Q14 31 5 38Z M24 10V38 M11 17L18 18M11 24L18 25M31 18L38 17M31 25L38 24"/>',
+    'tools': '<path d="M8 4H40V44H8Z M15 12H33 M15 22H18M23 22H26M31 22H34M15 30H18M23 30H26M31 30H34M15 38H18M23 38H26M31 38H34"/>',
+    'insights': '<path d="M5 32Q18 11 26 17T43 13M5 40Q18 19 26 25T43 21M13 11a4 4 0 1 1 8 0a4 4 0 1 1 -8 0"/>',
+    'forms': '<path d="M9 5H31L40 14V43H9Z M31 5V15H40 M16 24H33M16 32H29"/>',
+    'guides': '<path d="M5 7H17V41H5Z M17 7H29V41H17Z M29 11L38 8L44 38L35 41Z M9 14H13M21 14H25"/>',
 }
 
-def icon(name, size=24):
+def icon(name, size=36):
     return S.format(size, ICONS[name])
 
 NAV = ('home', 'articles', 'resources', 'tools', 'insights')
@@ -66,7 +66,7 @@ def gates(b, site, arts, res, tools, insights):
         ('tools', 'الأدوات التفاعلية', '#interactive-tools', bool(tools)),
         ('insights', 'بصائر في النفس', 'insights/', bool(insights)),
     ]
-    return ''.join('      <li><a class="gate" href="' + href + '">' + icon(ic, 34) + '<span>' + name + '</span>'
+    return ''.join('      <li><a class="gate" href="' + href + '">' + icon(ic, 40) + '<span>' + name + '</span>'
                    + ('' if ready else '<small>قريبًا</small>') + '</a></li>\n' for ic, name, href, ready in rows)
 
 def fcard(b, tag, title, text, cta, href, img, alt, pos='50% 50%', soon=False):
