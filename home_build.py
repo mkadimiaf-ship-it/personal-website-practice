@@ -21,6 +21,10 @@ def icon(name, size=24):
 
 NAV = ('home', 'articles', 'resources', 'tools', 'insights')
 
+# إحصاءات Cloudflare Web Analytics في كل الصفحات. الرمز معرّف عام للموقع، وليس سرًّا
+ANALYTICS = ('<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" '
+             'data-cf-beacon=\'{"token": "1f9d906f09984fc48f454b5d92b561b2"}\'></script>\n')
+
 def version(b):
     A = os.path.join(b.ROOT, 'assets', 'site')
     return hashlib.sha256(''.join(b.read(os.path.join(A, n)) for n in ('site.css', 'home.css', 'pages.css', 'site.js')).encode()).hexdigest()[:8]
@@ -38,7 +42,7 @@ def make_chrome(b, arts):
         put = lambda t: re.sub(r'\{\{(\w+)\}\}', lambda x: v_[x.group(1)], t)
         return {'header': put(head), 'footer': put(foot),
                 'styles': ''.join('<link rel="stylesheet" href="' + root + 'assets/site/' + n + '.css?v=' + v + '">\n' for n in ('site', css)),
-                'script': '<script src="' + root + 'assets/site/site.js?v=' + v + '" defer></script>\n'}
+                'script': '<script src="' + root + 'assets/site/site.js?v=' + v + '" defer></script>\n' + ANALYTICS}
     return chrome
 
 def data(b, name):
