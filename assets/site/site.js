@@ -105,15 +105,25 @@
   input.addEventListener('keydown',function(e){
     if(e.key==='ArrowDown'&&!box.hidden){e.preventDefault();pick(on+1);}
     else if(e.key==='ArrowUp'&&!box.hidden){e.preventDefault();pick(on<0?-1:on-1);}
-    else if(e.key==='Escape'){show(false);}
+    else if(e.key==='Escape'){e.preventDefault();closeSearch();}
   });
   form.addEventListener('submit',function(e){
     e.preventDefault();var at=on;
     render().then(function(){var a=box.querySelectorAll('[role=option]');if(at>-1&&a[at])a[at].click();});
   });
-  box.addEventListener('click',function(e){if(e.target.closest('a'))show(false);});
-  document.addEventListener('click',function(e){if(!e.target.closest('.search'))show(false);});
-  function focusSearch(){scrollTo({top:0});input.focus({preventScroll:true});}
-  $('searchOpen').addEventListener('click',function(e){e.preventDefault();focusSearch();});
-  if(location.hash==='#q')focusSearch();   // القادم من أيقونة البحث في صفحة أخرى
+
+  // نافذة البحث: تُفتح من أيقونة الشريط العلوي، وتُغلق بزر الإغلاق أو بالضغط خارج المربع أو بمفتاح Esc
+  var dialog=$('searchDialog'),opener=$('searchOpen'),pressedOut=false;
+  function openSearch(){if(!dialog.open)dialog.showModal();input.focus();input.select();}
+  function closeSearch(){if(dialog.open)dialog.close();}
+  function outside(e){return !e.target.closest('.search');}
+  dialog.addEventListener('close',function(){show(false);});
+  dialog.addEventListener('pointerdown',function(e){pressedOut=outside(e);});   // تحديد النص بالسحب إلى خارج المربع لا يغلقه
+  dialog.addEventListener('click',function(e){if(pressedOut&&outside(e))closeSearch();});
+  $('searchClose').addEventListener('click',closeSearch);
+  box.addEventListener('click',function(e){if(e.target.closest('a'))closeSearch();});
+  opener.setAttribute('role','button');opener.setAttribute('aria-haspopup','dialog');
+  opener.addEventListener('click',function(e){e.preventDefault();openSearch();});
+  opener.addEventListener('keydown',function(e){if(e.key===' '){e.preventDefault();openSearch();}});
+  if(location.hash==='#q'){history.replaceState(null,'',location.pathname+location.search);openSearch();}   // القادم من أيقونة البحث في صفحة أخرى
 })();

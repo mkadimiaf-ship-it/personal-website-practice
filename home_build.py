@@ -37,7 +37,8 @@ def make_chrome(b, arts):
     def chrome(active, root='', exact=True, css='pages'):
         home = active == 'home'
         v_ = {'root': root, 'home': './' if home else root + 'index.html', 'base': '' if home else root + 'index.html',
-              'n_articles': b.ar(len(arts)), 'n_resources': n_res}
+              'n_articles': b.ar(len(arts)), 'n_resources': n_res,
+              'tagline': '' if home else '<small>نرى المعنى لنفهم الإنسان</small>'}   # في الرئيسية هي عنوان H1، فلا تتكرر بجوار الشعار
         v_.update({'cur_' + n: (' aria-current="' + ('page' if exact else 'true') + '"') if n == active else '' for n in NAV})
         put = lambda t: re.sub(r'\{\{(\w+)\}\}', lambda x: v_[x.group(1)], t)
         return {'header': put(head), 'footer': put(foot),
@@ -54,20 +55,6 @@ def link(url):
 
 def section(res, sid):
     return next((x for x in res['sections'] if x['id'] == sid), {'items': []})
-
-def gates(b, site, arts, res, tools, insights):
-    lexicon = any(m['axis'] == 'معجم علم النفس' for m in arts)
-    rows = [
-        ('articles', 'المقالات', 'articles.html', bool(arts)),
-        ('counselor', 'موارد الموجّه الطلابي', '#latest-resources', True),
-        ('cases', 'حالة الأسبوع', '#res-cases', bool(section(res, 'res-cases')['items'])),
-        ('skills', 'مهارات إرشادية', '#res-skills', bool(section(res, 'res-skills')['items'])),
-        ('lexicon', 'معجم النفس', 'articles.html#mujam-ilm-alnafs', lexicon),
-        ('tools', 'الأدوات التفاعلية', '#interactive-tools', bool(tools)),
-        ('insights', 'بصائر في النفس', 'insights/', bool(insights)),
-    ]
-    return ''.join('      <li><a class="gate" href="' + href + '">' + icon(ic, 40) + '<span>' + name + '</span>'
-                   + ('' if ready else '<small>قريبًا</small>') + '</a></li>\n' for ic, name, href, ready in rows)
 
 def fcard(b, tag, title, text, cta, href, img, alt, pos='50% 50%', soon=False):
     tag = '<span class="tag">' + b.esc(tag) + '</span>' if tag else ''
@@ -152,8 +139,8 @@ def outputs(b, site, arts, insights):
         {'@type': 'Person', 'name': 'أنس بن عبدالرحمن الصامل', 'url': b.DOMAIN + '/', 'image': b.DOMAIN + '/photo.jpg', 'jobTitle': 'باحث في أصول علم النفس'}]}
     values = {
         **b.chrome('home', css='home'), 'version': index_v, 'domain': b.DOMAIN, 'json_ld': json.dumps(ld, ensure_ascii=False).replace('<', '\\u003c'),
-        'hero_title': b.esc(h['title']), 'hero_subtitle': b.esc(h['subtitle']), 'hero_button': b.esc(h['button']),
-        'gates': gates(b, site, arts, res, tools, insights), 'featured': cards,
+        'hero_title': b.esc(h['title']), 'hero_subtitle': b.esc(h['subtitle']),
+        'featured': cards,
         'articles_count_text': b.count_text(len(arts)),
         'section_links': ''.join('<li><a href="articles.html#' + s['id'] + '">' + b.esc(s['name']) + '</a></li>' for s in site['sections']),
         'resource_links': ''.join('<li><a href="#' + x['id'] + '">' + b.esc(x['name']) + '</a></li>' for x in res['sections']),
