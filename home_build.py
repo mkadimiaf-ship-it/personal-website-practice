@@ -66,29 +66,26 @@ def fcard(b, tag, title, text, cta, href, img, alt, pos='50% 50%', soon=False):
             '      </article>\n')
 
 def featured(b, cfg, arts, insights, res, tools):
-    """البطاقات الأربع. الاختيار الفارغ في لوحة الإدارة يعني «الأحدث»."""
+    """ثلاث مختارات كحد أقصى: مقالة وبصيرة ثم أداة. الاختيار الفارغ في لوحة الإدارة يعني «الأحدث».
+    وإن تُرك رابط الأداة فارغًا ونُشرت حالة، ظهرت الحالة مكان الأداة. لا يُعرض قسم بلا مادة منشورة."""
     f, out = cfg['featured'], []
     art = next((m for m in arts if m['slug'] == f.get('article')), arts[0] if arts else None)
     if art:
         out.append(fcard(b, 'مقالة', art['title'], art['excerpt'], 'اقرأ المقالة', art['slug'] + '.html',
                          art.get('card_image') or art['cover']['src'], ''))
-    items = section(res, 'res-cases')['items']
-    img, alt = f['case_image'], f.get('case_image_alt', '')
-    if items:
-        c = items[0]
-        out.append(fcard(b, 'حالة الأسبوع', c['title'], c.get('description') or section(res, 'res-cases')['description'],
-                         'اطّلع على الحالة', link(c.get('file') or '#res-cases'), img, alt))
-    else:   # لا حالة منشورة بعد: تعريف بالقسم دون محتوى مختلق
-        out.append(fcard(b, 'حالة الأسبوع', 'حالة الأسبوع', section(res, 'res-cases')['description'],
-                         'تُنشر أول حالة قريبًا', '#res-cases', img, alt, soon=True))
-    tool = next((t for t in tools if t['url'] == f.get('tool')), tools[0] if tools else None)
-    if tool:
-        out.append(fcard(b, 'أداة تفاعلية', tool['title'], tool['description'], 'جرّب الأداة', link(tool['url']), tool['image'], tool.get('image_alt', '')))
     ins = next((m for m in insights if m['slug'] == f.get('insight')), insights[0] if insights else None)
     if ins:
         im = insights_build.photo(b, ins)
         out.append(fcard(b, 'بصائر في النفس', ins['title'], insights_build.excerpt(insights_build.plain(ins['text']), 110), 'اقرأ البصيرة',
                          'insights/' + ins['slug'] + '.html', im['view'] if im else 'assets/insights/og.jpg', im['alt'] if im else '', '50% 37%'))
+    case = next((i for i in section(res, 'res-cases')['items'] if i.get('file')), None)
+    tool = next((t for t in tools if t['url'] == f.get('tool')), None)
+    if not tool and case:
+        out.append(fcard(b, 'حالة الأسبوع', case['title'], case.get('description') or section(res, 'res-cases')['description'],
+                         'اطّلع على الحالة', link(case['file']), f['case_image'], f.get('case_image_alt', '')))
+    elif tool or tools:
+        tool = tool or tools[0]
+        out.append(fcard(b, 'أداة تفاعلية', tool['title'], tool['description'], 'جرّب الأداة', link(tool['url']), tool['image'], tool.get('image_alt', '')))
     return ''.join(out), art, ins
 
 RES_ICON = {'res-cases': 'cases', 'res-forms': 'forms', 'res-skills': 'skills', 'res-guides': 'guides'}
@@ -104,7 +101,7 @@ def resources_html(b, res):
             else:
                 rows.append('<li>' + t + '<small>الملف يُضاف قريبًا</small></li>')
         out.append('        <article class="rcard" id="' + x['id'] + '">\n          <span class="rcard-ic">' + icon(RES_ICON.get(x['id'], 'forms')) + '</span>\n'
-                   '          <h3>' + b.esc(x['name']) + '</h3>\n          <p>' + b.esc(x['description']) + '</p>\n'
+                   '          <h2>' + b.esc(x['name']) + '</h2>\n          <p>' + b.esc(x['description']) + '</p>\n'
                    '          <ul>' + (''.join(rows) or '<li class="soon">تُضاف موارد هذا القسم قريبًا</li>') + '</ul>\n        </article>\n')
     return ''.join(out)
 
@@ -121,8 +118,8 @@ def search_index(b, site, arts, insights, res, tools):
              'x': ' '.join([insights_build.plain(m['text']), str(m.get('subtitle') or ''), str(m.get('source') or '')])} for m in insights]
     out += [{'k': 'أداة', 't': t['title'], 'u': link(t['url']), 'd': t['description'], 'x': 'أداة تفاعلية'} for t in tools]
     for x in res['sections']:
-        out += [{'k': 'مورد', 't': i['title'], 'u': '#' + x['id'], 'd': i.get('description') or x['description'], 'x': x['name'] + ' موارد الموجّه الطلابي'} for i in x['items']]
-        out.append({'k': 'قسم', 't': x['name'], 'u': '#' + x['id'], 'd': x['description'], 'x': 'موارد الموجّه الطلابي'})
+        out += [{'k': 'مورد', 't': i['title'], 'u': 'resources.html#' + x['id'], 'd': i.get('description') or x['description'], 'x': x['name'] + ' موارد الموجّه الطلابي'} for i in x['items']]
+        out.append({'k': 'قسم', 't': x['name'], 'u': 'resources.html#' + x['id'], 'd': x['description'], 'x': 'موارد الموجّه الطلابي'})
     out += [{'k': 'قسم', 't': s['name'], 'u': 'articles.html#' + s['id'], 'd': 'قسم من أقسام المقالات', 'x': ''} for s in site['sections']]
     out.append({'k': 'قسم', 't': insights_build.TITLE, 'u': 'insights/', 'd': insights_build.TAGLINE, 'x': ''})
     return json.dumps(out, ensure_ascii=False, separators=(',', ':'))
@@ -130,7 +127,6 @@ def search_index(b, site, arts, insights, res, tools):
 def outputs(b, site, arts, insights):
     cfg, res, tools = data(b, 'home'), data(b, 'resources'), data(b, 'tools')['tools']
     cards, art, ins = featured(b, cfg, arts, insights, res, tools)
-    rest = [m for m in arts if m is not art][:3]      # لا تتكرر المادة المختارة في «أحدث المقالات»
     index = search_index(b, site, arts, insights, res, tools)
     index_v = hashlib.sha256(index.encode()).hexdigest()[:8]
     h = cfg['hero']
@@ -141,21 +137,37 @@ def outputs(b, site, arts, insights):
         **b.chrome('home', css='home'), 'version': index_v, 'domain': b.DOMAIN, 'json_ld': json.dumps(ld, ensure_ascii=False).replace('<', '\\u003c'),
         'hero_title': b.esc(h['title']), 'hero_subtitle': b.esc(h['subtitle']),
         'featured': cards,
-        'articles_count_text': b.count_text(len(arts)),
-        'section_links': ''.join('<li><a href="articles.html#' + s['id'] + '">' + b.esc(s['name']) + '</a></li>' for s in site['sections']),
-        'resource_links': ''.join('<li><a href="#' + x['id'] + '">' + b.esc(x['name']) + '</a></li>' for x in res['sections']),
-        'latest_section': latest(b, site, rest),
-        'resources': resources_html(b, res),
-        'free_note': ' التنزيل مجاني ومباشر، ومن دون حساب.' if any(i.get('file') for x in res['sections'] for i in x['items']) else '',
-        'tools': tools_html(b, tools),
-        'insights_section': insights_build.home(b, [m for m in insights if m is not ins]),
+        'latest_section': latest(b, site, arts, insights, (art, ins)),
     }
     html = re.sub(r'\{\{(\w+)\}\}', lambda x: values[x.group(1)], b.read(os.path.join(b.ROOT, 'templates', 'index.html')))
-    return {'index.html': html, 'search-index.json': index}
+    # صفحتا الموارد والأدوات من ملفي المحتوى نفسيهما، وصفحة التعريف
+    inner = {
+        'resources': {'resources': resources_html(b, res),
+                      'free_note': ' التنزيل مجاني ومباشر، ومن دون حساب.' if any(i.get('file') for x in res['sections'] for i in x['items']) else ''},
+        'tools': {'tools': tools_html(b, tools)},
+        'about': {},
+    }
+    pages = {n + '.html': b.fill(b.read(os.path.join(b.ROOT, 'templates', n + '.html')), dict(b.chrome(n), domain=b.DOMAIN, **v)) for n, v in inner.items()}
+    return {'index.html': html, 'search-index.json': index, **pages}
 
-def latest(b, site, arts):
-    if not arts:
+def insight_card(b, m):
+    icon_ = S.format(18, ICONS['insights']).replace('currentColor', '#075550')
+    return ('      <a class="card" href="insights/' + m['slug'] + '.html">\n'
+            '        <span class="meta">' + icon_ + '<span class="axis">' + insights_build.TITLE + '</span></span>\n'
+            '        <span class="t">' + b.esc(m['title']) + '</span>\n'
+            '        <span class="excerpt">' + b.esc(insights_build.excerpt(insights_build.plain(m['text']), 140)) + '</span>\n'
+            '        <span class="read">اقرأ البصيرة ←</span>\n'
+            '      </a>\n')
+
+def latest(b, site, arts, insights, shown):
+    """أحدث ثلاث مواد منشورة من المقالات والبصائر، بتاريخ نشرها، دون ما ظهر في المختارات.
+    ما لا تاريخ له لا يُعرف موضعه فلا يدخل، وكذلك الأدوات والموارد إذ لا تاريخ نشر لها. ويختفي القسم إن لم توجد مادة."""
+    rows = [(m, b.card(m, site)) for m in arts] + [(m, insight_card(b, m)) for m in insights]
+    rows = [r for r in rows if r[0].get('published') and not any(r[0] is x for x in shown)]
+    rows.sort(key=lambda r: str(r[0]['published'])[:10], reverse=True)
+    if not rows:
         return ''
-    return ('  <section class="wrap band" id="latest-articles" aria-labelledby="articles-title">\n'
-            '    <div class="sec-head"><h2 id="articles-title">أحدث المقالات</h2><a href="articles.html">كل المقالات ←</a></div>\n'
-            '    <div class="article-grid">\n' + ''.join(b.card(m, site) for m in arts) + '    </div>\n  </section>\n')
+    return ('  <!-- ٣. أحدث الإضافات -->\n'
+            '  <section class="wrap latest" id="latest" aria-labelledby="latest-title">\n'
+            '    <h2 class="sec-title" id="latest-title">أحدث الإضافات</h2>\n'
+            '    <div class="article-grid">\n' + ''.join(h for _, h in rows[:3]) + '    </div>\n  </section>\n')

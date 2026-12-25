@@ -219,7 +219,7 @@ def outputs():
     return out
 
 DOMAIN = 'https://alsaml.com'
-STATIC_PAGES = ['index.html', 'articles.html', 'habit-cost.html', 'privacy.html']
+STATIC_PAGES = ['index.html', 'articles.html', 'resources.html', 'tools.html', 'habit-cost.html', 'about.html', 'privacy.html']
 
 def sitemap(arts, extra=()):
     urls = []

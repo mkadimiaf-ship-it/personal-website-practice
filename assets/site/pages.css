@@ -151,6 +151,55 @@
 .policy li::marker{color:var(--teal-400)}
 .policy a{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
 
+.page.page-top{padding-bottom:0}
+/* ===== الموارد والأدوات ===== */
+.resources{margin-bottom:var(--s16);background:var(--mist);padding-block:var(--s16)}
+.rgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.2vw,18px)}
+.rcard{display:flex;flex-direction:column;gap:10px;padding:24px;border-radius:var(--r-card);background:#fff}
+.rcard:target{box-shadow:inset 0 0 0 2px var(--teal)}
+.rcard-ic{display:flex;color:var(--action)}
+.rcard h2{font-size:19px;line-height:1.5}
+.rcard p{min-height:5.1em;font-size:16px;color:var(--muted)}
+.rcard ul{border-top:1px solid var(--line);padding-top:6px}
+.rcard li{padding-block:8px;font-weight:500;color:var(--ink);line-height:1.6;font-size:15px}
+.rcard li small{display:block;font-size:var(--fs-label);font-weight:400;color:var(--muted)}
+.rcard li.soon{font-weight:400;color:var(--muted)}
+.tlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:clamp(10px,1.2vw,18px)}
+.tool{display:flex;align-items:center;gap:16px;padding:20px 24px;border-radius:var(--r-card);background:#fff;color:var(--text)}
+.tool b{display:block;font-size:18px;font-weight:600;color:var(--ink)}
+.tool span span{font-size:15px;color:var(--muted)}
+.tool .go{margin-inline-start:auto;white-space:nowrap}
+
+/* ===== عن أنس والاقتباس ===== */
+.about{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,96px);align-items:center;padding-bottom:var(--s20)}
+.quote{align-self:stretch;background:var(--heading) url(v2/contours-reverse.svg) center bottom 14px/100% auto no-repeat;color:#fff;padding:44px clamp(24px,3vw,44px) 150px}
+.quote::before{content:"";display:block;width:56px;height:5px;margin-bottom:20px;background:var(--reverse-sun)}
+.quote blockquote{font:400 clamp(23px,2vw,28px)/1.9 var(--serif)}
+.quote figcaption{margin-top:14px;font-size:var(--fs-small)}
+.quote a{color:#fff;text-decoration:underline;text-underline-offset:5px}
+.about-in{display:flex;gap:32px;align-items:flex-start}
+.about-in img{width:150px;height:190px;flex-shrink:0;object-fit:cover;object-position:50% 20%;background:var(--ivory)}
+.about p+p{margin-top:8px}
+
+@media (max-width:1100px){
+  .rgrid{grid-template-columns:1fr 1fr}
+  .about{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .resources{padding-block:var(--s8)}
+  .about{padding-bottom:var(--s12)}
+  .quote{padding-bottom:110px}
+}
+@media (max-width:620px){
+  .rgrid{grid-template-columns:1fr}
+  .rcard p{min-height:0}
+  .tool{flex-wrap:wrap}
+  .tool>span:nth-child(2){flex:1;min-width:0}
+  .tool .go{width:100%}
+  .about-in{flex-direction:column}
+  .about-in img{width:120px;height:150px}
+}
+
 /* ===== الهوية 2.0: خطوط التضاريس في رأس الصفحة، والروابط مسطّرة ===== */
 .crumbs a,.all-link{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
 @media (min-width:1000px){.page:not(.post):not(.ins)>.page-head{background:url(v2/contours.svg) left 24px/38% auto no-repeat}}
