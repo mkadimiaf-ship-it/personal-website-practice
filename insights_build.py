@@ -30,6 +30,10 @@ def load(b):
         if m.get('status') != 'published':
             continue
         m['slug'] = s(m, 'slug') or os.path.basename(jf)[:-5]   # الرابط الدائم من اسم الملف ما لم يُكتب في السجل
+        # لوحة الإدارة تكتب تاريخ اليوم وحدها. وإن حُذف سهوًا أُخذ من اسم الملف: basira-20261223-رمز
+        named = re.match(r'basira-(\d{4})(\d\d)(\d\d)-', os.path.basename(jf))
+        if not s(m, 'published') and named:
+            m['published'] = '-'.join(named.groups())
         for key, label in REQUIRED.items():
             if not s(m, key):
                 raise SystemExit('بصيرة ناقصة (' + os.path.basename(jf) + '): الحقل «' + label + '» فارغ')
