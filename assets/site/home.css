@@ -1,15 +1,24 @@
 /* أقسام الصفحة الرئيسية */
 .band{padding-top:var(--s20)}
 
-/* محرك البحث المعرفي */
-.search{position:relative;max-width:870px;margin:24px auto 0;z-index:10}
-.search form{display:flex;align-items:center;height:56px;border:1.5px solid var(--accent);background:#fff;padding-inline:14px 24px;gap:6px;transition:border-color .18s}
+/* مربع البحث: يُفتح من أيقونة الشريط العلوي */
+.search-dialog{position:fixed;inset:0 0 auto;width:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#fff;color:var(--text);box-shadow:0 12px 32px rgba(6,60,57,.12)}
+.search-dialog::backdrop{background:rgba(6,60,57,.45)}
+.search-dialog[open]{animation:search-in .22s ease-out}
+.search-dialog[open]::backdrop{animation:search-fade .22s ease-out}
+@keyframes search-in{from{opacity:0;transform:translateY(-16px)}}
+@keyframes search-fade{from{opacity:0}}
+.search-panel{padding:24px var(--gutter)}
+.search{max-width:870px;margin-inline:auto}
+.search-row{display:flex;align-items:center;gap:8px}
+.search-row>.icon-btn{flex-shrink:0}
+.search form{flex:1;min-width:0;display:flex;align-items:center;height:56px;border:1.5px solid var(--accent);background:#fff;padding-inline:14px 24px;gap:6px;transition:border-color .18s}
 .search form:focus-within{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
 .search input{flex:1;min-width:0;height:100%;border:0;background:none;font:400 17px var(--sans);color:var(--text);outline:0}
 .search form .icon-btn{order:-1;flex-shrink:0}
 .search input::placeholder{color:var(--muted);opacity:1}
 .search input::-webkit-search-cancel-button{display:none}
-.results{position:absolute;inset-inline:0;top:calc(100% + 8px);max-height:min(460px,65vh);overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:var(--r-card);box-shadow:0 12px 32px rgba(6,60,57,.12);padding:8px}
+.results{margin-top:12px;max-height:min(460px,65vh);overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:var(--r-card);padding:8px}
 .results a{display:grid;grid-template-columns:64px minmax(0,1fr);gap:2px 12px;padding:10px 12px;color:var(--text)}
 .results a:hover,.results a.on{background:var(--mist)}
 .results small{grid-row:span 2;font-size:var(--fs-label);font-weight:500;color:var(--teal);padding-top:3px}
@@ -19,23 +28,17 @@
 .results mark{background:var(--teal-100);color:inherit}
 .results p{padding:12px;color:var(--muted)}
 
-/* بوابات الوصول السريع */
-.gates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(12px,2vw,34px);padding:26px clamp(0px,3.4vw,50px) 0}
-.gate{position:relative;height:100%;min-height:136px;padding:20px 10px 14px;display:flex;flex-direction:column;align-items:center;gap:10px;border-radius:var(--r-card);background:var(--mist);color:var(--ink);text-align:center;font-weight:600;font-size:17px;line-height:1.45;transition:background .18s,transform .18s}
-.gate svg{flex-shrink:0;color:var(--action)}
-.gate span{margin-block:auto;max-width:8.5em}
-.gate small{position:absolute;top:10px;inset-inline-end:10px;font-size:13px;font-weight:500;line-height:1.4;color:var(--muted)}
-.gate:hover{background:var(--teal-100);color:var(--ink);transform:translateY(-2px)}
-
 /* الواجهة التعريفية: العنوان على العاجي، وتحته خطوط التضاريس، والصورة في جانبها */
-.hero{position:relative;overflow:hidden;margin-top:30px;background:var(--ivory);min-height:400px;display:flex;align-items:flex-start}
+.hero{position:relative;overflow:hidden;margin-top:24px;background:var(--ivory);min-height:400px;display:flex;align-items:flex-start}
 .hero::after{content:"";position:absolute;right:0;bottom:14px;width:52%;aspect-ratio:5;background:url(v2/contours.svg) center/100% 100% no-repeat;pointer-events:none}
 .hero-photo{position:absolute;left:0;top:0;height:100%;width:48%}
 .hero-photo img{width:100%;height:100%;object-fit:cover;object-position:0 60%;display:block}
 .hero-text{position:relative;z-index:1;padding:44px clamp(24px,3.6vw,52px) 150px 24px;width:52%}
-.hero h1{font-size:var(--fs-display);line-height:1.5;text-wrap:balance}
-.hero p{margin-top:10px;font-size:18px;color:var(--text)}
-.hero .btn{margin-top:22px}
+.hero h1{font-size:clamp(32px,3.7vw,52px);line-height:1.4;text-wrap:balance}
+.hero p{margin-top:12px;max-width:34em;font-size:18px;line-height:1.85;color:var(--text)}
+.hero-main{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.hero-more{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:10px}
+.hero-more a{display:inline-flex;align-items:center;min-height:44px;font-weight:500;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
 
 /* أبرز ما في الموقع */
 .sec-title{display:flex;align-items:center;gap:12px;margin:26px 0 20px}
@@ -98,27 +101,26 @@
 .about .role{color:var(--text);font-weight:500}
 
 @media (max-width:1100px){
-  .gates{grid-template-columns:repeat(12,minmax(0,1fr));padding-inline:0}
-  .gates li{grid-column:span 3}
-  .gates li:nth-child(n+5){grid-column:span 4}
   .rgrid{grid-template-columns:1fr 1fr}
   .about{grid-template-columns:1fr}
 }
 @media (max-width:760px){
   .band{padding-top:var(--s12)}
-  .search{margin-top:16px}
+  .search-panel{padding:14px 12px}
+  .search-row{gap:2px}
+  .results{max-height:50vh;max-height:50dvh}
   .search form{height:52px;padding-inline:6px 14px;gap:2px}
   .search input{font-size:16px}
-  .gates{gap:8px;padding-top:16px}
-  .gate{min-height:104px;padding:12px 4px 10px;font-size:13.5px;gap:6px}
-  .gate svg{width:32px;height:32px}
-  .gate small{position:static;margin-top:-6px}
   .hero{display:block;margin-top:20px}
   .hero-photo{position:static;display:block;width:100%;height:190px}
   .hero-photo img{object-position:18% 60%}
   .hero::after{position:static;display:block;width:100%;margin-bottom:14px}
   .hero-text{width:auto;padding:24px 20px 18px}
+  .hero h1{font-size:clamp(28px,8vw,44px)}
+  .hero p{font-size:17px}
+  .hero-main{flex-direction:column}
   .hero .btn{width:100%}
+  .hero-more{justify-content:space-around}
   .quote{padding-bottom:110px}
   .tracks{grid-template-columns:1fr}
   .resources{margin-top:var(--s12);padding-block:var(--s12)}
