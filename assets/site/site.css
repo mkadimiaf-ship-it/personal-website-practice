@@ -118,20 +118,21 @@ a:hover{color:var(--ink)}
 /* التذييل: مساحة عاجية تنتهي بالتضاريس، والنصوص كلها فوق الزخرفة */
 .site-footer{background:var(--ivory);color:var(--text);font-size:16px}
 .site-footer::after{content:"";display:block;aspect-ratio:5;margin-top:4px;background:url(v2/terrain.svg) center bottom/100% 100% no-repeat}
-.site-footer .wrap{position:relative;padding-top:var(--s16);display:grid;grid-template-columns:1.5fr 1fr 1fr 1.3fr;gap:40px clamp(24px,4vw,64px)}
+.site-footer .wrap{position:relative;padding-top:var(--s12);display:grid;grid-template-columns:1fr auto;gap:32px clamp(24px,4vw,64px)}
 .f-brand .brand{flex-direction:column;align-items:flex-start;gap:6px}
 .f-brand .brand img{width:250px}
 .f-brand .brand small{font:500 16px/1.6 var(--sans);color:var(--text);white-space:normal}
-.f-brand p{margin-top:14px;max-width:340px}
+.f-brand p{margin-top:14px;max-width:34em}
+.f-contact{display:flex;flex-direction:column;align-items:flex-start}
 .site-footer h2{font-size:16px;font-weight:600;color:var(--heading);margin-bottom:6px}
 .site-footer a{color:var(--action)}
 .site-footer a:hover{color:var(--heading);text-decoration:underline;text-underline-offset:5px}
 .site-footer nav a,.f-contact a{display:inline-flex;align-items:center;gap:10px;min-height:44px}
-.site-footer nav li{line-height:1}
 .drawer-contact svg,.f-contact a svg{flex:none}
 .site-footer .btn{min-height:46px;padding:0 22px;margin-top:10px}
 .site-footer .btn:hover{color:#fff;text-decoration:none}
-.f-bottom{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;border-top:1px solid var(--line-2);padding-top:20px;font-size:var(--fs-label)}
+.f-bottom nav{display:flex;gap:24px}
+.f-bottom{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;border-top:1px solid var(--line-2);padding-top:8px;font-size:var(--fs-label)}
 
 @media (max-width:1379px){.brand small{display:none}.f-brand .brand small{display:block}}
 @media (max-width:1219px){
@@ -142,10 +143,9 @@ a:hover{color:var(--ink)}
 @media (max-width:900px){
   .article-grid{grid-template-columns:1fr;gap:0;padding-top:0}
   .card{padding-block:20px;border-bottom:1px solid var(--line)}
-  .site-footer .wrap{grid-template-columns:1fr 1fr}
-  .f-brand,.f-contact{grid-column:1/-1}
 }
 @media (max-width:620px){
+  .site-footer .wrap{grid-template-columns:1fr;gap:24px;padding-top:var(--s8)}
   .fgrid{grid-template-columns:1fr}
   html{scroll-padding-top:84px}
   .site-header .wrap{height:72px;gap:8px}

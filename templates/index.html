@@ -38,78 +38,25 @@
         <nav class="hero-links" aria-label="أقسام الموقع الرئيسة">
           <ul class="hero-main">
             <li><a class="btn btn-main" href="articles.html">استكشف المقالات</a></li>
-            <li><a class="btn btn-main" href="#latest-resources">موارد الموجّه الطلابي</a></li>
+            <li><a class="btn btn-main" href="resources.html">موارد الموجّه الطلابي</a></li>
           </ul>
           <ul class="hero-more">
             <li><a href="insights/">بصائر في النفس</a></li>
-            <li><a href="#interactive-tools">الأدوات التفاعلية</a></li>
+            <li><a href="tools.html">الأدوات التفاعلية</a></li>
           </ul>
         </nav>
       </div>
     </section>
 
-    <!-- ٢. أبرز ما في الموقع: يُحدَّد من لوحة الإدارة -->
+    <!-- ٢. مختارات من الموقع: تُحدَّد من لوحة الإدارة -->
     <section aria-labelledby="featured-title">
-      <h2 class="sec-title" id="featured-title">أبرز ما في الموقع</h2>
+      <h2 class="sec-title" id="featured-title">مختارات من الموقع</h2>
       <div class="fgrid">
 {{featured}}      </div>
     </section>
   </div>
 
-  <!-- ٣. المساران المتساويان -->
-  <section class="wrap band" id="tracks" aria-labelledby="tracks-title">
-    <h2 class="sec-title" id="tracks-title" style="margin-top:0">مسارات الموقع</h2>
-    <div class="tracks">
-      <div class="track">
-        <span class="count">{{articles_count_text}}</span>
-        <h3>المقالات</h3>
-        <p>قراءات في فهم النفس والسلوك، تبدأ من السلوك وتنزل إلى الإنسان: الدافع والمعنى والذات.</p>
-        <ul aria-label="أقسام المقالات">{{section_links}}</ul>
-        <a class="btn" href="articles.html">اقرأ المقالات <span aria-hidden="true">←</span></a>
-      </div>
-      <div class="track">
-        <span class="count">لوليّ الأمر والموجّه الطلابي</span>
-        <h3>موارد الموجّه الطلابي</h3>
-        <p>حالات افتراضية ونماذج ومهارات إرشادية وأدلة وحقائب للاستخدام في المدرسة.</p>
-        <ul aria-label="أقسام الموارد">{{resource_links}}</ul>
-        <a class="btn" href="#latest-resources">تصفّح موارد الموجّه الطلابي <span aria-hidden="true">←</span></a>
-      </div>
-    </div>
-  </section>
-
 {{latest_section}}
-  <!-- الموارد والأدوات -->
-  <section class="resources" id="latest-resources" aria-labelledby="res-title">
-    <div class="wrap">
-      <div class="sec-head"><h2 id="res-title">من موارد الموجّه الطلابي</h2></div>
-      <p class="res-intro">موارد عملية في أربعة أقسام، صُمّمت لتختصر عليك الوقت وتبقى قابلة للتعديل بحسب احتياجك.{{free_note}}</p>
-      <div class="rgrid">
-{{resources}}      </div>
-      <div class="tools" id="interactive-tools">
-        <h3>الأدوات التفاعلية</h3>
-        <p>أدوات تعمل مباشرة في المتصفح، بلا تنزيل ولا تسجيل.</p>
-        <div class="tlist">
-{{tools}}        </div>
-      </div>
-    </div>
-  </section>
-
-{{insights_section}}  <!-- عن أنس والاقتباس -->
-  <section class="wrap about" id="about" aria-labelledby="about-title">
-    <div class="about-in">
-      <img src="photo.jpg" alt="أنس بن عبدالرحمن الصامل" width="480" height="640" loading="lazy">
-      <div>
-        <h2 id="about-title">عن أنس</h2>
-        <p class="role">باحث في أصول علم النفس.</p>
-        <p>أنس بن عبدالرحمن الصامل، متخصص في التوجيه والإرشاد النفسي، تشغلني أسئلة الإنسان والنفس والسلوك، وأجد في التراث الإسلامي مجالًا رحبًا للبحث والنظر في هذه الأسئلة.</p>
-        <p>في هذه المساحة أشارك شيئًا من قراءاتي وتأملاتي واهتماماتي المعرفية والمهنية.</p>
-      </div>
-    </div>
-    <figure class="quote">
-      <blockquote>«السلوك لا يُفهم فهماً كاملاً إلا بالإحاطة بالمعنى الذي يحمله، والسياق الذي تشكّل فيه.»</blockquote>
-      <figcaption>أنس الصامل · <a href="usool-ilm-alnafs.html">من مقالة «مفهوم أصول علم النفس»</a></figcaption>
-    </figure>
-  </section>
 </main>
 
 <!-- مربع البحث: يُفتح من أيقونة البحث في الشريط العلوي -->

@@ -1,6 +1,13 @@
 // القائمة ونسخ البريد والبحث. كل جزء يعمل وحده إن غاب عنصره من الصفحة.
 (function(){
   var $=function(id){return document.getElementById(id);};
+  // روابط قديمة إلى أقسام كانت في الرئيسية: تُحوَّل إلى صفحاتها
+  var id=location.hash.slice(1),moved={'latest-resources':'resources.html','interactive-tools':'tools.html','about':'about.html','latest-articles':'articles.html'};
+  if($('searchDialog')){
+    if(/^res-(cases|forms|skills|guides)$/.test(id))return location.replace('resources.html#'+id);
+    if(moved.hasOwnProperty(id))return location.replace(moved[id]);
+  }
+
   var drawer=$('drawer'),openBtn=$('menuOpen'),closeBtn=$('menuClose');
   if(drawer){
     var setMenu=function(open){drawer.hidden=!open;openBtn.setAttribute('aria-expanded',open);document.body.style.overflow=open?'hidden':'';};

@@ -269,19 +269,6 @@ def stale(b, out):
              for p in glob.glob(os.path.join(b.ROOT, d, ext))]
     return sorted(n for n in found if n not in out)
 
-def home(b, items):
-    """المساحة المختصرة في الرئيسية. لا تظهر قبل نشر أول بصيرة."""
-    if not items:
-        return ''
-    return ('  <!-- بصائر في النفس -->\n'
-            '  <section class="wrap insights" aria-labelledby="insights-title">\n'
-            '    <div class="ins-head"><div><h2 id="insights-title">' + TITLE + '</h2><p>' + TAGLINE + '</p></div>'
-            '<a href="insights/">جميع البصائر ←</a></div>\n'
-            '    <ul class="ins-latest">'
-            + ''.join('<li><a href="insights/' + m['slug'] + '.html"><b>' + b.esc(m['title']) + '</b><span>'
-                      + b.esc(excerpt(plain(m['text']), 90)) + '</span></a></li>' for m in items[:3])
-            + '</ul>\n  </section>\n\n')
-
 def sitemap_urls(b, items):
     if not items:
         return []
