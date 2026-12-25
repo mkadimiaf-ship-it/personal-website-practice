@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>المقالات · أنس بن عبدالرحمن الصامل</title>
 <meta name="description" content="مقالات أنس بن عبدالرحمن الصامل: قراءات في فهم النفس والسلوك، تبدأ من السلوك وتنزل إلى الإنسان: الدافع والمعنى والذات.">
-<meta name="robots" content="max-image-preview:large">
+<meta name="robots" content="{{robots}}">
 <meta name="theme-color" content="#063C39">
 <link rel="canonical" href="{{domain}}/articles.html">
 <meta property="og:type" content="website">
@@ -29,22 +29,22 @@
       <nav class="crumbs" aria-label="مسار التصفح"><a href="index.html">الرئيسية</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">المقالات</span></nav>
       <h1 id="page-title">المقالات</h1>
       <p class="lead">قراءات في فهم النفس والسلوك، تبدأ من السلوك وتنزل إلى الإنسان: الدافع والمعنى والذات.</p>
-      <p class="sub">{{articles_count_text}} في {{sections_count_text}}</p>
-      <nav aria-label="أقسام المقالات"><ul class="axes">{{sections_nav}}</ul></nav>
-    </header>
+{{#counts}}      <p class="sub">{{articles_count_text}} في {{sections_count_text}}</p>
+{{/counts}}{{#articles}}      <nav aria-label="أقسام المقالات"><ul class="axes">{{sections_nav}}</ul></nav>
+{{/articles}}    </header>
 
-    <div id="articles-list">
+{{#articles}}    <div id="articles-list">
 {{article_sections}}    </div>
-
+{{/articles}}{{elsewhere}}
     <div class="page-foot">
       <aside class="panel" aria-label="عن الكاتب">
         <img src="photo.jpg" alt="" width="480" height="640" loading="lazy">
         <div><small>كاتب هذه المقالات</small><b>أنس الصامل</b><p>باحث في أصول علم النفس.</p><a class="all-link" href="about.html">اقرأ النبذة ←</a></div>
       </aside>
-      <aside class="panel" aria-label="موارد الموجّه الطلابي">
+{{#resources}}      <aside class="panel" aria-label="موارد الموجّه الطلابي">
         <div><b>تبحث عن موارد عملية للمدرسة؟</b><p>حالات افتراضية ونماذج ومهارات إرشادية وأدلة وحقائب للموجّه الطلابي.</p><a class="btn" href="resources.html">تصفّح موارد الموجّه الطلابي <span aria-hidden="true">←</span></a></div>
       </aside>
-    </div>
+{{/resources}}    </div>
   </div>
 </main>
 

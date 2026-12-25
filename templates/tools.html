@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>الأدوات التفاعلية · أنس بن عبدالرحمن الصامل</title>
 <meta name="description" content="أدوات تفاعلية تعمل مباشرة في المتصفح، بلا تنزيل ولا تسجيل.">
-<meta name="robots" content="max-image-preview:large">
+<meta name="robots" content="{{robots}}">
 <meta name="theme-color" content="#063C39">
 <link rel="canonical" href="{{domain}}/tools.html">
 <meta property="og:type" content="website">
@@ -28,14 +28,14 @@
     <header class="page-head">
       <nav class="crumbs" aria-label="مسار التصفح"><a href="index.html">الرئيسية</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">الأدوات التفاعلية</span></nav>
       <h1 id="page-title">الأدوات التفاعلية</h1>
-      <p class="lead">أدوات تعمل مباشرة في المتصفح، بلا تنزيل ولا تسجيل.</p>
-    </header>
+{{#tools}}      <p class="lead">أدوات تعمل مباشرة في المتصفح، بلا تنزيل ولا تسجيل.</p>
+{{/tools}}    </header>
   </div>
-  <section class="resources" aria-label="الأدوات">
+{{#tools}}  <section class="resources" aria-label="الأدوات">
     <div class="wrap tlist">
 {{tools}}    </div>
   </section>
-</main>
+{{/tools}}{{elsewhere}}</main>
 
 {{footer}}
 {{script}}</body>

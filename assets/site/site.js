@@ -96,7 +96,7 @@
       var f=find(q);on=-1;input.removeAttribute('aria-activedescendant');
       box.innerHTML=f.list.length?f.list.map(function(m,k){var i=m.r.i;
         return '<a role="option" id="r'+k+'" tabindex="-1" href="'+esc(i.u)+'"><small>'+esc(i.k)+'</small><b>'+mark(i.t,f.ws)+'</b><span>'+mark(snippet(m.r,f.ws),f.ws)+'</span></a>';}).join('')
-        :'<p>لا نتائج لـ«'+esc(q)+'». جرّب لفظًا آخر، أو تصفّح <a style="display:inline;padding:0" href="articles.html">المقالات</a>.</p>';
+        :'<p>لا نتائج لـ«'+esc(q)+'». جرّب لفظًا آخر'+(document.querySelector('.nav a[href="articles.html"]')?'، أو تصفّح <a style="display:inline;padding:0" href="articles.html">المقالات</a>':'')+'.</p>';
       $('searchStatus').textContent=f.list.length?'عدد النتائج: '+f.list.length:'لا نتائج';
       show(true);
     },function(){box.innerHTML='<p>تعذّر تحميل البحث. تحقّق من الاتصال ثم أعد المحاولة.</p>';show(true);});

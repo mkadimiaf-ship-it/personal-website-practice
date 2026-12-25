@@ -114,9 +114,9 @@
 .shelf h2 svg{width:32px;height:32px;flex-shrink:0}
 .shelf .n{margin-top:4px;font-size:var(--fs-small);color:var(--muted)}
 .shelf .fgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
-.shelf .soon{align-self:center;color:var(--muted)}
 .shelf .topic{font-size:16px;color:var(--teal);margin-bottom:12px}
 .shelf .fgrid+.topic{margin-top:28px}
+.page-foot .panel:only-child{grid-column:1/-1}
 .page-foot{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.6vw,24px);padding-top:28px;border-top:1px solid var(--line)}
 .panel{display:flex;gap:28px;align-items:center;padding:clamp(20px,2.6vw,36px);border-radius:var(--r-panel);background:var(--mist)}
 .panel img{width:104px;height:130px;flex-shrink:0;object-fit:cover;object-position:50% 30%;background:#fff;}
@@ -126,7 +126,6 @@
 .panel .btn{margin-top:14px}
 @media (max-width:1100px){
   .shelf{grid-template-columns:1fr;gap:16px;padding-block:28px}
-  .shelf .soon{align-self:start}
 }
 @media (max-width:900px){.shelf .fgrid{grid-template-columns:1fr 1fr}.page-foot{grid-template-columns:1fr}}
 @media (max-width:620px){
@@ -152,6 +151,10 @@
 .policy a{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
 
 .page.page-top{padding-bottom:0}
+.elsewhere{padding-bottom:var(--s20)}
+.elsewhere p{margin-bottom:16px}
+.page .elsewhere{padding-inline:0}
+.page>.elsewhere,.page>.page-foot{grid-column:1/-1}
 /* ===== الموارد والأدوات ===== */
 .resources{margin-bottom:var(--s16);background:var(--mist);padding-block:var(--s16)}
 .rgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.2vw,18px)}
@@ -163,7 +166,6 @@
 .rcard ul{border-top:1px solid var(--line);padding-top:6px}
 .rcard li{padding-block:8px;font-weight:500;color:var(--ink);line-height:1.6;font-size:15px}
 .rcard li small{display:block;font-size:var(--fs-label);font-weight:400;color:var(--muted)}
-.rcard li.soon{font-weight:400;color:var(--muted)}
 .tlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:clamp(10px,1.2vw,18px)}
 .tool{display:flex;align-items:center;gap:16px;padding:20px 24px;border-radius:var(--r-card);background:#fff;color:var(--text)}
 .tool b{display:block;font-size:18px;font-weight:600;color:var(--ink)}
