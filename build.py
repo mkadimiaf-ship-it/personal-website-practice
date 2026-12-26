@@ -98,7 +98,7 @@ def check_sections(site, arts):
                              + '. الفروع: ' + '، '.join(known[m['axis']]))
 
 def shelf_card(m):
-    return home_build.fcard(sys.modules[__name__], '', m['title'], m['excerpt'], 'اقرأ · ' + m['read_time'].replace(' للقراءة', ''),
+    return home_build.fcard(sys.modules[__name__], '', m['title'], m['excerpt'], 'اقرأ: ' + m['read_time'].replace(' للقراءة', ''),
                             m['slug'] + '.html', m.get('card_image') or m['cover']['src'], '')
 
 def filled(site, arts):
@@ -142,11 +142,11 @@ def related_card(m, site):
         return ''
     return ('      <a class="next" href="' + m['slug'] + '.html"><img src="' + esc(m.get('card_image') or m['cover']['src']) + '" alt="" width="640" height="400" loading="lazy">'
             '<span><small>اقرأ بعدها · ' + esc(m['axis']) + '</small><b>' + esc(m['title']) + '</b>'
-            '<span>اقرأ · ' + esc(m['read_time'].replace(' للقراءة', '')) + ' ←</span></span></a>')
+            '<span>اقرأ: ' + esc(m['read_time'].replace(' للقراءة', '')) + ' ←</span></span></a>')
 
 def card(meta, site):
     icon = site['axis_icons'].get(meta['axis'], next(iter(site['axis_icons'].values())))
-    read = 'اقرأ · ' + meta['read_time'].replace(' للقراءة', '') + ' ←'
+    read = 'اقرأ: ' + meta['read_time'].replace(' للقراءة', '') + ' ←'
     return (
         '      <a class="card article" href="' + meta['slug'] + '.html">\n'
         '        <span class="meta">' + icon + '<span class="axis">' + esc(meta['axis']) + '</span>' + ('<span class="kind">· ' + esc(meta['topic']) + '</span>' if meta.get('topic') else '') + '</span>\n'
