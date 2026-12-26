@@ -404,6 +404,99 @@ collections:
           - { name: seo_description, label: وصف الصفحة لمحركات البحث (اختياري), widget: text, required: false }
           - { name: share_image, label: صورة المشاركة الاجتماعية (اختيارية), widget: image, required: false, hint: 'الأنسب 1200×630. وإن تُركت فارغة استُعملت صورة الموقع' }
 
+  - name: forms
+    label: إدارة النماذج التطبيقية
+    label_singular: نموذج
+    description: 'لكل نموذج صفحة مستقلة، ويظهر المنشور تلقائيًا في قسم «النماذج التطبيقية» بصفحة الموارد. الحفظ يُبقيه مسودة، و«نشر» يعتمده. لربطه بوحدة: «الموارد المرتبطة» في المحطة. ولربطه بحالة: «توسّع في فهم الحالة»'
+    folder: content/forms
+    extension: json
+    format: json
+    create: true
+    delete: true
+    slug:
+      template: 'form-{{order}}'
+      editable: true
+      hint: 'اسم الصفحة في الرابط: alsaml.com/forms/الاسم.html — لا يُغيَّر بعد النشر حتى لا تتعطل الروابط المنشورة'
+      pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 'أحرف إنجليزية صغيرة وأرقام وشرطات فقط']
+    identifier_field: title
+    summary: '{{title}}'
+    preview_path: 'forms/{{slug}}.html'
+    table_columns: [title, category, level, order, status]
+    sortable_fields:
+      fields: [order, title]
+      default: { field: order, direction: ascending }
+    view_filters:
+      - { label: المنشورة, field: status, pattern: published }
+      - { label: المسودات, field: status, pattern: draft }
+      - { label: المؤرشفة, field: status, pattern: archived }
+    media_folder: /files/forms
+    public_folder: /files/forms
+    field_groups:
+      - name: about
+        label: التعريف بالنموذج
+        fields:
+          - { name: title, label: العنوان, widget: string }
+          - { name: subtitle, label: العنوان الفرعي, widget: string }
+          - { name: category, label: التصنيف, widget: form-tag, hint: 'اختر من السابق أو اكتب تصنيفًا جديدًا' }
+          - { name: level, label: المستوى, widget: select, options: [مبتدئ, متوسط, متقدم], default: مبتدئ }
+          - { name: stage, label: المرحلة, widget: select, options: [الابتدائية, المتوسطة, الثانوية, جميع المراحل], default: المتوسطة }
+          - { name: duration, label: مدة التطبيق, widget: string, required: false }
+          - { name: audience, label: المستفيد, widget: string, default: الموجّه الطلابي والطالب }
+          - { name: summary, label: وصف النموذج, widget: text }
+      - name: files
+        label: الملفات
+        fields:
+          - { name: pdf, label: النموذج الفارغ PDF, widget: file, accept: .pdf, required: false, hint: 'للمعاينة والطباعة والتحميل. لا يُنشر النموذج من دونه. لاستبداله ارفع الملف الجديد واختره هنا' }
+          - { name: word, label: نسخة Word القابلة للتعديل, widget: file, accept: '.doc,.docx', required: false }
+          - { name: example, label: مثال تطبيقي مكتمل (PDF أو Word), widget: file, accept: '.pdf,.doc,.docx', required: false, hint: 'استعمل بيانات افتراضية، فالملف متاح للجميع' }
+      - name: usage
+        label: الاستخدام والتنبيه
+        fields:
+          - { name: steps, label: طريقة الاستخدام, label_singular: خطوة, widget: list, field: { name: step, label: الخطوة, widget: string } }
+          - { name: notice, label: التنبيه المهني (اختياري), widget: text, required: false }
+      - name: sources
+        label: المرجعية العلمية
+        fields:
+          - { name: reference_note, label: نص المرجعية, widget: text, required: false }
+          - name: references
+            label: المراجع
+            label_singular: مرجع
+            widget: list
+            required: false
+            summary: '{{fields.citation}}'
+            fields:
+              - { name: citation, label: التوثيق, widget: text }
+              - { name: url, label: الرابط (اختياري), widget: string, required: false, pattern: ['^(https?://.+)?$', 'رابط كامل يبدأ بـ https://'] }
+      - name: related_group
+        label: الموارد المرتبطة
+        fields:
+          - name: related
+            label: موارد مرتبطة
+            label_singular: مورد
+            widget: list
+            required: false
+            summary: '{{fields.url}}'
+            hint: 'القائمة من المنشور في الموقع وحده'
+            fields:
+              - { name: url, label: المورد, widget: case-resource }
+              - { name: note, label: ماذا يستفيد منه الموجّه؟ (اختياري), widget: string, required: false }
+      - name: publishing
+        label: إعدادات النشر
+        fields:
+          - name: status
+            label: حالة النشر
+            widget: select
+            default: published
+            hint: 'تسري بعد الضغط على «نشر»'
+            options:
+              - { label: منشور, value: published }
+              - { label: مسودة مخفية عن الزوار, value: draft }
+              - { label: مؤرشف (يختفي من الموقع ويبقى هنا), value: archived }
+          - { name: order, label: ترتيب الظهور, widget: number, value_type: int, min: 1, default: 1, hint: 'الأصغر يظهر أولًا' }
+          - { name: seo_title, label: عنوان الصفحة لمحركات البحث (اختياري), widget: string, required: false }
+          - { name: seo_description, label: وصف الصفحة لمحركات البحث (اختياري), widget: text, required: false }
+          - { name: share_image, label: صورة المشاركة الاجتماعية (اختيارية), widget: image, required: false, media_folder: /images, public_folder: /images, hint: 'الأنسب 1200×630. وإن تُركت فارغة استُعملت صورة الموقع' }
+
   - name: units
     label: إدارة الوحدات الإرشادية
     label_singular: وحدة

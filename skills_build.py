@@ -53,14 +53,14 @@ def words(m):
 
 def rows(items):
     """البطاقات المنشورة على هيئة مواد قسم المهارات في content/resources.json، فتظهر في صفحة الموارد والبحث وقوائم الربط."""
-    return [{'id': m['slug'], 'title': m['title'], 'description': s(m, 'subtitle'), 'file': page_of(m), 'page': page_of(m), 'words': words(m)} for m in visible(items)]
+    return [{'id': m['slug'], 'title': m['title'], 'description': s(m, 'subtitle'), 'file': page_of(m), 'page': page_of(m), 'kind': 'مهارة', 'words': words(m)} for m in visible(items)]
 
-def related(b, m, index):
+def related(b, m, index, me=None):
     """الموارد المرتبطة من فهرس الموقع، فلا يظهر رابط لمورد أو وحدة لم تُنشر."""
     known, out = {x['u']: x for x in index}, []
     for r in m.get('related') or []:
         u = s(r or {}, 'url').lstrip('/')
-        if u in known and u != page_of(m):
+        if u in known and u != (me or page_of(m)):
             out.append({'url': '../' + u, 'title': known[u]['t'], 'kind': b.catalog.get(u, known[u])['k'], 'note': s(r, 'note')})
     return out
 
