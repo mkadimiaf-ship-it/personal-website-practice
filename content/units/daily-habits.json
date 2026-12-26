@@ -49,7 +49,10 @@
       "note": "تناول حالة واحدة كل أسبوع، واختر خطوتك المهنية قبل الاطّلاع على القراءة المقترحة، ثم جرّب تطبيق المهارة المستهدفة في موقف مناسب.",
       "expected": 4,
       "resources": [
-        "cases/case-1.html"
+        "cases/case-1.html",
+        "cases/case-2.html",
+        "cases/case-3.html",
+        "cases/case-4.html"
       ]
     },
     {
@@ -94,7 +97,7 @@
     },
     {
       "goal": "",
-      "case": "",
+      "case": "cases/case-2.html",
       "skill": "",
       "task": "",
       "resource": "",
@@ -102,7 +105,7 @@
     },
     {
       "goal": "",
-      "case": "",
+      "case": "cases/case-3.html",
       "skill": "",
       "task": "",
       "resource": "",
@@ -110,7 +113,7 @@
     },
     {
       "goal": "",
-      "case": "",
+      "case": "cases/case-4.html",
       "skill": "",
       "task": "",
       "resource": "",
