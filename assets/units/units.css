@@ -97,6 +97,11 @@ html:not(.un-on) .un-js{display:none!important}
 .un-plan dl div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 16px}
 .un-plan dt{font-weight:500;color:var(--action)}
 .un-plan dd{margin:0}
+.un-plan dd ul{padding-inline-start:20px;list-style:disc}
+.un-plan dd li{padding-block:2px;border:0}
+.un-plan dd li::marker{color:var(--accent)}
+.un-lead{margin-top:10px;font-size:17px;line-height:1.85}
+.un-mind{margin-top:12px;padding:18px 24px;background:var(--ivory);font-size:16px;line-height:1.85}
 .un-plan dd a{display:inline-block;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
 .un-end{display:flex;flex-wrap:wrap;gap:4px 32px;max-width:860px;margin:56px auto 0;padding-top:16px;border-top:1px solid var(--line)}
 
