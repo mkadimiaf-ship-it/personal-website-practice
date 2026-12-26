@@ -153,6 +153,137 @@ collections:
       - { name: slug, label: رابط البصائر السابقة, widget: hidden }
       - { name: image_alt, label: وصف الصورة الأصلية, widget: hidden }
 
+  - name: cases
+    label: إدارة حالات الأسبوع
+    label_singular: حالة
+    description: 'الحفظ يُبقي الحالة مسودة، و«نشر» يظهرها في الموقع، وإن كان موعدها قادمًا انتظرت إليه. جدول المتابعة والإحصاءات: alsaml.com/admin/cases.html'
+    folder: content/cases
+    extension: json
+    format: json
+    create: true
+    slug:
+      template: 'case-{{number}}'
+      editable: true
+      hint: 'اسم الصفحة في الرابط: alsaml.com/cases/الاسم.html — لا يُغيَّر بعد النشر حتى لا تتعطل الروابط المنشورة'
+      pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 'أحرف إنجليزية صغيرة وأرقام وشرطات فقط']
+    identifier_field: title
+    summary: '{{title}}'
+    preview_path: 'cases/{{slug}}.html'
+    table_columns: [title, number, topic, level, published, status]
+    sortable_fields:
+      fields: [number, published, title]
+      default: { field: number, direction: descending }
+    view_filters:
+      - { label: المنشورة والمجدولة, field: status, pattern: published }
+      - { label: المسودات, field: status, pattern: draft }
+      - { label: المؤرشفة, field: status, pattern: archived }
+      - { label: سلة المحذوفات, field: status, pattern: trash }
+    media_folder: /images/cases
+    public_folder: /images/cases
+    field_groups:
+      - name: basic
+        label: البيانات الأساسية
+        fields:
+          - { name: title, label: عنوان الحالة, widget: string, hint: 'قصير ولا يكشف الحل' }
+          - { name: number, label: رقم العدد, widget: case-number, hint: 'يُقترح تلقائيًا، ويمكنك تعديله' }
+          - { name: summary, label: وصف مختصر, widget: text, hint: 'يظهر في بطاقة الحالة ونتائج البحث، فلا تذكر فيه الخيار الأنسب' }
+          - { name: topic, label: الموضوع المعرفي, widget: case-tag, hint: 'اختر من السابق أو اكتب موضوعًا جديدًا' }
+          - { name: level, label: المستوى, widget: select, options: [مبتدئ, متوسط, متقدم], default: مبتدئ }
+          - { name: stage, label: المرحلة الدراسية, widget: select, options: [الابتدائية, المتوسطة, الثانوية], default: المتوسطة }
+          - { name: skill, label: المهارة المستهدفة, widget: case-tag, hint: 'تظهر قبل الإجابة، فاكتبها دون كشف الحل. اختر من السابق أو اكتب مهارة جديدة' }
+          - { name: goal, label: الهدف التدريبي, widget: string, required: false, hint: 'يظهر في مرحلة التطبيق' }
+          - { name: minutes, label: مدة التفاعل بالدقائق, widget: number, value_type: int, min: 1, max: 20, default: 3 }
+          - { name: cover, label: صورة الغلاف (اختيارية), widget: image, required: false }
+      - name: situation_group
+        label: الموقف
+        fields:
+          - { name: situation, label: الموقف المدرسي, widget: markdown, buttons: [bold, italic], editor_components: [], modes: [rich_text], hint: 'المقترح من ٥٠ إلى ٨٠ كلمة. عدد الكلمات يظهر أعلى المعاينة' }
+      - name: decision
+        label: السؤال والاختيارات
+        fields:
+          - { name: question, label: السؤال الرئيسي, widget: text }
+          - name: options
+            label: الاختيارات
+            label_singular: اختيار
+            widget: list
+            min: 3
+            max: 4
+            summary: '{{fields.text}}'
+            hint: 'ثلاثة أو أربعة، وواحد منها فقط هو الأنسب. اسحب الاختيار لتغيير ترتيبه'
+            default: [{ text: '', best: false, feedback: '' }, { text: '', best: false, feedback: '' }, { text: '', best: false, feedback: '' }]
+            fields:
+              - { name: text, label: نص الاختيار, widget: text }
+              - { name: best, label: هذا هو الخيار المهني الأنسب, widget: boolean, default: false }
+              - { name: feedback, label: التغذية الراجعة لمن يختاره, widget: text }
+      - name: reading_group
+        label: القراءة المهنية
+        fields:
+          - { name: reading, label: التفسير المهني المختصر, widget: text }
+          - { name: steps, label: خطوات تطبيق المهارة, label_singular: خطوة, widget: list, field: { name: step, label: الخطوة, widget: string } }
+          - { name: mistake, label: الخطأ المهني المحتمل, widget: text }
+          - { name: avoid, label: كيف يتجنبه الموجّه؟, widget: text, required: false }
+      - name: dialogue_group
+        label: المحاكاة الحوارية
+        fields:
+          - name: dialogue
+            label: أسطر الحوار
+            label_singular: سطر
+            widget: list
+            summary: '{{fields.text}}'
+            fields:
+              - name: who
+                label: المتحدث
+                widget: select
+                default: counselor
+                options:
+                  - { label: الموجّه, value: counselor }
+                  - { label: الطالب, value: student }
+                  - { label: المعلم, value: teacher }
+                  - { label: ولي الأمر, value: parent }
+                  - { label: آخر, value: other }
+              - { name: name, label: صفة المتحدث (عند اختيار «آخر»), widget: string, required: false }
+              - { name: text, label: النص, widget: text }
+      - name: practice
+        label: التطبيق الميداني
+        fields:
+          - { name: skill_name, label: اسم المهارة, widget: string }
+          - { name: skill_definition, label: تعريف المهارة, widget: text }
+          - { name: task, label: المهمة الميدانية, widget: text }
+          - { name: takeaway, label: الخلاصة المهنية, widget: text }
+          - { name: skill_card, label: بطاقة مهارة منشورة (اختياري), widget: case-resource, required: false }
+      - name: related
+        label: الموارد المرتبطة
+        fields:
+          - { name: topic_link, label: صلة الحالة بالموضوع (اختياري), widget: text, required: false }
+          - name: resources
+            label: توسّع في فهم الحالة
+            label_singular: مورد
+            widget: list
+            required: false
+            summary: '{{fields.url}}'
+            hint: 'يكفي موردان أو ثلاثة. القائمة من المنشور في الموقع وحده'
+            fields:
+              - { name: url, label: المورد, widget: case-resource }
+              - { name: note, label: ماذا يستفيد منه الموجّه؟, widget: string, required: false }
+      - name: publishing
+        label: إعدادات النشر
+        fields:
+          - name: status
+            label: حالة النشر
+            widget: select
+            default: published
+            hint: 'تسري بعد الضغط على «نشر»'
+            options:
+              - { label: منشورة (أو مجدولة إن كان الموعد قادمًا), value: published }
+              - { label: مسودة مخفية عن الزوار, value: draft }
+              - { label: مؤرشفة (تبقى في الحالات السابقة ولا تكون الحالية), value: archived }
+              - { label: في سلة المحذوفات, value: trash }
+          - { name: published, label: تاريخ النشر ووقته بتوقيت الرياض, widget: datetime, required: false, input_timezone: Asia/Riyadh, default: '{{now}}', hint: 'لجدولة النشر اختر موعدًا قادمًا. تظهر الحالة خلال ساعة تقريبًا من موعدها' }
+          - { name: pin, label: تثبيتها حالةً للأسبوع, widget: boolean, default: false, hint: 'تبقى هي الحالية وإن نُشرت بعدها حالة أحدث، حتى تلغي التثبيت' }
+          - { name: seo_title, label: عنوان محركات البحث (اختياري), widget: string, required: false }
+          - { name: seo_description, label: الوصف التعريفي لمحركات البحث (اختياري), widget: text, required: false, hint: 'لا تكشف فيه الخيار الأنسب' }
+          - { name: share_image, label: صورة المشاركة الاجتماعية (اختيارية), widget: image, required: false, hint: 'الأنسب 1200×630. وإن تُركت فارغة استُعمل الغلاف' }
+
   - name: site
     label: الصفحة الرئيسية والموارد
     files:
@@ -171,7 +302,7 @@ collections:
           - name: featured
             label: أبرز ما في الموقع
             widget: object
-            hint: 'اترك المقالة أو البصيرة فارغة ليظهر الأحدث تلقائيًا. حالة الأسبوع تؤخذ من أول حالة في «موارد الموجّه الطلابي»'
+            hint: 'اترك المقالة أو البصيرة فارغة ليظهر الأحدث تلقائيًا. وإن تُرك رابط الأداة فارغًا ظهرت مكانها حالة الأسبوع الحالية من «إدارة حالات الأسبوع»'
             fields:
               - { name: article, label: المقالة المختارة, widget: relation, required: false, collection: articles, value_field: slug, display_fields: [title], search_fields: [title] }
               - { name: insight, label: البصيرة المختارة, widget: relation, required: false, collection: insights, value_field: '{{slug}}', display_fields: [title], search_fields: [title] }
@@ -204,6 +335,15 @@ collections:
                   - { name: title, label: العنوان, widget: string }
                   - { name: description, label: وصف مختصر (اختياري), widget: text, required: false }
                   - { name: file, label: الملف أو الرابط, widget: file, required: false, media_folder: /files, public_folder: /files, hint: 'ما لم يُرفع ملف تظهر عبارة «الملف يُضاف قريبًا»' }
+      - name: cases_settings
+        label: إعدادات ركن حالة الأسبوع
+        file: content/cases-settings.json
+        format: json
+        fields:
+          - { name: name, label: اسم الركن, widget: string }
+          - { name: tagline, label: العبارة التعريفية, widget: string }
+          - { name: intro, label: المقدمة, widget: text }
+          - { name: stats_url, label: رابط عدّاد الإحصاءات, widget: string, required: false, hint: 'اتركه فارغًا إلى أن يُفعَّل العدّاد' }
       - name: tools
         label: الأدوات التفاعلية
         file: content/tools.json

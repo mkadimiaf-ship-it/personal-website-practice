@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>معاينة حالة</title>
+</head>
+<body>
+  <p id="note">تُفتح المعاينة…</p>
+  <script src="/assets/cases/render.js"></script>
+  <script>
+  // معاينة حالة محفوظة في الموقع ولم تُنشر: case-preview.html?case=case-1
+  (async function () {
+    try {
+      var slug = new URLSearchParams(location.search).get('case') || '';
+      if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) throw new Error('slug');
+      var load = function (u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(u); return r; }); };
+      var c = await (await load('/content/cases/' + slug + '.json')).json(), index = await (await load('/search-index.json')).json(), shell = await (await load('/cases/index.html')).text();
+      var one = function (url, note) { var x = url && index.find(function (i) { return i.u === url; }); return x && { url: '../' + url, title: x.t, kind: x.k, note: note }; };
+      var main = CaseRender.experience(c, { slug: slug, url: location.origin + '/cases/' + slug + '.html', stats: '', preview: true, notice: 'هذه معاينة خاصة بك. لا يظهر رابطها في صفحات الموقع.',
+        skillCard: one(c.skill_card), resources: (c.resources || []).map(function (r) { return one(r.url, r.note); }).filter(Boolean) });
+      shell = shell.replace('<head>', '<head><base href="/cases/">').replace(/<title>[^<]*/, function () { return '<title>معاينة: ' + CaseRender.esc(c.title); })
+        .replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex, nofollow">').replace(/<script type="module"[^>]*><\/script>/, '')
+        .replace(/(<main id="main">)[\s\S]*(<\/main>)/, function (_, a, z) { return a + main + z; });
+      document.open(); document.write(shell); document.close();
+    } catch (e) { document.getElementById('note').textContent = 'تعذّر فتح المعاينة. تأكد من حفظ الحالة ونشرها بحالة «مسودة مخفية»، أو عاينها من محرر الحالة.'; }
+  })();
+  </script>
+</body>
+</html>
