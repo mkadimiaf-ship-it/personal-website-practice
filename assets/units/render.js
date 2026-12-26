@@ -80,7 +80,7 @@
     var a = function (r, id, cls) { return '<a' + (cls ? ' class="' + cls + '"' : '') + ' data-from="' + esc(id) + '" href="' + esc(up + r) + '">'; };
     var bullets = function (id, title, items) {
       items = list(items).filter(str);
-      return items.length ? '<section aria-labelledby="' + id + '"><h2 id="' + id + '">' + title + '</h2><ul>' + items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></section>' : '';
+      return items.length ? '<section aria-labelledby="' + id + '"><h2 id="' + id + '">' + title + '</h2><ol>' + items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol></section>' : '';
     };
     var intro = bullets('un-goals', 'أهداف الوحدة', u.goals) + bullets('un-out', 'ما الذي ستتمكن من القيام به؟', u.outcomes);
 
