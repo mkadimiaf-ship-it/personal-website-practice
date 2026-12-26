@@ -68,12 +68,21 @@ html:not(.cs-on) .cs-stage{margin-bottom:56px}
 .cs-talk .them{justify-self:end;background:var(--ivory)}
 .cs-talk dt{font-size:14px;font-weight:600}
 .cs-talk dd{margin:0;font-size:17px;line-height:1.8}
+/* ما كشفه الحوار */
+.cs-found{margin:0;border-top:1px solid var(--line)}
+.cs-found div{display:grid;grid-template-columns:150px 1fr;gap:16px;padding-block:12px;border-bottom:1px solid var(--line)}
+.cs-found dt{font-size:16px;line-height:1.85;font-weight:600;color:var(--action)}
+.cs-found dd{margin:0;font-size:17px;line-height:1.8}
+.cs-stage .cs-mind{margin-top:20px;padding:18px 24px;background:var(--ivory)}
 .cs-warn{margin-top:40px;padding:22px 24px;border:1.5px solid var(--copper)}
 .cs-warn h3{margin-top:0}
 
 /* التطبيق الميداني */
 .cs-skill{margin-top:20px;padding:22px 24px;background:var(--ivory)}
 .cs-skill h3{margin-top:0;font-size:22px}
+.cs-todo{margin-top:12px}
+.cs-think{margin-top:28px;padding:20px 24px;border:1px solid var(--line-2)}
+.cs-stage .cs-think h3{margin:0 0 6px;font-size:18px}
 .cs-done{display:flex;gap:12px;margin-top:20px;padding-block:8px;font-size:18px;font-weight:500;color:var(--ink);cursor:pointer}
 .cs-stage .cs-hint{font-size:15px}
 .cs-rule{margin-top:36px;padding:36px clamp(24px,5vw,44px) 110px;background:var(--heading) url(../site/v2/contours-reverse.svg) center bottom 10px/100% auto no-repeat;color:#fff}
@@ -125,6 +134,7 @@ html:not(.cs-on) .cs-stage{margin-bottom:56px}
   .cs-actions .btn-main{flex:1 1 auto}
   .cs-actions .btn{padding-inline:20px}
   .cs-talk div{max-width:90%}
+  .cs-found div{grid-template-columns:1fr;gap:0}
   .cs-now{grid-template-columns:1fr}
   .cs-now.solo{padding-bottom:70px;background-size:100% auto}
   .cs-now>img{order:-1;min-height:0;aspect-ratio:1.9}
