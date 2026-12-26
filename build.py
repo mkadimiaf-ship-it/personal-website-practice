@@ -6,6 +6,7 @@ import re, json, os, sys, glob
 import insights_build
 import cases_build
 import home_build
+import units_build
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
@@ -212,8 +213,9 @@ def outputs():
     b = sys.modules[__name__]
     insights = insights_build.load(b)
     cases = cases_build.load(b)
-    b.flags = home_build.flags(b, site, arts, insights, cases)
-    b.chrome = home_build.make_chrome(b, arts, cases)
+    units = units_build.load(b, arts, insights, cases)
+    b.flags = home_build.flags(b, site, arts, insights, cases, units)
+    b.chrome = home_build.make_chrome(b, arts, cases, units)
     out = {}
     tpl = template('article.html')
     for m in arts:
@@ -224,10 +226,11 @@ def outputs():
              sections_count_text=sections_count_text(len(filled(site, arts))), **home_build.availability(b, 'articles')))
     out['habit-cost.html'] = fill(template('habit-cost.html'), b.chrome('tools', exact=False))
     out['privacy.html'] = fill(template('privacy.html'), dict(b.chrome(''), domain=DOMAIN, cases_stats=cases_build.privacy_note(b)))
-    out.update(home_build.outputs(b, site, arts, insights, cases))
+    out.update(home_build.outputs(b, site, arts, insights, cases, units))
     out.update(insights_build.outputs(b, insights))
     out.update(cases_build.outputs(b, cases, json.loads(out['search-index.json'])))
-    out['sitemap.xml'] = sitemap(arts, cases_build.sitemap_urls(b, cases) + insights_build.sitemap_urls(b, insights))
+    out.update(units_build.outputs(b, units))
+    out['sitemap.xml'] = sitemap(arts, units_build.sitemap_urls(b, units) + cases_build.sitemap_urls(b, cases) + insights_build.sitemap_urls(b, insights))
     out['robots.txt'] = 'User-agent: *\nAllow: /\n\nSitemap: ' + DOMAIN + '/sitemap.xml\n'
     return out
 
@@ -272,7 +275,7 @@ def main():
         with open(target, 'wb') as f:
             f.write(data)
         print('صورة: ' + name)
-    for name in insights_build.stale(b, set(out) | set(media)) + cases_build.stale(b, out) + unpublished(out):
+    for name in insights_build.stale(b, set(out) | set(media)) + cases_build.stale(b, out) + units_build.stale(b, out) + unpublished(out):
         print(('زائد: ' if check else 'حُذف: ') + name)
         if check:
             bad += 1

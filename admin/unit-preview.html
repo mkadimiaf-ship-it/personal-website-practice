@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>معاينة وحدة</title>
+</head>
+<body>
+  <p id="note">تُفتح المعاينة…</p>
+  <script src="/assets/units/render.js"></script>
+  <script>
+  // معاينة وحدة محفوظة في الموقع ولم تُنشر: unit-preview.html?unit=daily-habits
+  (async function () {
+    try {
+      var slug = new URLSearchParams(location.search).get('unit') || '';
+      if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) throw new Error('slug');
+      var load = function (u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(u); return r; }); };
+      var u = await (await load('/content/units/' + slug + '.json')).json(), data = await (await load('units.json')).json(), shell = await (await load('/units/index.html')).text(), known = {};
+      data.catalog.forEach(function (x) { known[x.u] = x; });
+      var main = UnitRender.page(u, { slug: slug, known: known, preview: true, notice: 'هذه معاينة قبل النشر. لا يظهر رابطها في صفحات الموقع.' }).replace(/href="#/g, 'href="' + UnitRender.esc(location.pathname + location.search) + '#');
+      shell = shell.replace('<head>', '<head><base href="/units/">').replace(/<title>[^<]*/, function () { return '<title>معاينة: ' + UnitRender.esc(u.title); })
+        .replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex, nofollow">').replace(/<script type="module"[^>]*><\/script>/, '')
+        .replace(/(<main id="main">)[\s\S]*(<\/main>)/, function (_, a, z) { return a + main + z; });
+      document.open(); document.write(shell); document.close();
+    } catch (e) { document.getElementById('note').textContent = 'تعذّر فتح المعاينة. تأكد من حفظ الوحدة ونشرها بحالة «مسودة مخفية»، أو عاينها من محرر الوحدة.'; }
+  })();
+  </script>
+</body>
+</html>

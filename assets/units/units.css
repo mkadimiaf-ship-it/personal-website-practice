@@ -1,0 +1,123 @@
+/* الوحدات الإرشادية: البطاقة المميزة في صفحة الموارد، وصفحة الوحدات، وصفحة الوحدة. الأساس المشترك في assets/site/ */
+[hidden]{display:none!important}
+html:not(.un-on) .un-js{display:none!important}
+
+.un-no,.un-start{font-size:15px;font-weight:500;color:var(--action)}
+.un-meta{display:grid;gap:4px;margin:0;font-size:16px}
+.un-meta div{display:flex;flex-wrap:wrap;gap:0 6px}
+.un-meta dt::after{content:":"}
+.un-meta dd{margin:0;font-weight:500;color:var(--ink)}
+.un-counts{display:flex;flex-wrap:wrap;gap:4px 24px;font-size:15px;font-weight:500}
+.un-mine:empty{display:none}
+
+/* ===== الوحدة المميزة في صدر صفحة الموارد ===== */
+.un-feature{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);margin-bottom:var(--s16);background:var(--heading);color:#fff}
+.un-feature.solo{grid-template-columns:1fr}
+.un-feature>div{display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:clamp(24px,4vw,56px)}
+.un-feature>img{width:100%;height:100%;min-height:320px;object-fit:cover;display:block}
+.un-feature .un-start{color:var(--reverse-sun);font-size:17px}
+.un-feature h2{font-size:clamp(30px,3.6vw,42px);line-height:1.4;color:#fff}
+.un-feature h2 small{display:block;font-size:17px;font-weight:500;line-height:1.7}
+.un-feature .un-sum{font-size:18px;line-height:1.85;max-width:34em}
+.un-feature dd{color:#fff}
+.un-go{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin-top:8px}
+.un-go .btn{border-color:#fff;background:#fff;color:var(--ink)}
+.un-go .btn:hover{background:var(--teal-100)}
+.un-go .all-link{align-self:center;color:#fff}
+.un-feature :focus-visible{outline-color:#fff}
+
+/* ===== صفحة الوحدات ===== */
+.page.un-home,.page.un{display:block;padding-top:24px}
+.un-filter{display:flex;flex-wrap:wrap;gap:12px 20px;margin-bottom:28px}
+.un-filter label{display:grid;gap:4px;font-size:15px;font-weight:500;flex:0 1 220px}
+.un-filter select{min-height:48px;padding:0 12px;border:1.5px solid var(--line-2);border-radius:0;background:#fff;color:var(--text);font:400 16px var(--sans);width:100%}
+.un-list{display:grid;gap:24px}
+.un-list>li{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);border:1px solid var(--line-2)}
+.un-list>li>img{width:100%;height:100%;min-height:240px;object-fit:cover;display:block}
+.un-list>li>div:only-child{grid-column:1/-1}
+.un-list>li>div{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:clamp(20px,3vw,40px)}
+.un-list h2{font-size:26px;line-height:1.5}
+.un-list .btn{margin-top:8px}
+.un-none{margin-top:24px;font-size:18px}
+
+/* ===== صفحة الوحدة ===== */
+.un-notice{margin-bottom:12px;padding:10px 16px;background:var(--teal-100);color:var(--ink);font-weight:500}
+.un-head{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,5vw,72px);align-items:center;margin-top:12px}
+.un-head.solo{grid-template-columns:1fr}
+.un-head>div{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.un-head h1{font-size:42px;line-height:1.4}
+.un-head>img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block}
+.un-sum{font-size:18px;line-height:1.85}
+.un-head .btn{margin-top:10px}
+.un-intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:32px clamp(24px,5vw,72px);margin-top:56px;padding:clamp(24px,4vw,48px);background:var(--ivory)}
+.un h2{font-size:var(--fs-h2);line-height:1.5}
+.un-intro h2{font-size:22px}
+.un-intro ul{margin-top:12px;padding-inline-start:20px;list-style:disc}
+.un-intro li{padding-block:5px;font-size:17px;line-height:1.8}
+.un-intro li::marker{color:var(--accent)}
+.un-path,.un-plan{max-width:860px;margin:64px auto 0}
+.un-path>p{margin-top:6px;font-size:17px}
+
+.un-bar{margin-top:24px;padding-block:16px;border-block:1px solid var(--line)}
+.un-bar p{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;min-height:44px;font-weight:600;color:var(--ink)}
+.un-bar button{min-height:44px;padding:0;border:0;background:none;color:var(--action);font:500 15px var(--sans);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px;cursor:pointer}
+.un-bar progress{display:block;width:100%;height:10px;border:0;background:var(--teal-100);appearance:none;-webkit-appearance:none}
+.un-bar progress::-webkit-progress-bar{background:var(--teal-100)}
+.un-bar progress::-webkit-progress-value{background:var(--action);transition:width .25s}
+.un-bar progress::-moz-progress-bar{background:var(--action)}
+.un-bar small{display:block;margin-top:8px;font-size:14px}
+
+/* المحطات على خط واحد */
+.un-stations,.un-plan ol{margin:32px 0 0;padding:0;list-style:none}
+.un-st{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr);gap:20px;padding-bottom:44px;scroll-margin-top:112px}
+.un-st:not(:last-child)::before{content:"";position:absolute;top:52px;bottom:0;inset-inline-start:25px;width:2px;background:var(--teal-200)}
+.un-st:last-child{padding-bottom:0}
+.un-n{display:grid;place-items:center;width:52px;height:52px;border:2px solid var(--action);background:#fff;color:var(--action);font-size:19px;font-weight:600;line-height:1}
+.un-st.now .un-n,.un-st.done .un-n{background:var(--action);color:#fff}
+.un-st.done::before{background:var(--action)}
+.un-next{font-size:15px;font-weight:600;color:var(--link)}
+.un-st h3{font-size:23px;line-height:1.55;padding-top:7px;outline:0}
+.un-next:not([hidden])+h3{padding-top:0}
+.un-goal{font-size:17px}
+.un-note{margin-top:8px;font-size:17px;line-height:1.85}
+.un-note p+p{margin-top:8px}
+.un-res{display:grid;gap:10px;margin-top:16px}
+.un-res a{display:flex;align-items:center;justify-content:space-between;gap:8px 20px;padding:14px 20px;border:1px solid var(--line-2);color:var(--text);transition:border-color .18s}
+.un-res a:hover{border-color:var(--accent)}
+.un-res small{display:block;font-size:14px;font-weight:500;color:var(--action);line-height:1.6}
+.un-res b{font-size:18px;font-weight:600;line-height:1.6;color:var(--ink)}
+.un-res .go{white-space:nowrap}
+.un-check{display:inline-flex;align-items:center;gap:10px;min-height:48px;margin-top:8px;font-size:16px;font-weight:500;color:var(--ink);cursor:pointer}
+.un-check input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--action)}
+
+.un-plan li{padding-block:22px;border-top:1px solid var(--line)}
+.un-plan h3{font-size:20px;line-height:1.6}
+.un-plan li>p{font-size:17px}
+.un-plan dl{display:grid;gap:8px;margin:10px 0 0;font-size:16px}
+.un-plan dl div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 16px}
+.un-plan dt{font-weight:500;color:var(--action)}
+.un-plan dd{margin:0}
+.un-plan dd a{display:inline-block;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+.un-end{display:flex;flex-wrap:wrap;gap:4px 32px;max-width:860px;margin:56px auto 0;padding-top:16px;border-top:1px solid var(--line)}
+
+@media (max-width:900px){
+  .un-feature,.un-head,.un-list>li{grid-template-columns:1fr}
+  .un-feature{margin-bottom:var(--s12)}
+  .un-feature>img,.un-list>li>img{order:-1;min-height:0;height:auto;aspect-ratio:1.9}
+  .un-head>img{order:-1;aspect-ratio:1.9}
+}
+@media (max-width:620px){
+  .un-head h1{font-size:32px}
+  .un-feature>div{padding:24px 20px 28px;gap:14px}
+  .un-go,.un-go .btn,.un-head .btn,.un-list .btn{width:100%}
+  .un-feature .un-sum,.un-sum{font-size:17px}
+  .un-intro{margin-top:40px;padding:24px 20px}
+  .un-path,.un-plan{margin-top:48px}
+  .un-st{grid-template-columns:40px minmax(0,1fr);gap:14px;scroll-margin-top:88px}
+  .un-st:not(:last-child)::before{top:40px;inset-inline-start:19px}
+  .un-n{width:40px;height:40px;font-size:16px}
+  .un-st h3{font-size:21px;padding-top:3px}
+  .un-res a{flex-direction:column;align-items:flex-start}
+  .un-plan dl div{grid-template-columns:1fr}
+  .un-filter label{flex:1 1 140px}
+}

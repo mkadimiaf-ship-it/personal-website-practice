@@ -1,0 +1,111 @@
+{
+  "title": "العادات اليومية",
+  "number": 1,
+  "summary": "مسار معرفي وتطبيقي يساعدك على فهم عادات الطالب، واستكشاف دوافعها والسياقات المرتبطة بها، والتعامل معها ومتابعة أثر التغيير.",
+  "cover": "/images/units/daily-habits.webp",
+  "cover_alt": "طالب يحمل حقيبته ويسير في طريق متعرج بين تضاريس خضراء",
+  "topic": "العادة",
+  "audience": "الموجّه الطلابي في المرحلة المتوسطة",
+  "stage": "المتوسطة",
+  "level": "مبتدئ",
+  "duration": "أربعة أسابيع",
+  "goals": [],
+  "outcomes": [],
+  "stations": [
+    {
+      "id": "understand",
+      "title": "افهم الموضوع",
+      "goal": "بناء التصور الأولي",
+      "note": "",
+      "expected": 1,
+      "resources": [
+        "fahm-alaadh.html"
+      ]
+    },
+    {
+      "id": "define",
+      "title": "اضبط المفهوم",
+      "goal": "فهم المفهوم وحدوده",
+      "note": "",
+      "expected": 1,
+      "resources": [
+        "alaadh.html"
+      ]
+    },
+    {
+      "id": "cases",
+      "title": "تأمّل الحالات",
+      "goal": "تنمية القدرة على فهم السلوك",
+      "note": "",
+      "expected": 4,
+      "resources": [
+        "cases/case-1.html"
+      ]
+    },
+    {
+      "id": "skill",
+      "title": "اكتسب المهارة",
+      "goal": "تعلّم الممارسة",
+      "note": "",
+      "expected": 1,
+      "resources": []
+    },
+    {
+      "id": "tool",
+      "title": "طبّق الأداة",
+      "goal": "توظيف المعرفة ميدانيًا",
+      "note": "",
+      "expected": 1,
+      "resources": [
+        "habit-cost.html"
+      ]
+    },
+    {
+      "id": "follow",
+      "title": "تابع الأثر",
+      "goal": "متابعة التغير وتقويمه",
+      "note": "",
+      "expected": 1,
+      "resources": []
+    }
+  ],
+  "weeks": [
+    {
+      "goal": "",
+      "case": "cases/case-1.html",
+      "skill": "",
+      "task": "",
+      "resource": "",
+      "indicator": ""
+    },
+    {
+      "goal": "",
+      "case": "",
+      "skill": "",
+      "task": "",
+      "resource": "",
+      "indicator": ""
+    },
+    {
+      "goal": "",
+      "case": "",
+      "skill": "",
+      "task": "",
+      "resource": "",
+      "indicator": ""
+    },
+    {
+      "goal": "",
+      "case": "",
+      "skill": "",
+      "task": "",
+      "resource": "",
+      "indicator": ""
+    }
+  ],
+  "status": "draft",
+  "featured": true,
+  "order": 1,
+  "seo_title": "",
+  "seo_description": ""
+}

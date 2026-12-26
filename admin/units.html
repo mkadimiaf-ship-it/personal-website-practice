@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>متابعة الوحدات الإرشادية</title>
+  <link rel="stylesheet" href="/assets/site/site.css">
+  <style>
+    main{padding-block:32px 80px}
+    h1{font-size:30px}h2{font-size:24px}h3{margin-top:16px;font-size:17px}
+    .bar{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0 28px}
+    section{padding-block:24px;border-top:1px solid var(--line)}
+    section>p{display:flex;flex-wrap:wrap;gap:4px 20px}
+    section a{text-decoration:underline;text-underline-offset:5px;display:inline-flex;align-items:center;min-height:44px}
+    progress{width:100%;max-width:420px;height:12px;accent-color:var(--action)}
+    ul{list-style:disc;padding-inline-start:20px;margin-top:4px}
+    .bad{color:#8C1D18}
+    summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:500;color:var(--action)}
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <h1>متابعة الوحدات الإرشادية</h1>
+  <div class="bar"><a class="btn btn-main" href="/admin/#/collections/units/new">إضافة وحدة جديدة</a><a class="btn" href="/admin/#/collections/units">تعديل الوحدات</a><a class="btn" href="/resources.html">صفحة الموارد</a></div>
+  <div id="list"><p>تُحمَّل…</p></div>
+</main>
+<script src="/assets/units/render.js"></script>
+<script>
+(async function () {
+  var ar = UnitRender.ar, esc = UnitRender.esc, box = document.getElementById('list'), data;
+  var STATE = { published: 'منشورة', draft: 'مسودة', archived: 'مؤرشفة', incomplete: 'ناقصة، فلم تُنشر' };
+  function list(items) { return '<ul>' + items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'; }
+  try { data = await (await fetch('units.json', { cache: 'no-cache' })).json(); } catch (e) { box.innerHTML = '<p>تعذّر تحميل سجل الوحدات. حدّث الصفحة بعد قليل.</p>'; return; }
+  box.innerHTML = data.units.map(function (u) {
+    var live = u.state === 'published';
+    return '<section><h2>' + esc(u.title) + '</h2><p><span>الوحدة ' + ar(u.number || '—') + '</span><span>' + (STATE[u.state] || esc(u.state)) + '</span>' + (u.current ? '<span>المميزة الآن</span>' : u.featured ? '<span>محددة مميزةً عند نشرها</span>' : '') + '<span>الترتيب ' + ar(u.order || '—') + '</span></p>'
+      + '<p>اكتمال الإعداد: ' + ar(u.percent) + '٪</p><progress max="100" value="' + u.percent + '" aria-label="اكتمال الإعداد"></progress>'
+      + (u.blockers.length ? '<h3 class="bad">يمنع النشر</h3>' + list(u.blockers) : '') + (u.broken.length ? '<h3 class="bad">روابط غير صالحة</h3>' + list(u.broken) : '')
+      + (u.missing.length ? '<details><summary>يحتاج إلى استكمال (' + ar(u.missing.length) + ')</summary>' + list(u.missing) + '</details>' : '')
+      + '<p><a href="/admin/#/collections/units/entries/' + u.slug + '">تعديل</a><a href="' + (live ? '/units/' + u.slug + '.html">عرض' : 'unit-preview.html?unit=' + u.slug + '">معاينة') + '</a></p></section>';
+  }).join('') || '<p>لا توجد وحدات بعد.</p>';
+})();
+</script>
+</body>
+</html>

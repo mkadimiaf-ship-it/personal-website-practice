@@ -37,6 +37,7 @@ main{padding-bottom:var(--s16)}
 .hero h1{font-size:clamp(32px,3.7vw,52px);line-height:1.4;text-wrap:balance}
 .hero p{margin-top:12px;max-width:34em;font-size:18px;line-height:1.85;color:var(--text)}
 .hero-main{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.hero-main small{display:block;max-width:300px;margin-top:8px;font-size:15px;line-height:1.7;color:var(--text)}
 .hero-more{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:10px}
 .hero-more a{display:inline-flex;align-items:center;min-height:44px;font-weight:500;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
 
@@ -65,6 +66,7 @@ main{padding-bottom:var(--s16)}
   .hero p{font-size:17px}
   .hero-main{flex-direction:column}
   .hero .btn{width:100%}
+  .hero-main small{max-width:none;text-align:center}
   .hero-more{justify-content:space-around}
 }
 @media (max-width:700px){.fgrid{grid-template-columns:1fr}}

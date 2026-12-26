@@ -51,6 +51,17 @@
     b.addEventListener('click',function(){copy(url).then(function(){b.textContent='نُسخ الرابط ✓';},function(){b.textContent='تعذّر النسخ';}).then(function(){setTimeout(function(){b.textContent=label;},2000);});});
   });
 
+  // القادم من وحدة إرشادية يجد في المورد رابط العودة إلى محطته. تكتبه assets/units/units.js على جهاز الزائر وحده
+  try{
+    var from=JSON.parse(localStorage.getItem('unit:back')),top=document.getElementById('main');
+    if(from&&top&&from.p===location.pathname&&Date.now()-from.at<432e5&&/^\/units\/[a-z0-9-]+(\.html)?(#[\w-]+)?$/.test(from.u)){
+      var strip=document.createElement('nav'),back=document.createElement('a'),arrow=document.createElement('span');
+      strip.className='unit-back';strip.setAttribute('aria-label','العودة إلى الوحدة');
+      back.className='wrap';back.href=from.u;arrow.textContent='→';arrow.setAttribute('aria-hidden','true');
+      back.append(arrow,'العودة إلى الوحدة الإرشادية: '+from.t);strip.append(back);top.prepend(strip);
+    }
+  }catch(e){}
+
   // البحث المعرفي: يشمل المقالات بنصوصها والبصائر والأدوات والموارد والأقسام
   var form=$('searchForm');
   if(!form)return;

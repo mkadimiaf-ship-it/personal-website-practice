@@ -38,7 +38,7 @@
         <nav class="hero-links" aria-label="أقسام الموقع الرئيسة">
 {{#main_links}}          <ul class="hero-main">
 {{#articles}}            <li><a class="btn btn-main" href="articles.html">استكشف المقالات</a></li>
-{{/articles}}{{#resources}}            <li><a class="btn btn-main" href="resources.html">موارد الموجّه الطلابي</a></li>
+{{/articles}}{{#resources}}            <li><a class="btn btn-main" href="resources.html"{{#units}} aria-describedby="res-note"{{/units}}>موارد الموجّه الطلابي</a>{{#units}}<small id="res-note">وحدات إرشادية وموارد عملية تعينك على فهم الطالب وتوجيهه.</small>{{/units}}</li>
 {{/resources}}          </ul>
 {{/main_links}}{{#more_links}}          <ul class="hero-more">
 {{#insights}}            <li><a href="insights/">بصائر في النفس</a></li>
