@@ -4,6 +4,7 @@ import hashlib, json, os, re
 from urllib.parse import unquote
 import insights_build
 import cases_build
+import units_build
 
 S = '<svg width="{0}" height="{0}" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{1}</svg>'
 ICONS = {   # أيقونات الهوية 2.0 (09-Icons)، و«counselor» و«skills» و«guides» مرسومة على الشبكة والخط نفسيهما
@@ -15,6 +16,7 @@ ICONS = {   # أيقونات الهوية 2.0 (09-Icons)، و«counselor» و«s
     'tools': '<path d="M8 4H40V44H8Z M15 12H33 M15 22H18M23 22H26M31 22H34M15 30H18M23 30H26M31 30H34M15 38H18M23 38H26M31 38H34"/>',
     'insights': '<path d="M5 32Q18 11 26 17T43 13M5 40Q18 19 26 25T43 21M13 11a4 4 0 1 1 8 0a4 4 0 1 1 -8 0"/>',
     'forms': '<path d="M9 5H31L40 14V43H9Z M31 5V15H40 M16 24H33M16 32H29"/>',
+    'units': '<path d="M9 14a5 5 0 1 0 0-10a5 5 0 0 0 0 10Z M39 29a5 5 0 1 0 0-10a5 5 0 0 0 0 10Z M9 44a5 5 0 1 0 0-10a5 5 0 0 0 0 10Z M14 9H26Q34 9 37 19M34 26Q30 39 14 39"/>',
     'guides': '<path d="M5 7H17V41H5Z M17 7H29V41H17Z M29 11L38 8L44 38L35 41Z M9 14H13M21 14H25"/>',
 }
 
@@ -31,11 +33,11 @@ def version(b):
     A = os.path.join(b.ROOT, 'assets', 'site')
     return hashlib.sha256(''.join(b.read(os.path.join(A, n)) for n in ('site.css', 'home.css', 'pages.css', 'site.js')).encode()).hexdigest()[:8]
 
-def make_chrome(b, arts, cases):
+def make_chrome(b, arts, cases, units):
     """رأس الصفحة والتذييل وروابط التنسيق لكل الصفحات من ملف واحد: templates/partials."""
     v = version(b)
     head, foot = b.template('partials', 'header.html'), b.template('partials', 'footer.html')
-    n_res = b.ar(sum(len(x['items']) for x in resources(b, cases)['sections']) + len(cases_build.visible(cases)))
+    n_res = b.ar(sum(len(x['items']) for x in resources(b, cases)['sections']) + len(cases_build.visible(cases)) + len(units_build.visible(units)))
     def chrome(active, root='', exact=True, css='pages'):
         home = active == 'home'
         v_ = {'root': root, 'home': './' if home else root + 'index.html', 'base': '' if home else root + 'index.html',
@@ -71,12 +73,16 @@ def resources(b, cases):
     res['sections'] = [x for x in res['sections'] if x['items'] or (x['id'] == 'res-cases' and cases_build.visible(cases))]
     return res
 
+def item_url(section, item):
+    """رابط المادة نفسها داخل صفحة الموارد. معرّفها ثابت وإن تغيّر عنوانها أو ملفها."""
+    return 'resources.html#' + ('m-' + item['id'] if item.get('id') else section['id'])
+
 def tools_(b):
     return [t for t in data(b, 'tools')['tools'] if (t.get('title') or '').strip() and reachable(b, t.get('url'))]
 
-def flags(b, site, arts, insights, cases):
+def flags(b, site, arts, insights, cases, units):
     """ما المتاح فعلًا؟ عليه يعتمد ظهور الأقسام وروابطها في القوائم والصفحات."""
-    f = {'articles': bool(arts), 'resources': bool(resources(b, cases)['sections']), 'tools': bool(tools_(b)), 'insights': bool(insights),
+    f = {'articles': bool(arts), 'resources': bool(resources(b, cases)['sections'] or units_build.visible(units)), 'units': bool(units_build.visible(units)), 'tools': bool(tools_(b)), 'insights': bool(insights),
          'counts': bool(site.get('show_counts')), 'quote_article': any(m['slug'] == 'usool-ilm-alnafs' for m in arts)}
     f.update(main_links=f['articles'] or f['resources'], more_links=f['insights'] or f['tools'],
              featured=f['articles'] or f['insights'] or f['tools'] or bool(cases_build.current(cases)))
@@ -126,23 +132,43 @@ def featured(b, cfg, arts, insights, res, tools, cases):
 
 RES_ICON = {'res-cases': 'cases', 'res-forms': 'forms', 'res-skills': 'skills', 'res-guides': 'guides'}
 
-def resources_html(b, res, cases):
-    out, now, shown = [], cases_build.current(cases), cases_build.visible(cases)
+def library_html(b, res, cases, units):
+    """بطاقات «تصفّح الموارد بحسب احتياجك». أسماؤها وعباراتها من لوحة الإدارة، والنوع الذي لا مادة منشورة فيه لا تظهر بطاقته."""
+    named, have, cards = {x['id']: x for x in data(b, 'resources')['sections']}, {x['id'] for x in res['sections'] if x['items']}, []
+    def card(id_, ic, name, text, href, cta, extra=''):
+        cards.append('        <li' + (' id="' + id_ + '"' if id_ else '') + '><span class="rcard-ic">' + icon(ic) + '</span><h3>' + b.esc(name) + '</h3><p>' + b.esc(text) + '</p>' + extra
+                     + '<a class="go" href="' + href + '">' + cta + ' ←</a></li>\n')
+    if units_build.visible(units):
+        cfg = units_build.settings(b)
+        card('', 'units', cfg['name'], cfg['description'], 'units/', 'استعرض الوحدات')
+    if cases_build.visible(cases):
+        x, now = named['res-cases'], cases_build.current(cases)
+        card('' if 'res-cases' in have else 'res-cases', 'cases', x['name'], x['description'], 'cases/', 'استعرض الحالات',
+             '<p class="lib-now">الحالة الحالية: <a href="cases/' + now['slug'] + '.html">' + b.esc(now['title']) + '</a></p>' if now else '')
+    for id_, cta in (('res-skills', 'استعرض المهارات'), ('res-forms', 'استعرض النماذج')):
+        if id_ in have:
+            card('', RES_ICON[id_], named[id_]['name'], named[id_]['description'], '#' + id_, cta)
+    if not cards:
+        return ''
+    return ('  <section class="library" aria-labelledby="lib-title">\n    <div class="wrap">\n      <h2 class="sec-title" id="lib-title">تصفّح الموارد بحسب احتياجك</h2>\n'
+            '      <p class="lead">اختر المورد الذي تحتاج إليه، واستفد منه مباشرة في ممارستك الإرشادية.</p>\n      <ul class="lib">\n' + ''.join(cards) + '      </ul>\n    </div>\n  </section>\n')
+
+def resources_html(b, res):
+    """مواد الأقسام نفسها أسفل المكتبة: المهارات والنماذج والأدلة."""
+    out = []
     for x in res['sections']:
+        if not x['items']:
+            continue
         rows = []
-        if x['id'] == 'res-cases' and shown:   # الحالة الحالية ثم رابط الركن
-            if now:
-                rows.append('<li><a href="cases/' + now['slug'] + '.html">' + b.esc(now['title']) + '</a><small>العدد ' + now['_number'] + '</small></li>')
-            rows.append('<li><a href="cases/">' + ('جميع الحالات' if len(shown) > 1 else 'صفحة حالة الأسبوع') + '</a></li>')
         for i in x['items']:
             t, note = b.esc(i['title']), (i.get('description') or '').strip()
             if i['file']:
                 t = '<a href="' + b.esc(link(i['file'])) + '"' + ('' if re.match(r'https?://', i['file']) or i['file'].endswith('.html') else ' download') + '>' + t + '</a>'
-            rows.append('<li>' + t + ('<small>' + b.esc(note) + '</small>' if note else '') + '</li>')
+            rows.append('<li' + (' id="m-' + b.esc(i['id']) + '"' if i.get('id') else '') + '>' + t + ('<small>' + b.esc(note) + '</small>' if note else '') + '</li>')
         out.append('        <article class="rcard" id="' + x['id'] + '">\n          <span class="rcard-ic">' + icon(RES_ICON.get(x['id'], 'forms')) + '</span>\n'
-                   '          <h2>' + b.esc(x['name']) + '</h2>\n          <p>' + b.esc(x['description']) + '</p>\n'
-                   '          <ul>' + ''.join(rows) + '</ul>\n        </article>\n')
-    return ''.join(out)
+                   '          <h2>' + b.esc(x['name']) + '</h2>\n' + ('' if x['id'] in ('res-skills', 'res-forms') else '          <p>' + b.esc(x['description']) + '</p>\n')   # وصفهما في بطاقتي المكتبة
+                   + '          <ul>' + ''.join(rows) + '</ul>\n        </article>\n')
+    return '  <section class="resources" aria-label="مواد الأقسام">\n    <div class="wrap rgrid">\n' + ''.join(out) + '    </div>\n  </section>\n' if out else ''
 
 def tools_html(b, tools):
     return ''.join('        <a class="tool" href="' + b.esc(link(t['url'])) + '"><span class="rcard-ic">' + icon('tools') + '</span><span><b>' + b.esc(t['title'])
@@ -151,24 +177,24 @@ def tools_html(b, tools):
 def strip(html):
     return ' '.join(re.sub(r'<[^>]+>', ' ', html).replace('&quot;', '"').replace('&lt;', '<').replace('&gt;', '>').replace('&amp;', '&').split())
 
-def search_index(b, site, arts, insights, res, tools, cases):
+def search_index(b, site, arts, insights, res, tools, cases, units):
     out = [{'k': 'مقالة', 't': m['title'], 'u': m['slug'] + '.html', 'd': m['excerpt'], 'x': ' '.join([m['axis'], m['lead'], strip(m['_body'])])} for m in arts]
     out += [{'k': 'بصيرة', 't': m['title'], 'u': 'insights/' + m['slug'] + '.html', 'd': insights_build.excerpt(insights_build.plain(m['text']), 140),
              'x': ' '.join([insights_build.plain(m['text']), str(m.get('subtitle') or ''), str(m.get('source') or '')])} for m in insights]
     out += [{'k': 'أداة', 't': t['title'], 'u': link(t['url']), 'd': t['description'], 'x': 'أداة تفاعلية'} for t in tools]
-    out += cases_build.search_rows(cases)
+    out += cases_build.search_rows(cases) + units_build.search_rows(b, units)
     for x in res['sections']:
-        out += [{'k': 'مورد', 't': i['title'], 'u': 'resources.html#' + x['id'], 'd': i.get('description') or x['description'], 'x': x['name'] + ' موارد الموجّه الطلابي'} for i in x['items']]
+        out += [{'k': 'مورد', 't': i['title'], 'u': item_url(x, i), 'd': i.get('description') or x['description'], 'x': x['name'] + ' موارد الموجّه الطلابي'} for i in x['items']]
         out.append({'k': 'قسم', 't': x['name'], 'u': 'resources.html#' + x['id'], 'd': x['description'], 'x': 'موارد الموجّه الطلابي'})
     out += [{'k': 'قسم', 't': s['name'], 'u': 'articles.html#' + s['id'], 'd': 'قسم من أقسام المقالات', 'x': ''} for s in b.filled(site, arts)]
     if insights:
         out.append({'k': 'قسم', 't': insights_build.TITLE, 'u': 'insights/', 'd': insights_build.TAGLINE, 'x': ''})
     return json.dumps(out, ensure_ascii=False, separators=(',', ':'))
 
-def outputs(b, site, arts, insights, cases):
+def outputs(b, site, arts, insights, cases, units):
     cfg, res, tools = data(b, 'home'), resources(b, cases), tools_(b)
     cards, art, ins = featured(b, cfg, arts, insights, res, tools, cases)
-    index = search_index(b, site, arts, insights, res, tools, cases)
+    index = search_index(b, site, arts, insights, res, tools, cases, units)
     index_v = hashlib.sha256(index.encode()).hexdigest()[:8]
     h = cfg['hero']
     ld = {'@context': 'https://schema.org', '@graph': [
@@ -183,9 +209,7 @@ def outputs(b, site, arts, insights, cases):
     html = re.sub(r'\{\{(\w+)\}\}', lambda x: values[x.group(1)], b.template('index.html'))
     # صفحتا الموارد والأدوات من ملفي المحتوى نفسيهما، وصفحة التعريف
     inner = {
-        'resources': {'resources': resources_html(b, res, cases), **availability(b, 'resources'),
-                      'description': 'موارد عملية للموجّه الطلابي' + (': ' + '، '.join(b.esc(x['name']) for x in res['sections']) if res['sections'] else '') + '.',
-                      'free_note': ' التنزيل مجاني ومباشر، ومن دون حساب.' if any(i.get('file') and not i['file'].endswith('.html') for x in res['sections'] for i in x['items']) else ''},
+        'resources': {'featured_unit': units_build.featured_html(b, units), 'library': library_html(b, res, cases, units), 'resources': resources_html(b, res), 'units_version': units_build.version(b), **availability(b, 'resources')},
         'tools': {'tools': tools_html(b, tools), **availability(b, 'tools')},
         'about': {},
     }

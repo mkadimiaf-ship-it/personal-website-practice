@@ -155,11 +155,24 @@
 .elsewhere p{margin-bottom:16px}
 .page .elsewhere{padding-inline:0}
 .page>.elsewhere,.page>.page-foot{grid-column:1/-1}
+/* ===== مكتبة الموارد ===== */
+.library{padding-bottom:var(--s16)}
+.library .lead{margin-top:6px}
+.lib{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0 clamp(24px,3vw,48px);margin-top:28px}
+.lib li{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-block:24px;border-top:2px solid var(--teal-200);transition:border-color .18s}
+.lib li:hover,.lib li:target{border-color:var(--action)}
+.lib li:only-child{max-width:640px}
+.lib h3{margin-top:6px;font-size:21px;line-height:1.5}
+.lib .go{display:inline-flex;align-items:center;min-height:44px;margin-top:auto;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+.lib .go::after{content:"";position:absolute;inset:0}
+.lib-now{position:relative;z-index:1;font-size:15px}
+.lib-now a{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
 /* ===== الموارد والأدوات ===== */
 .resources{margin-bottom:var(--s16);background:var(--mist);padding-block:var(--s16)}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:clamp(10px,1.2vw,18px)}
 .rcard{display:flex;flex-direction:column;gap:10px;padding:24px;border-radius:var(--r-card);background:#fff}
 .rcard:target{box-shadow:inset 0 0 0 2px var(--teal)}
+.rcard li:target{background:var(--teal-100);box-shadow:0 0 0 8px var(--teal-100)}
 .rcard-ic{display:flex;color:var(--action)}
 .rcard h2{font-size:19px;line-height:1.5}
 .rcard p{min-height:5.1em;font-size:16px;color:var(--muted)}

@@ -284,6 +284,113 @@ collections:
           - { name: seo_description, label: الوصف التعريفي لمحركات البحث (اختياري), widget: text, required: false, hint: 'لا تكشف فيه الخيار الأنسب' }
           - { name: share_image, label: صورة المشاركة الاجتماعية (اختيارية), widget: image, required: false, hint: 'الأنسب 1200×630. وإن تُركت فارغة استُعمل الغلاف' }
 
+  - name: units
+    label: إدارة الوحدات الإرشادية
+    label_singular: وحدة
+    description: 'الوحدة تربط موارد منشورة في مسار واحد دون نسخها. الحفظ يُبقيها مسودة، و«نشر» يعتمدها. نسبة الاكتمال والنواقص والروابط غير الصالحة لكل الوحدات: alsaml.com/admin/units.html'
+    folder: content/units
+    extension: json
+    format: json
+    create: true
+    slug:
+      template: 'unit-{{number}}'
+      editable: true
+      hint: 'اسم الصفحة في الرابط: alsaml.com/units/الاسم.html — لا يُغيَّر بعد النشر حتى لا تتعطل الروابط المنشورة'
+      pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 'أحرف إنجليزية صغيرة وأرقام وشرطات فقط']
+    identifier_field: title
+    summary: '{{title}}'
+    preview_path: 'units/{{slug}}.html'
+    table_columns: [title, number, topic, duration, order, status]
+    sortable_fields:
+      fields: [order, number, title]
+      default: { field: order, direction: ascending }
+    view_filters:
+      - { label: المنشورة, field: status, pattern: published }
+      - { label: المسودات, field: status, pattern: draft }
+      - { label: المؤرشفة, field: status, pattern: archived }
+    media_folder: /images/units
+    public_folder: /images/units
+    field_groups:
+      - name: about
+        label: التعريف بالوحدة
+        fields:
+          - { name: title, label: عنوان الوحدة, widget: string }
+          - { name: number, label: رقم الوحدة, widget: unit-number, hint: 'يُقترح تلقائيًا، ويمكنك تعديله' }
+          - { name: summary, label: وصف الوحدة, widget: text }
+          - { name: cover, label: صورة الغلاف, widget: image, required: false, hint: 'صورة عرضية بلا كتابة. الأنسب 1200×900' }
+          - { name: cover_alt, label: وصف الصورة (للمكفوفين ومحركات البحث), widget: string, required: false }
+          - { name: topic, label: الموضوع, widget: unit-tag, hint: 'اختر من السابق أو اكتب موضوعًا جديدًا' }
+          - { name: audience, label: الفئة المستهدفة, widget: string, default: الموجّه الطلابي في المرحلة المتوسطة }
+          - { name: stage, label: المرحلة الدراسية, widget: select, options: [الابتدائية, المتوسطة, الثانوية, جميع المراحل], default: المتوسطة }
+          - { name: level, label: المستوى, widget: select, options: [مبتدئ, متوسط, متقدم], default: مبتدئ }
+          - { name: duration, label: المدة المقترحة, widget: select, options: [أسبوع واحد, أسبوعان, ثلاثة أسابيع, أربعة أسابيع, خمسة أسابيع, ستة أسابيع, سبعة أسابيع, ثمانية أسابيع], default: أربعة أسابيع }
+          - { name: goals, label: أهداف الوحدة, label_singular: هدف, widget: list, required: false, field: { name: goal, label: الهدف, widget: string } }
+          - { name: outcomes, label: ما الذي سيتمكن الموجّه من القيام به بعد إتمام الوحدة؟, label_singular: مخرج, widget: list, required: false, field: { name: outcome, label: سيتمكن من, widget: string } }
+      - name: path
+        label: مسار الوحدة
+        fields:
+          - name: stations
+            label: المحطات
+            label_singular: محطة
+            widget: list
+            collapsed: true
+            summary: '{{fields.title}}'
+            hint: 'اسحب المحطة لتغيير ترتيبها. المحطة التي لا مورد منشورًا فيها لا تظهر للزائر، ويُعاد الترقيم تلقائيًا'
+            default:
+              - { id: understand, title: افهم الموضوع, goal: بناء التصور الأولي, note: '', expected: 1, resources: [] }
+              - { id: define, title: اضبط المفهوم, goal: فهم المفهوم وحدوده, note: '', expected: 1, resources: [] }
+              - { id: cases, title: تأمّل الحالات, goal: تنمية القدرة على فهم السلوك, note: '', expected: 4, resources: [] }
+              - { id: skill, title: اكتسب المهارة, goal: تعلّم الممارسة, note: '', expected: 1, resources: [] }
+              - { id: tool, title: طبّق الأداة, goal: توظيف المعرفة ميدانيًا, note: '', expected: 1, resources: [] }
+              - { id: follow, title: تابع الأثر, goal: متابعة التغير وتقويمه, note: '', expected: 1, resources: [] }
+            fields:
+              - { name: id, label: المعرّف, widget: hidden, default: '{{uuid_shorter}}' }
+              - { name: title, label: عنوان المحطة, widget: string }
+              - { name: goal, label: هدفها, widget: string, required: false }
+              - { name: note, label: تعليمات مختصرة للموجّه, widget: text, required: false }
+              - name: resources
+                label: الموارد المرتبطة
+                label_singular: مورد
+                widget: list
+                required: false
+                hint: 'القائمة من المنشور في الموقع. لتعديل المورد نفسه افتحه من قسمه في اللوحة'
+                field: { name: url, label: المورد, widget: unit-resource }
+              - { name: expected, label: عدد الموارد المستهدف, widget: number, value_type: int, min: 1, default: 1, required: false, hint: 'للوحة الإدارة وحدها، مثل أربع حالات. ينبّهك حتى يكتمل العدد' }
+      - name: plan
+        label: خطة التنفيذ الأسبوعية
+        fields:
+          - name: weeks
+            label: الأسابيع
+            label_singular: أسبوع
+            widget: list
+            collapsed: true
+            required: false
+            summary: '{{fields.goal}}'
+            hint: 'ما تتركه فارغًا لا يظهر للزائر'
+            fields:
+              - { name: goal, label: الهدف الأسبوعي, widget: text, required: false }
+              - { name: case, label: الحالة الإرشادية, widget: unit-resource, required: false }
+              - { name: skill, label: المهارة المطلوبة, widget: unit-resource, required: false }
+              - { name: task, label: المهمة التطبيقية, widget: text, required: false }
+              - { name: resource, label: المورد المرتبط, widget: unit-resource, required: false }
+              - { name: indicator, label: مؤشر المتابعة, widget: text, required: false }
+      - name: publishing
+        label: إعدادات النشر
+        fields:
+          - name: status
+            label: حالة النشر
+            widget: select
+            default: published
+            hint: 'تسري بعد الضغط على «نشر»'
+            options:
+              - { label: منشورة, value: published }
+              - { label: مسودة مخفية عن الزوار, value: draft }
+              - { label: مؤرشفة (تختفي من الموقع وتبقى هنا), value: archived }
+          - { name: featured, label: اجعلها الوحدة المميزة في صدر صفحة الموارد, widget: boolean, default: false, hint: 'فعّلها في وحدة واحدة. وإن لم تُفعَّل في أي وحدة منشورة ظهرت الأولى في الترتيب' }
+          - { name: order, label: ترتيب الظهور, widget: number, value_type: int, min: 1, default: 1, hint: 'الأصغر يظهر أولًا' }
+          - { name: seo_title, label: عنوان الصفحة لمحركات البحث (اختياري), widget: string, required: false }
+          - { name: seo_description, label: وصف الصفحة لمحركات البحث (اختياري), widget: text, required: false }
+
   - name: site
     label: الصفحة الرئيسية والموارد
     files:
@@ -332,9 +439,17 @@ collections:
                 required: false
                 summary: '{{fields.title}}'
                 fields:
+                  - { name: id, label: المعرّف, widget: hidden, default: '{{uuid_shorter}}' }
                   - { name: title, label: العنوان, widget: string }
                   - { name: description, label: وصف مختصر (اختياري), widget: text, required: false }
                   - { name: file, label: الملف أو الرابط, widget: file, required: false, media_folder: /files, public_folder: /files, hint: 'المادة بلا ملف ولا وصف لا تظهر للزائر، والقسم الذي لا مادة ظاهرة فيه يختفي تلقائيًا' }
+      - name: units_settings
+        label: إعدادات صفحة الوحدات الإرشادية
+        file: content/units-settings.json
+        format: json
+        fields:
+          - { name: name, label: اسم الصفحة, widget: string }
+          - { name: description, label: العبارة التعريفية, widget: text, hint: 'تظهر في بطاقة «الوحدات الإرشادية» وفي رأس صفحتها' }
       - name: cases_settings
         label: إعدادات ركن حالة الأسبوع
         file: content/cases-settings.json
