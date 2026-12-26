@@ -1,0 +1,51 @@
+{
+  "title": "نموذج متابعة العادة",
+  "subtitle": "خطوة صغيرة نتابعها معًا.",
+  "category": "نماذج المتابعة الإرشادية",
+  "level": "مبتدئ",
+  "stage": "المتوسطة",
+  "duration": "خمسة أيام دراسية قابلة للتجديد",
+  "audience": "الموجّه الطلابي والطالب",
+  "summary": "يساعدك هذا النموذج على فهم السلوك المتكرر لدى الطالب، والاتفاق معه على خطوة صغيرة قابلة للتنفيذ، ومتابعة تقدّمه خلال أسبوع دراسي، ثم مراجعة التجربة واتخاذ القرار المناسب بالتعاون معه.",
+  "steps": [
+    "استكشف السلوك والظروف المحيطة به وما يعنيه للطالب.",
+    "اتفق مع الطالب على خطوة واحدة محددة وقابلة للملاحظة.",
+    "اطلب من الطالب تسجيل تقدّمه في نهاية كل يوم.",
+    "راجع معه ما ساعده وما أعاقه عن التنفيذ.",
+    "اتفقا على الخطوة المناسبة للأسبوع القادم."
+  ],
+  "notice": "متابعة تنفيذ السلوك خلال أسبوع تساعد على فهم التقدّم والعوائق، ولا تكفي وحدها للحكم على تكوّن العادة أو تغيّرها.",
+  "pdf": "/files/forms/habit-tracking.pdf",
+  "word": "/files/forms/habit-tracking.docx",
+  "example": "/files/forms/habit-tracking-example.pdf",
+  "reference_note": "أُعدّ هذا النموذج بالاستفادة من الأدبيات العلمية في الإدارة الذاتية والمراقبة الذاتية للسلوك، وصُمّم بما يتناسب مع البيئة المدرسية. وهو أداة إرشادية تطبيقية غير مقنّنة.",
+  "references": [
+    {
+      "citation": "Smith, T. E., Thompson, A. M., & Maynard, B. R. (2022). Self-management interventions for reducing challenging behaviors among school-age students: A systematic review. Campbell Systematic Reviews, 18(1), e1223.",
+      "url": "https://doi.org/10.1002/cl2.1223"
+    }
+  ],
+  "related": [
+    {
+      "url": "cases/case-1.html",
+      "note": ""
+    },
+    {
+      "url": "skills/open-question.html",
+      "note": ""
+    },
+    {
+      "url": "fahm-alaadh.html",
+      "note": ""
+    },
+    {
+      "url": "alaadh.html",
+      "note": ""
+    }
+  ],
+  "status": "published",
+  "order": 1,
+  "seo_title": "",
+  "seo_description": "",
+  "share_image": ""
+}

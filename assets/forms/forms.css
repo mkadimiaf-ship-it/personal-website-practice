@@ -1,0 +1,14 @@
+/* صفحة النموذج التطبيقي: ما تزيده على بطاقة المهارة (assets/skills/skills.css) */
+.fm-sum{margin-top:20px}
+.fm-sum p{font-size:18px;line-height:1.9}
+.fm .fm-use{margin-top:32px;padding:24px;background:var(--ivory)}
+.fm-files{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fm-files .btn{padding-inline:16px;text-align:center}
+.fm-files .btn:not(.btn-main):not(:hover){background:#fff}
+.fm-files .btn-main{grid-column:1/-1}
+.fm .fm-notice{margin-top:44px;padding:22px 26px;border:1px solid var(--line-2);border-inline-start:3px solid var(--copper)}
+.fm-notice h2{font-size:17px;line-height:1.6}
+.fm-notice p{margin-top:6px;font-size:17px;line-height:1.85}
+.fm .sk-ref{margin-top:14px}
+.fm .sk-ref a{overflow-wrap:anywhere}
+@media (max-width:560px){.fm-files{grid-template-columns:1fr}.fm .fm-use{padding:18px}}
