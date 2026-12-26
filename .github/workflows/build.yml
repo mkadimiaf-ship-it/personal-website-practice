@@ -2,7 +2,11 @@ name: توليد صفحات الموقع
 on:
   push:
     branches: [main]
-    paths: ['content/**', 'templates/**', 'images/insights/**', 'assets/insights/**', 'assets/site/**', 'build.py', 'home_build.py', 'insights_build.py']
+    paths: ['content/**', 'templates/**', 'images/insights/**', 'assets/insights/**', 'assets/cases/**', 'assets/site/**', 'build.py', 'cases_build.py', 'home_build.py', 'insights_build.py']
+  # كل ساعة: تظهر حالات الأسبوع المجدولة عند حلول موعدها
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch:
 permissions:
   contents: write
 # عند نشر بصيرتين متتاليتين تُولَّد الصفحات بالتتابع من أحدث نسخة

@@ -2,15 +2,19 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url><loc>https://alsaml.com/</loc></url>
   <url><loc>https://alsaml.com/articles.html</loc></url>
+  <url><loc>https://alsaml.com/resources.html</loc></url>
   <url><loc>https://alsaml.com/tools.html</loc></url>
   <url><loc>https://alsaml.com/habit-cost.html</loc></url>
   <url><loc>https://alsaml.com/about.html</loc></url>
   <url><loc>https://alsaml.com/privacy.html</loc></url>
+  <url><loc>https://alsaml.com/fahm-alaadh.html</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://alsaml.com/alaadh.html</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://alsaml.com/alkhibra-hijaban.html</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://alsaml.com/albayt-siyaqan-lilnafs.html</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://alsaml.com/usool-ilm-alnafs.html</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://alsaml.com/madkhalat-albinya.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://alsaml.com/cases/</loc></url>
+  <url><loc>https://alsaml.com/cases/case-1.html</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://alsaml.com/insights/</loc></url>
   <url><loc>https://alsaml.com/insights/basira-20261223-b6a43f71.html</loc><lastmod>2026-12-23</lastmod><image:image><image:loc>https://alsaml.com/insights/img/basira-20261223-b6a43f71-card-b15d10de.png</image:loc></image:image></url>
   <url><loc>https://alsaml.com/insights/qalb-ruh-nafs-aql.html</loc><lastmod>2026-12-22</lastmod><image:image><image:loc>https://alsaml.com/insights/img/qalb-ruh-nafs-aql-card-11c17bfb.png</image:loc></image:image></url>

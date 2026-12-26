@@ -1,0 +1,39 @@
+{
+ "stats": "https://cases-stats.ans-alssaml.workers.dev",
+ "cases": [
+  {
+   "slug": "case-1",
+   "title": "طالب يتأخر بعد الفسحة",
+   "number": 1,
+   "topic": "العادة",
+   "skill": "افتتاح المقابلة الإرشادية",
+   "level": "مبتدئ",
+   "published": "2026-12-25T20:52:00+03:00",
+   "state": "published",
+   "current": true,
+   "problems": [],
+   "options": [
+    {
+     "id": "puioq5",
+     "text": "وش السبب اللي يخليك تتأخر عن الحصة؟",
+     "best": false
+    },
+    {
+     "id": "a89ctk",
+     "text": "احكِ لي كيف تقضي آخر خمس دقائق من الفسحة؟",
+     "best": true
+    },
+    {
+     "id": "cqog2q",
+     "text": "وش الحل اللي تقترحه عشان ما يتكرر التأخر؟",
+     "best": false
+    },
+    {
+     "id": "mqeeks",
+     "text": "هل تواجه مشكلة مع معلم الحصة التالية؟",
+     "best": false
+    }
+   ]
+  }
+ ]
+}

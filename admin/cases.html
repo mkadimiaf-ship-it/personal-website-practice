@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>متابعة حالات الأسبوع</title>
+  <link rel="stylesheet" href="/assets/site/site.css">
+  <style>
+    main{padding-block:32px 80px}
+    h1{font-size:30px}h2{font-size:22px;margin:48px 0 12px}
+    .bar{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0 28px}
+    .scroll{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:15px}
+    th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+    th{font-weight:600;color:var(--ink);white-space:nowrap}
+    td a{text-decoration:underline;text-underline-offset:5px;display:inline-block;min-height:32px}
+    td small{display:block;font-size:14px;color:#8C1D18}
+    .box{padding:20px 24px;background:var(--ivory)}.box p+p,.box form{margin-top:12px}
+    form{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+    input,select{min-height:48px;padding:0 12px;border:1.5px solid var(--line-2);font:400 16px var(--sans);background:#fff;max-width:100%}
+    .row{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:4px 16px;padding-block:10px;border-bottom:1px solid var(--line)}
+    .row i{grid-column:1/-1;height:8px;background:var(--teal-100)}.row i b{display:block;height:100%;background:var(--action)}
+    .row span:nth-child(2){text-align:end;font-weight:500}
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <h1>متابعة حالات الأسبوع</h1>
+  <div class="bar"><a class="btn btn-main" href="/admin/#/collections/cases/new">إضافة حالة جديدة</a><a class="btn" href="/admin/#/collections/cases">تعديل الحالات</a><a class="btn" href="/cases/">صفحة الركن</a></div>
+  <div class="scroll"><table><thead><tr><th>العدد</th><th>الحالة</th><th>الموضوع</th><th>المستوى</th><th>تاريخ النشر</th><th>حالة النشر</th><th>بدأوها</th><th>أكملوها</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+  <h2>الإحصاءات</h2>
+  <div id="stats" class="box"><p>تُحمَّل…</p></div>
+</main>
+<script src="/assets/cases/render.js"></script>
+<script>
+(async function () {
+  var ar = CaseRender.ar, esc = CaseRender.esc, $ = function (id) { return document.getElementById(id); }, stats = $('stats');
+  var STATE = { published: 'منشورة', scheduled: 'مجدولة', draft: 'مسودة', archived: 'مؤرشفة', trash: 'في سلة المحذوفات', incomplete: 'ناقصة، فلم تُنشر' };
+  var KEY = 'cases-stats-key', data, numbers = null;
+  function when(v) { var d = new Date(/[Z+]/.test(v) ? v : v + (v.length > 10 ? '+03:00' : 'T00:00+03:00')); return v && !isNaN(d) ? d.toLocaleString('ar-SA-u-ca-gregory-nu-arab', { timeZone: 'Asia/Riyadh', dateStyle: 'medium', timeStyle: 'short' }) : '—'; }
+  function count(slug, event, value) { return numbers.filter(function (r) { return r.c === slug && r.e === event && (value === undefined || r.v === value); }).reduce(function (n, r) { return n + r.n; }, 0); }
+  function pct(a, b) { return b ? ar(Math.round(a / b * 100)) + '٪' : '—'; }
+  function table() {
+    $('rows').innerHTML = data.cases.map(function (c) {
+      var live = c.state === 'published' || c.state === 'archived';
+      return '<tr><td>' + ar(c.number || '—') + '</td><td>' + esc(c.title) + '</td><td>' + esc(c.topic) + '</td><td>' + esc(c.level) + '</td><td>' + when(c.published) + '</td><td>' + STATE[c.state] + (c.current ? ' · الحالية' : '')
+        + (c.state === 'incomplete' ? '<small>' + c.problems.map(esc).join('<br>') + '</small>' : '') + '</td><td>' + (numbers ? ar(count(c.slug, 'step', '2')) : '—') + '</td><td>' + (numbers ? ar(count(c.slug, 'complete')) : '—')
+        + '</td><td><a href="/admin/#/collections/cases/entries/' + c.slug + '">تعديل</a><br><a href="' + (live ? '/cases/' + c.slug + '.html">عرض' : 'case-preview.html?case=' + c.slug + '">معاينة') + '</a></td></tr>';
+    }).join('') || '<tr><td colspan="9">لا توجد حالات بعد.</td></tr>';
+  }
+  function row(label, n, max) { return '<div class="row"><span>' + esc(label) + '</span><span>' + ar(n) + (max ? ' (' + pct(n, max) + ')' : '') + '</span><i><b style="width:' + (max ? Math.min(100, n / max * 100) : 0) + '%"></b></i></div>'; }
+  function detail(slug) {
+    var c = data.cases.find(function (x) { return x.slug === slug; }), visits = count(slug, 'visit');
+    var funnel = [['زيارات الصفحة', visits], ['بدأوا التجربة', count(slug, 'step', '2')], ['اعتمدوا اختيارًا', count(slug, 'step', '3')], ['وصلوا إلى التطبيق', count(slug, 'step', '4')], ['أكملوا الحالة', count(slug, 'complete')]];
+    var drop = null, start = funnel[1][1];
+    for (var i = 1; i < funnel.length - 1; i++) { var lost = funnel[i][1] - funnel[i + 1][1]; if (lost > 0 && (!drop || lost > drop[1])) drop = [['السؤال', 'القراءة المهنية', 'التطبيق'][i - 1], lost]; }
+    var picks = numbers.filter(function (r) { return r.c === slug && r.e === 'choice'; }), total = picks.reduce(function (n, r) { return n + r.n; }, 0), old = total;
+    var choices = c.options.map(function (o) { var n = count(slug, 'choice', o.id); old -= n; return row(o.text + (o.best ? ' (الأنسب)' : ''), n, total); }).join('') + (old > 0 ? row('اختيارات بصياغة سابقة', old, total) : '');
+    var links = numbers.filter(function (r) { return r.c === slug && r.e === 'resource'; }).map(function (r) { return row(r.v, r.n); }).join('');
+    $('detail').innerHTML = '<h2>مسار التجربة</h2>' + funnel.map(function (f) { return row(f[0], f[1], Math.max(visits, funnel[1][1])); }).join('') + '<p>نسبة الإكمال ممن بدأوا: <b>' + pct(funnel[4][1], start) + '</b>' + (drop ? '. وأكثر توقّف كان عند مرحلة «' + drop[0] + '».' : '') + '</p>'
+      + '<p>سجّلوا التطبيق الميداني: <b>' + ar(count(slug, 'field')) + '</b></p><h2>توزيع الاختيار الأول</h2>' + (total ? choices : '<p>لا اختيارات بعد.</p>') + '<h2>الموارد المرتبطة</h2>' + (links || '<p>لا نقرات بعد.</p>');
+  }
+  function ask(text) {
+    stats.innerHTML = '<p>' + text + '</p><form><input type="password" autocomplete="off" aria-label="مفتاح الإحصاءات" required><button class="btn">عرض الإحصاءات</button></form>';
+    stats.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); try { localStorage.setItem(KEY, this.querySelector('input').value); } catch (x) {} load(this.querySelector('input').value); });
+  }
+  async function load(key) {
+    try {
+      var r = await fetch(data.stats + '/stats', { headers: { Authorization: 'Bearer ' + key } });
+      if (r.status === 401) return ask('المفتاح غير صحيح. أعد كتابته.');
+      if (!r.ok) throw new Error(r.status);
+      numbers = await r.json();
+    } catch (e) { stats.innerHTML = '<p>تعذّر الوصول إلى الإحصاءات. حدّث الصفحة بعد قليل.</p>'; return; }
+    table();
+    stats.innerHTML = '<label>الحالة: <select id="pick">' + data.cases.map(function (c) { return '<option value="' + c.slug + '">' + esc(c.title) + '</option>'; }).join('') + '</select></label><div id="detail"></div>';
+    $('pick').addEventListener('change', function () { detail(this.value); });
+    if (data.cases[0]) detail(data.cases[0].slug);
+  }
+  try { data = await (await fetch('cases.json', { cache: 'no-cache' })).json(); } catch (e) { stats.innerHTML = '<p>تعذّر تحميل سجل الحالات.</p>'; return; }
+  table();
+  var key = null; try { key = localStorage.getItem(KEY); } catch (e) {}
+  if (!data.stats) stats.innerHTML = '<p>لم يُفعَّل عدّاد الإحصاءات بعد. خطوات تفعيله في الملف stats-worker/README.md داخل المستودع.</p>';
+  else if (key) load(key); else ask('اكتب مفتاح الإحصاءات الذي حددته عند تفعيل العدّاد.');
+})();
+</script>
+</body>
+</html>
