@@ -243,12 +243,27 @@ collections:
                   - { label: آخر, value: other }
               - { name: name, label: صفة المتحدث (عند اختيار «آخر»), widget: string, required: false }
               - { name: text, label: النص, widget: text }
+          - name: findings
+            label: ماذا اكتشفنا من الحوار؟ (اختياري)
+            label_singular: اكتشاف
+            widget: list
+            required: false
+            summary: '{{fields.label}}'
+            hint: 'يظهر بعد المحاكاة الحوارية مباشرة. ما تتركه بلا نص لا يظهر للزائر'
+            default: [{ label: الموقف المتكرر, text: '' }, { label: السلوك المحتمل, text: '' }, { label: السياق الاجتماعي, text: '' }, { label: النتيجة, text: '' }]
+            fields:
+              - { name: label, label: العنوان, widget: string }
+              - { name: text, label: النص, widget: string, required: false }
+          - { name: findings_note, label: التنبيه المعرفي (اختياري), widget: text, required: false, hint: 'يظهر أسفل «ماذا اكتشفنا من الحوار؟». لا تكرره في «صلة الحالة بالموضوع»' }
       - name: practice
         label: التطبيق الميداني
         fields:
           - { name: skill_name, label: اسم المهارة, widget: string }
           - { name: skill_definition, label: تعريف المهارة, widget: text }
-          - { name: task, label: المهمة الميدانية, widget: text }
+          - { name: task, label: المهمة الميدانية, widget: text, hint: 'نص المهمة، أو تمهيد لخطواتها' }
+          - { name: task_steps, label: خطوات المهمة (اختياري), label_singular: خطوة, widget: list, required: false, field: { name: task_step, label: الخطوة, widget: string } }
+          - { name: reflection, label: سؤال للتأمل المهني (اختياري), widget: text, required: false }
+          - { name: reflection_note, label: ملاحظة أسفل سؤال التأمل (اختياري), widget: text, required: false }
           - { name: takeaway, label: الخلاصة المهنية, widget: text }
           - { name: skill_card, label: بطاقة مهارة منشورة (اختياري), widget: case-resource, required: false }
       - name: related

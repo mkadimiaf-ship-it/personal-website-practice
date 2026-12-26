@@ -54,6 +54,7 @@
       + options.map(function (o, i) { return '<label class="cs-opt"><input type="radio" name="cs-choice" value="' + ids[i] + '"><span>' + inline(o && o.text) + '</span></label>'; }).join('')
       + '</fieldset><div class="cs-actions cs-js">' + back(1) + '<button class="btn btn-main" type="submit" disabled>اعتمد اختيارك</button></div></form>';
 
+    var found = (c.findings || []).filter(function (x) { return x && str(x.label) && str(x.text); });
     var three = '<div class="cs-yours cs-js" aria-live="polite"></div>'
       + '<ul class="cs-notes">' + options.map(function (o, i) {
         o = o || {};
@@ -65,13 +66,18 @@
       + '<h3>محاكاة حوارية</h3><dl class="cs-talk">' + (c.dialogue || []).filter(function (l) { return l && str(l.text); }).map(function (l) {
         return '<div class="' + (l.who === 'counselor' ? 'me' : 'them') + '"><dt>' + esc(who[l.who] || str(l.name) || 'آخر') + '</dt><dd>' + inline(l.text) + '</dd></div>';
       }).join('') + '</dl>'
+      + (found.length || str(c.findings_note) ? '<h3>ماذا اكتشفنا من الحوار؟</h3>' + (found.length ? '<dl class="cs-found">' + found.map(function (x) {
+        return '<div><dt>' + inline(x.label) + '</dt><dd>' + inline(x.text) + '</dd></div>';
+      }).join('') + '</dl>' : '') + (str(c.findings_note) ? '<p class="cs-mind">' + inline(c.findings_note) + '</p>' : '') : '')
       + '<div class="cs-warn"><h3>انتبه لهذا الخطأ</h3><p>' + inline(c.mistake) + '</p>' + (str(c.avoid) ? '<p>' + inline(c.avoid) + '</p>' : '') + '</div>'
       + '<div class="cs-actions cs-js">' + back(2) + '<button class="btn btn-main" type="button" data-go="4">انتقل إلى التطبيق</button></div>';
 
     var card = opt.skillCard ? '<p><a class="all-link" data-res href="' + esc(opt.skillCard.url) + '">بطاقة المهارة: ' + esc(opt.skillCard.title) + '</a></p>' : '';
-    var res = opt.resources || [];
+    var res = opt.resources || [], todo = (c.task_steps || []).filter(str);
     var four = '<div class="cs-skill"><h3>' + esc(c.skill_name) + '</h3><p>' + inline(c.skill_definition) + '</p>' + (str(c.goal) ? '<p><b>هدف الحالة:</b> ' + inline(c.goal) + '</p>' : '') + card + '</div>'
       + '<h3>مهمتك هذا الأسبوع</h3><p>' + inline(c.task) + '</p>'
+      + (todo.length ? '<ol class="cs-how cs-todo">' + todo.map(function (s) { return '<li>' + inline(s) + '</li>'; }).join('') + '</ol>' : '')
+      + (str(c.reflection) ? '<div class="cs-think"><h3>سؤال للتأمل المهني</h3><p>' + inline(c.reflection) + '</p>' + (str(c.reflection_note) ? '<p class="cs-hint">' + inline(c.reflection_note) + '</p>' : '') + '</div>' : '')
       + '<label class="cs-done cs-js"><input type="checkbox" id="cs-field"><span>أتممت التطبيق الميداني</span></label>'
       + '<p class="cs-hint cs-js">طبّق المهمة في مدرستك، ثم عُد إلى هذه الصفحة لتسجيلها. تقدّمك محفوظ على هذا الجهاز وحده.</p>'
       + '<figure class="cs-rule"><figcaption>خلاصة الحالة</figcaption><blockquote>' + inline(str(c.takeaway).replace(/^«|»[.]?$/g, '')) + '</blockquote></figure>'
