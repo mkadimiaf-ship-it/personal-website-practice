@@ -48,7 +48,9 @@
       "goal": "تعلّم الممارسة",
       "note": "",
       "expected": 1,
-      "resources": []
+      "resources": [
+        "resources.html#m-open-question"
+      ]
     },
     {
       "id": "tool",
