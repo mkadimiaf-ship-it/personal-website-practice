@@ -15,9 +15,9 @@
     "اتفقا على الخطوة المناسبة للأسبوع القادم."
   ],
   "notice": "متابعة تنفيذ السلوك خلال أسبوع تساعد على فهم التقدّم والعوائق، ولا تكفي وحدها للحكم على تكوّن العادة أو تغيّرها.",
-  "pdf": "",
-  "word": "",
-  "example": "",
+  "pdf": "/files/forms/habit-tracking.pdf",
+  "word": "/files/forms/habit-tracking.docx",
+  "example": "/files/forms/habit-tracking-example.pdf",
   "reference_note": "أُعدّ هذا النموذج بالاستفادة من الأدبيات العلمية في الإدارة الذاتية والمراقبة الذاتية للسلوك، وصُمّم بما يتناسب مع البيئة المدرسية. وهو أداة إرشادية تطبيقية غير مقنّنة.",
   "references": [
     {
@@ -43,7 +43,7 @@
       "note": ""
     }
   ],
-  "status": "draft",
+  "status": "published",
   "order": 1,
   "seo_title": "",
   "seo_description": "",
