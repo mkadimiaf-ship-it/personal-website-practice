@@ -1,6 +1,7 @@
 """الصفحة الرئيسية وفهرس البحث: يبنيهما من content/home.json وresources.json وtools.json
 ومن المقالات والبصائر المنشورة. يستدعيه build.py، ولا يُشغَّل وحده."""
 import hashlib, json, os, re
+from urllib.parse import unquote
 import insights_build
 import cases_build
 
@@ -32,9 +33,9 @@ def version(b):
 
 def make_chrome(b, arts, cases):
     """رأس الصفحة والتذييل وروابط التنسيق لكل الصفحات من ملف واحد: templates/partials."""
-    P, v = os.path.join(b.ROOT, 'templates', 'partials'), version(b)
-    head, foot = b.read(os.path.join(P, 'header.html')), b.read(os.path.join(P, 'footer.html'))
-    n_res = b.ar(sum(len(x['items']) for x in data(b, 'resources')['sections']) + len(cases_build.visible(cases)))
+    v = version(b)
+    head, foot = b.template('partials', 'header.html'), b.template('partials', 'footer.html')
+    n_res = b.ar(sum(len(x['items']) for x in resources(b, cases)['sections']) + len(cases_build.visible(cases)))
     def chrome(active, root='', exact=True, css='pages'):
         home = active == 'home'
         v_ = {'root': root, 'home': './' if home else root + 'index.html', 'base': '' if home else root + 'index.html',
@@ -53,6 +54,43 @@ def data(b, name):
 def link(url):
     """رابط داخلي نسبي أو رابط خارجي كما هو."""
     return url if re.match(r'https?://', url) else url.lstrip('/')
+
+def reachable(b, url):
+    """رابط خارجي، أو ملف موجود فعلًا في الموقع."""
+    url = (url or '').strip()
+    path = unquote(re.split(r'[?#]', link(url))[0])
+    return bool(url) and (bool(re.match(r'https?://', url)) or os.path.isfile(os.path.join(b.ROOT, path)))
+
+def resources(b, cases):
+    """الموارد المتاحة للزائر. مادة لها وصف تظهر ولو غاب ملفها (دون رابط)، ومادة بلا وصف ولا ملف لا تظهر،
+    والقسم الذي لا مادة متاحة فيه لا يظهر، إلا «حالة الأسبوع» متى نُشرت حالة. لا يُحذف شيء من content/resources.json."""
+    res = data(b, 'resources')
+    for x in res['sections']:
+        x['items'] = [dict(i, file=i['file'].strip() if reachable(b, i.get('file')) else '') for i in x['items'] or []]
+        x['items'] = [i for i in x['items'] if (i.get('title') or '').strip() and (i['file'] or (i.get('description') or '').strip())]
+    res['sections'] = [x for x in res['sections'] if x['items'] or (x['id'] == 'res-cases' and cases_build.visible(cases))]
+    return res
+
+def tools_(b):
+    return [t for t in data(b, 'tools')['tools'] if (t.get('title') or '').strip() and reachable(b, t.get('url'))]
+
+def flags(b, site, arts, insights, cases):
+    """ما المتاح فعلًا؟ عليه يعتمد ظهور الأقسام وروابطها في القوائم والصفحات."""
+    f = {'articles': bool(arts), 'resources': bool(resources(b, cases)['sections']), 'tools': bool(tools_(b)), 'insights': bool(insights),
+         'counts': bool(site.get('show_counts')), 'quote_article': any(m['slug'] == 'usool-ilm-alnafs' for m in arts)}
+    f.update(main_links=f['articles'] or f['resources'], more_links=f['insights'] or f['tools'],
+             featured=f['articles'] or f['insights'] or f['tools'] or bool(cases_build.current(cases)))
+    return f
+
+PLACES = (('articles', 'المقالات', 'articles.html'), ('resources', 'موارد الموجّه الطلابي', 'resources.html'),
+          ('insights', 'بصائر في النفس', 'insights/'), ('tools', 'الأدوات التفاعلية', 'tools.html'))
+
+def availability(b, name, root=''):
+    """لصفحة خلت من المواد ووصلها الزائر من رابط قديم: تدلّه على المتاح، ولا تُفهرس."""
+    if b.flags[name]:
+        return {'elsewhere': '', 'robots': 'max-image-preview:large'}
+    links = ''.join('<li><a href="' + root + u + '">' + t + '</a></li>' for n, t, u in PLACES + ((None, 'الرئيسية', 'index.html'),) if n is None or b.flags[n])
+    return {'elsewhere': '  <div class="wrap elsewhere">\n    <p>لا مواد متاحة في هذه الصفحة الآن. يمكنك تصفّح:</p>\n    <ul class="axes">' + links + '</ul>\n  </div>\n', 'robots': 'noindex'}
 
 def fcard(b, tag, title, text, cta, href, img, alt, pos='50% 50%', soon=False):
     tag = '<span class="tag">' + b.esc(tag) + '</span>' if tag else ''
@@ -97,14 +135,13 @@ def resources_html(b, res, cases):
                 rows.append('<li><a href="cases/' + now['slug'] + '.html">' + b.esc(now['title']) + '</a><small>العدد ' + now['_number'] + '</small></li>')
             rows.append('<li><a href="cases/">' + ('جميع الحالات' if len(shown) > 1 else 'صفحة حالة الأسبوع') + '</a></li>')
         for i in x['items']:
-            t = b.esc(i['title'])
-            if i.get('file'):
-                rows.append('<li><a href="' + b.esc(link(i['file'])) + '"' + ('' if re.match(r'https?://', i['file']) or i['file'].endswith('.html') else ' download') + '>' + t + '</a></li>')
-            else:
-                rows.append('<li>' + t + '<small>الملف يُضاف قريبًا</small></li>')
+            t, note = b.esc(i['title']), (i.get('description') or '').strip()
+            if i['file']:
+                t = '<a href="' + b.esc(link(i['file'])) + '"' + ('' if re.match(r'https?://', i['file']) or i['file'].endswith('.html') else ' download') + '>' + t + '</a>'
+            rows.append('<li>' + t + ('<small>' + b.esc(note) + '</small>' if note else '') + '</li>')
         out.append('        <article class="rcard" id="' + x['id'] + '">\n          <span class="rcard-ic">' + icon(RES_ICON.get(x['id'], 'forms')) + '</span>\n'
                    '          <h2>' + b.esc(x['name']) + '</h2>\n          <p>' + b.esc(x['description']) + '</p>\n'
-                   '          <ul>' + (''.join(rows) or '<li class="soon">تُضاف موارد هذا القسم قريبًا</li>') + '</ul>\n        </article>\n')
+                   '          <ul>' + ''.join(rows) + '</ul>\n        </article>\n')
     return ''.join(out)
 
 def tools_html(b, tools):
@@ -123,12 +160,13 @@ def search_index(b, site, arts, insights, res, tools, cases):
     for x in res['sections']:
         out += [{'k': 'مورد', 't': i['title'], 'u': 'resources.html#' + x['id'], 'd': i.get('description') or x['description'], 'x': x['name'] + ' موارد الموجّه الطلابي'} for i in x['items']]
         out.append({'k': 'قسم', 't': x['name'], 'u': 'resources.html#' + x['id'], 'd': x['description'], 'x': 'موارد الموجّه الطلابي'})
-    out += [{'k': 'قسم', 't': s['name'], 'u': 'articles.html#' + s['id'], 'd': 'قسم من أقسام المقالات', 'x': ''} for s in site['sections']]
-    out.append({'k': 'قسم', 't': insights_build.TITLE, 'u': 'insights/', 'd': insights_build.TAGLINE, 'x': ''})
+    out += [{'k': 'قسم', 't': s['name'], 'u': 'articles.html#' + s['id'], 'd': 'قسم من أقسام المقالات', 'x': ''} for s in b.filled(site, arts)]
+    if insights:
+        out.append({'k': 'قسم', 't': insights_build.TITLE, 'u': 'insights/', 'd': insights_build.TAGLINE, 'x': ''})
     return json.dumps(out, ensure_ascii=False, separators=(',', ':'))
 
 def outputs(b, site, arts, insights, cases):
-    cfg, res, tools = data(b, 'home'), data(b, 'resources'), data(b, 'tools')['tools']
+    cfg, res, tools = data(b, 'home'), resources(b, cases), tools_(b)
     cards, art, ins = featured(b, cfg, arts, insights, res, tools, cases)
     index = search_index(b, site, arts, insights, res, tools, cases)
     index_v = hashlib.sha256(index.encode()).hexdigest()[:8]
@@ -142,15 +180,16 @@ def outputs(b, site, arts, insights, cases):
         'featured': cards,
         'latest_section': latest(b, site, arts, insights, (art, ins)),
     }
-    html = re.sub(r'\{\{(\w+)\}\}', lambda x: values[x.group(1)], b.read(os.path.join(b.ROOT, 'templates', 'index.html')))
+    html = re.sub(r'\{\{(\w+)\}\}', lambda x: values[x.group(1)], b.template('index.html'))
     # صفحتا الموارد والأدوات من ملفي المحتوى نفسيهما، وصفحة التعريف
     inner = {
-        'resources': {'resources': resources_html(b, res, cases),
+        'resources': {'resources': resources_html(b, res, cases), **availability(b, 'resources'),
+                      'description': 'موارد عملية للموجّه الطلابي' + (': ' + '، '.join(b.esc(x['name']) for x in res['sections']) if res['sections'] else '') + '.',
                       'free_note': ' التنزيل مجاني ومباشر، ومن دون حساب.' if any(i.get('file') and not i['file'].endswith('.html') for x in res['sections'] for i in x['items']) else ''},
-        'tools': {'tools': tools_html(b, tools)},
+        'tools': {'tools': tools_html(b, tools), **availability(b, 'tools')},
         'about': {},
     }
-    pages = {n + '.html': b.fill(b.read(os.path.join(b.ROOT, 'templates', n + '.html')), dict(b.chrome(n), domain=b.DOMAIN, **v)) for n, v in inner.items()}
+    pages = {n + '.html': b.fill(b.template(n + '.html'), dict(b.chrome(n), domain=b.DOMAIN, **v)) for n, v in inner.items()}
     return {'index.html': html, 'search-index.json': index, **pages}
 
 def insight_card(b, m):

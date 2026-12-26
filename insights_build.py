@@ -186,7 +186,7 @@ ACTIONS = ('<a class="btn btn-main" data-save href="%(png)s" download="%(name)s"
 
 def archive(b, items):
     if not items:
-        return '    <p class="ins-empty">تُنشر البصائر هنا قريبًا.</p>'
+        return b.home_build.availability(b, 'insights', '../')['elsewhere']
     return ('    <ul class="ins-gallery" id="insGallery">\n' + ''.join(tile(b, m, i) for i, m in enumerate(items)) + '    </ul>\n'
             '    <button class="btn ins-more" id="insMore" type="button" hidden>تحميل المزيد</button>\n'
             '    <dialog class="ins-view" id="insView" aria-label="عرض البصيرة">\n'
@@ -249,15 +249,14 @@ def record(b, m):
             'url': url_of(b, m), 'seo': {'title': seo_title(m), 'description': seo_description(m)}}
 
 def outputs(b, items):
-    T = os.path.join(b.ROOT, 'templates', 'insights')
-    shell, tpl = b.read(os.path.join(T, 'shell.html')), b.read(os.path.join(T, 'insight.html'))
+    shell, tpl = b.template('insights', 'shell.html'), b.template('insights', 'insight.html')
     A = os.path.join(b.ROOT, 'assets', 'insights')
     version = hashlib.sha256((b.read(os.path.join(A, 'insights.css')) + b.read(os.path.join(A, 'insights.js'))).encode()).hexdigest()[:8]
     common = {'domain': b.DOMAIN, 'version': version}
     default_og = {'og_image': b.DOMAIN + '/assets/insights/og.jpg', 'og_image_alt': TITLE + ' · ' + WRITER}
     out = {'insights/index.html': fill(shell, dict(common, **default_og, **b.chrome('insights', '../'), title=TITLE, page_title=TITLE + ' · أنس بن عبدالرحمن الصامل', description=TAGLINE + '.', url=b.DOMAIN + '/insights/',
         og_type='website', extra_head='' if items else '<meta name="robots" content="noindex">\n',
-        main=fill(b.read(os.path.join(T, 'archive.html')), {'tagline': TAGLINE + '.', 'content': archive(b, items)}).rstrip()))}
+        main=fill(b.template('insights', 'archive.html'), {'tagline': TAGLINE + '.', 'content': archive(b, items)}).rstrip()))}
     for m in items:
         c = card(b, m)
         og = {'og_image': b.DOMAIN + '/' + c['og'], 'og_image_alt': b.esc('بطاقة بصيرة: ' + m['title'])}

@@ -16,6 +16,14 @@ def read(path):
     with open(path, encoding='utf-8') as f:
         return f.read()
 
+def template(*path):
+    """قالب بعد حسم أجزائه المشروطة: {{#x}}يظهر إن توفّر x{{/x}} و{{^x}}يظهر إن غاب{{/x}}. والشروط من home_build.flags."""
+    t, n = read(os.path.join(ROOT, 'templates', *path)), 1
+    while n:
+        t, n = re.subn(r'\{\{([#^])(\w+)\}\}((?:(?!\{\{[#^]).)*?)\{\{/\2\}\}',
+                       lambda x: x.group(3) if bool(sys.modules[__name__].flags[x.group(2)]) == (x.group(1) == '#') else '', t, flags=re.S)
+    return t
+
 def render_article(tpl, meta, body, site=None, related=None):
     c = meta['cover']
     values = {
@@ -93,17 +101,18 @@ def shelf_card(m):
     return home_build.fcard(sys.modules[__name__], '', m['title'], m['excerpt'], 'اقرأ · ' + m['read_time'].replace(' للقراءة', ''),
                             m['slug'] + '.html', m.get('card_image') or m['cover']['src'], '')
 
+def filled(site, arts):
+    return [s for s in site['sections'] if any(m['axis'] == s['name'] for m in arts)]
+
 def sections_html(site, arts):
     grid = lambda ms: '          <div class="fgrid">\n' + ''.join(map(shelf_card, ms)) + '          </div>\n'
     out = []
-    for sec in site['sections']:
+    for sec in filled(site, arts):   # القسم بلا مقالة منشورة لا يظهر
         mine = [m for m in arts if m['axis'] == sec['name']]
         out.append('      <section class="shelf" id="' + sec['id'] + '" aria-labelledby="h-' + sec['id'] + '">\n'
                    '        <div><h2 id="h-' + sec['id'] + '">' + axis_icon(site, sec['name']) + esc(sec['name']) + '</h2>'
-                   '<p class="n">' + count_text(len(mine)) + '</p></div>\n')
-        if not mine:
-            out.append('        <p class="soon">لم تُنشر مقالات في هذا القسم بعد.</p>\n')
-        elif sec['topics']:
+                   + ('<p class="n">' + count_text(len(mine)) + '</p>' if site.get('show_counts') else '') + '</div>\n')
+        if sec['topics']:
             groups = [(t, [m for m in mine if m.get('topic') == t]) for t in sec['topics']]
             out.append('        <div>\n' + ''.join('          <h3 class="topic">' + esc(t) + '</h3>\n' + grid(g) for t, g in groups if g) + '        </div>\n')
         else:
@@ -126,7 +135,7 @@ def sections_count_text(n):
 
 def sections_nav(site, arts):
     return ''.join('<li><a href="#' + s['id'] + '">' + axis_icon(site, s['name']).replace('width="18" height="18"', 'width="16" height="16"')
-                   + esc(s['name']) + '</a></li>' for s in site['sections'])
+                   + esc(s['name']) + '</a></li>' for s in filled(site, arts))
 
 def related_card(m, site):
     if not m:
@@ -203,17 +212,18 @@ def outputs():
     b = sys.modules[__name__]
     insights = insights_build.load(b)
     cases = cases_build.load(b)
+    b.flags = home_build.flags(b, site, arts, insights, cases)
     b.chrome = home_build.make_chrome(b, arts, cases)
     out = {}
-    tpl = read(os.path.join(ROOT, 'templates', 'article.html'))
+    tpl = template('article.html')
     for m in arts:
         out[m['slug'] + '.html'] = render_article(tpl, m, m['_body'], site, pick_related(m, arts))
     common = {'n_articles': ar(len(arts)), 'articles_count_text': count_text(len(arts))}
-    out['articles.html'] = fill(read(os.path.join(ROOT, 'templates', 'articles.html')),
+    out['articles.html'] = fill(template('articles.html'),
         dict(common, **b.chrome('articles'), domain=DOMAIN, article_sections=sections_html(site, arts), sections_nav=sections_nav(site, arts),
-             sections_count_text=sections_count_text(len(site['sections']))))
-    out['habit-cost.html'] = fill(read(os.path.join(ROOT, 'templates', 'habit-cost.html')), b.chrome('tools', exact=False))
-    out['privacy.html'] = fill(read(os.path.join(ROOT, 'templates', 'privacy.html')), dict(b.chrome(''), domain=DOMAIN, cases_stats=cases_build.privacy_note(b)))
+             sections_count_text=sections_count_text(len(filled(site, arts))), **home_build.availability(b, 'articles')))
+    out['habit-cost.html'] = fill(template('habit-cost.html'), b.chrome('tools', exact=False))
+    out['privacy.html'] = fill(template('privacy.html'), dict(b.chrome(''), domain=DOMAIN, cases_stats=cases_build.privacy_note(b)))
     out.update(home_build.outputs(b, site, arts, insights, cases))
     out.update(insights_build.outputs(b, insights))
     out.update(cases_build.outputs(b, cases, json.loads(out['search-index.json'])))
@@ -227,6 +237,8 @@ STATIC_PAGES = ['index.html', 'articles.html', 'resources.html', 'tools.html', '
 def sitemap(arts, extra=()):
     urls = []
     for n in STATIC_PAGES:
+        if not flags.get(n[:-5], True):   # صفحة خلت من المواد: رابطها باقٍ، ولا تُقترح على محركات البحث
+            continue
         loc = DOMAIN + '/' if n == 'index.html' else DOMAIN + '/' + n
         urls.append((loc, ''))
     for m in arts:
@@ -235,6 +247,11 @@ def sitemap(arts, extra=()):
     rows = ''.join('  <url><loc>' + u + '</loc>' + ('<lastmod>' + d + '</lastmod>' if d else '')
                    + ''.join('<image:image><image:loc>' + i + '</image:loc></image:image>' for i in img if i) + '</url>\n' for u, d, *img in urls)
     return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + rows + '</urlset>\n'
+
+def unpublished(out):
+    """صفحات المقالات التي أُخفيت من لوحة الإدارة. بياناتها باقية، وتعود صفحتها بالرابط نفسه عند نشرها."""
+    slugs = (json.loads(read(f))['slug'] + '.html' for f in glob.glob(os.path.join(ROOT, 'content', 'articles', '*.json')))
+    return sorted(n for n in slugs if n not in out and os.path.exists(os.path.join(ROOT, n)))
 
 def main():
     check = '--check' in sys.argv
@@ -255,7 +272,7 @@ def main():
         with open(target, 'wb') as f:
             f.write(data)
         print('صورة: ' + name)
-    for name in insights_build.stale(b, set(out) | set(media)) + cases_build.stale(b, out):
+    for name in insights_build.stale(b, set(out) | set(media)) + cases_build.stale(b, out) + unpublished(out):
         print(('زائد: ' if check else 'حُذف: ') + name)
         if check:
             bad += 1

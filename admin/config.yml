@@ -334,7 +334,7 @@ collections:
                 fields:
                   - { name: title, label: العنوان, widget: string }
                   - { name: description, label: وصف مختصر (اختياري), widget: text, required: false }
-                  - { name: file, label: الملف أو الرابط, widget: file, required: false, media_folder: /files, public_folder: /files, hint: 'ما لم يُرفع ملف تظهر عبارة «الملف يُضاف قريبًا»' }
+                  - { name: file, label: الملف أو الرابط, widget: file, required: false, media_folder: /files, public_folder: /files, hint: 'المادة بلا ملف ولا وصف لا تظهر للزائر، والقسم الذي لا مادة ظاهرة فيه يختفي تلقائيًا' }
       - name: cases_settings
         label: إعدادات ركن حالة الأسبوع
         file: content/cases-settings.json
