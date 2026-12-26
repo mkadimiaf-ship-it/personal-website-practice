@@ -18,7 +18,7 @@
       var load = function (u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(u); return r; }); };
       var c = await (await load('/content/cases/' + slug + '.json')).json(), index = await (await load('/search-index.json')).json(), shell = await (await load('/cases/index.html')).text();
       var one = function (url, note) { var x = url && index.find(function (i) { return i.u === url; }); return x && { url: '../' + url, title: x.t, kind: x.k, note: note }; };
-      var main = CaseRender.experience(c, { slug: slug, url: location.origin + '/cases/' + slug + '.html', stats: '', preview: true, notice: 'هذه معاينة خاصة بك. لا يظهر رابطها في صفحات الموقع.',
+      var main = CaseRender.experience(c, { slug: slug, url: location.origin + '/cases/' + slug + '.html', stats: '', preview: true, notice: 'هذه معاينة قبل النشر. لا يظهر رابطها في صفحات الموقع.',
         skillCard: one(c.skill_card), resources: (c.resources || []).map(function (r) { return one(r.url, r.note); }).filter(Boolean) });
       shell = shell.replace('<head>', '<head><base href="/cases/">').replace(/<title>[^<]*/, function () { return '<title>معاينة: ' + CaseRender.esc(c.title); })
         .replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex, nofollow">').replace(/<script type="module"[^>]*><\/script>/, '')
