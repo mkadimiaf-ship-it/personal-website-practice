@@ -13,6 +13,17 @@
   function ar(v) { return String(v).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
   function list(v) { return (v || []).filter(function (x) { return x !== null && x !== undefined; }); }
   function paras(v) { return str(v).split(/\n\s*\n/).filter(function (p) { return p.trim(); }).map(function (p) { return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>'; }).join(''); }
+  // نص في الخطة الأسبوعية: السطر المبدوء بشرطة «- » بند في قائمة
+  function lines(v) {
+    var out = '', items = '';
+    str(v).split('\n').map(str).filter(Boolean).forEach(function (l) {
+      if (/^[-•]\s+/.test(l)) { items += '<li>' + esc(l.replace(/^[-•]\s+/, '')) + '</li>'; return; }
+      if (items) out += '<ul>' + items + '</ul>';
+      items = '';
+      out += '<p>' + esc(l) + '</p>';
+    });
+    return out + (items ? '<ul>' + items + '</ul>' : '');
+  }
   function ref(u) { return str(u).replace(/^\//, ''); }
   function numbered(n) { n = +n; return 'الوحدة الإرشادية ' + (ORD[n] || ar(n || '')); }
   function has(known, u) { return Object.prototype.hasOwnProperty.call(known, u); }
@@ -25,8 +36,8 @@
   }
   function weeks(u, known) {
     var one = function (v) { v = ref(v); return v && has(known, v) ? v : ''; };
-    return list(u.weeks).map(function (w, i) { return { n: i + 1, goal: str(w.goal), task: str(w.task), mark: str(w.indicator), 'case': one(w['case']), skill: one(w.skill), res: one(w.resource) }; })
-      .filter(function (w) { return w.goal || w.task || w.mark || w['case'] || w.skill || w.res; });
+    return list(u.weeks).map(function (w, i) { return { n: i + 1, title: str(w.title), name: str(w.skill_name), hint: str(w.resource_note), goal: str(w.goal), task: str(w.task), mark: str(w.indicator), 'case': one(w['case']), skill: one(w.skill), res: one(w.resource) }; })
+      .filter(function (w) { return w.goal || w.task || w.mark || w['case'] || w.skill || w.name || w.res; });
   }
   function counts(u, known) {
     var seen = {}, n = {};
@@ -59,7 +70,7 @@
       var name = 'الأسبوع ' + (ORD_M[i + 1] || ar(i + 1));
       check(str(w.goal), name + ': الهدف الأسبوعي');
       check(link(w['case'], name), name + ': الحالة الإرشادية');
-      check(link(w.skill, name), name + ': المهارة المطلوبة');
+      check(link(w.skill, name) || str(w.skill_name), name + ': المهارة المطلوبة');
       check(str(w.task), name + ': المهمة التطبيقية');
       check(link(w.resource, name), name + ': المورد المرتبط');
       check(str(w.indicator), name + ': مؤشر المتابعة');
@@ -94,10 +105,10 @@
     }).join('');
 
     var row = function (label, v) { return v ? '<div><dt>' + label + '</dt><dd>' + v + '</dd></div>' : ''; };
-    var to = function (r) { return r ? a(r, '') + esc(known[r].t) + '</a>' : ''; };
+    var to = function (r, label) { return r ? a(r, '') + esc(label || known[r].t) + '</a>' : ''; };
     var plan = wk.map(function (w) {
-      return '<li><h3>الأسبوع ' + (ORD_M[w.n] || ar(w.n)) + '</h3>' + (w.goal ? '<p>' + esc(w.goal) + '</p>' : '')
-        + '<dl>' + row('الحالة الإرشادية', to(w['case'])) + row('المهارة المطلوبة', to(w.skill)) + row('المهمة التطبيقية', esc(w.task)) + row('المورد المرتبط', to(w.res)) + row('مؤشر المتابعة', esc(w.mark)) + '</dl></li>';
+      return '<li><h3>الأسبوع ' + (ORD_M[w.n] || ar(w.n)) + (w.title ? ': ' + esc(w.title) : '') + '</h3>' + lines(w.goal)
+        + '<dl>' + row('الحالة الإرشادية', to(w['case'])) + row('المهارة المطلوبة', to(w.skill, w.name) || esc(w.name)) + row('المهمة التطبيقية', lines(w.task)) + row('المورد المرتبط', to(w.res) + (w.res && w.hint ? '<p>' + esc(w.hint) + '</p>' : '')) + row('مؤشر المتابعة', lines(w.mark)) + '</dl></li>';
     }).join('');
 
     return '<article class="wrap page un" data-unit="' + esc(opt.slug) + '" data-title="' + esc(u.title) + '"' + (opt.preview ? ' data-preview' : '') + ' aria-labelledby="page-title">'
@@ -111,7 +122,7 @@
       + (st.length ? '<section class="un-path" aria-labelledby="un-path"><h2 id="un-path">مسار الوحدة</h2><p>إن كنت مبتدئًا فاتبع المحطات بترتيبها، ولك أن تنتقل إلى أي محطة تحتاج إليها.</p>'
         + '<div class="un-bar un-js"><p><span id="un-label" role="status"></span><button type="button" data-reset hidden>إعادة ضبط التقدم</button></p><progress max="' + st.length + '" value="0" aria-labelledby="un-label"></progress><small>يُحفظ تقدمك على هذا الجهاز وحده، ولا يُرسل إلى الموقع.</small></div>'
         + '<ol class="un-stations">' + path + '</ol></section>' : '')
-      + (plan ? '<section class="un-plan" aria-labelledby="un-plan"><h2 id="un-plan">خطة التنفيذ الأسبوعية</h2><ol>' + plan + '</ol></section>' : '')
+      + (plan ? '<section class="un-plan" aria-labelledby="un-plan"><h2 id="un-plan">خطة التنفيذ الأسبوعية</h2>' + (str(u.plan_intro) ? '<div class="un-lead">' + paras(u.plan_intro) + '</div>' : '') + '<ol>' + plan + '</ol>' + (str(u.plan_note) ? '<div class="un-mind">' + paras(u.plan_note) + '</div>' : '') + '</section>' : '')
       + '<p class="un-end"><a class="all-link" href="./">جميع الوحدات الإرشادية</a><a class="all-link" href="../resources.html">موارد الموجّه الطلابي</a></p></article>';
   }
 

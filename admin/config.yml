@@ -572,21 +572,26 @@ collections:
       - name: plan
         label: خطة التنفيذ الأسبوعية
         fields:
+          - { name: plan_intro, label: مقدمة الخطة (اختياري), widget: text, required: false }
           - name: weeks
             label: الأسابيع
             label_singular: أسبوع
             widget: list
             collapsed: true
             required: false
-            summary: '{{fields.goal}}'
+            summary: '{{fields.title}}'
             hint: 'ما تتركه فارغًا لا يظهر للزائر'
             fields:
+              - { name: title, label: عنوان الأسبوع (اختياري), widget: string, required: false }
               - { name: goal, label: الهدف الأسبوعي, widget: text, required: false }
               - { name: case, label: الحالة الإرشادية, widget: unit-resource, required: false }
               - { name: skill, label: المهارة المطلوبة, widget: unit-resource, required: false }
+              - { name: skill_name, label: اسم المهارة في الخطة (اختياري), widget: string, required: false, hint: 'لمهارة ليست لها بطاقة بعد. ومتى نُشرت بطاقتها فاخترها في الحقل السابق ليصبح الاسم رابطًا' }
               - { name: task, label: المهمة التطبيقية, widget: text, required: false }
               - { name: resource, label: المورد المرتبط, widget: unit-resource, required: false }
-              - { name: indicator, label: مؤشر المتابعة, widget: text, required: false }
+              - { name: resource_note, label: ما المطلوب من المورد؟ (اختياري), widget: string, required: false }
+              - { name: indicator, label: مؤشر المتابعة, widget: text, required: false, hint: 'لقائمة: ابدأ كل بند في سطر بشرطة ومسافة' }
+          - { name: plan_note, label: تنبيه في نهاية الخطة (اختياري), widget: text, required: false }
       - name: publishing
         label: إعدادات النشر
         fields:
