@@ -2,6 +2,7 @@
 ومن المقالات والبصائر المنشورة. يستدعيه build.py، ولا يُشغَّل وحده."""
 import hashlib, json, os, re
 import insights_build
+import cases_build
 
 S = '<svg width="{0}" height="{0}" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{1}</svg>'
 ICONS = {   # أيقونات الهوية 2.0 (09-Icons)، و«counselor» و«skills» و«guides» مرسومة على الشبكة والخط نفسيهما
@@ -29,11 +30,11 @@ def version(b):
     A = os.path.join(b.ROOT, 'assets', 'site')
     return hashlib.sha256(''.join(b.read(os.path.join(A, n)) for n in ('site.css', 'home.css', 'pages.css', 'site.js')).encode()).hexdigest()[:8]
 
-def make_chrome(b, arts):
+def make_chrome(b, arts, cases):
     """رأس الصفحة والتذييل وروابط التنسيق لكل الصفحات من ملف واحد: templates/partials."""
     P, v = os.path.join(b.ROOT, 'templates', 'partials'), version(b)
     head, foot = b.read(os.path.join(P, 'header.html')), b.read(os.path.join(P, 'footer.html'))
-    n_res = b.ar(sum(len(x['items']) for x in data(b, 'resources')['sections']))
+    n_res = b.ar(sum(len(x['items']) for x in data(b, 'resources')['sections']) + len(cases_build.visible(cases)))
     def chrome(active, root='', exact=True, css='pages'):
         home = active == 'home'
         v_ = {'root': root, 'home': './' if home else root + 'index.html', 'base': '' if home else root + 'index.html',
@@ -53,9 +54,6 @@ def link(url):
     """رابط داخلي نسبي أو رابط خارجي كما هو."""
     return url if re.match(r'https?://', url) else url.lstrip('/')
 
-def section(res, sid):
-    return next((x for x in res['sections'] if x['id'] == sid), {'items': []})
-
 def fcard(b, tag, title, text, cta, href, img, alt, pos='50% 50%', soon=False):
     tag = '<span class="tag">' + b.esc(tag) + '</span>' if tag else ''
     title_html = '<h3>' + ('<a href="' + b.esc(href) + '">' + b.esc(title) + '</a>') + '</h3>'
@@ -65,7 +63,7 @@ def fcard(b, tag, title, text, cta, href, img, alt, pos='50% 50%', soon=False):
             '        <span class="go' + (' go-soon' if soon else '') + '" aria-hidden="true">' + b.esc(cta) + ('' if soon else ' ←') + '</span>\n'
             '      </article>\n')
 
-def featured(b, cfg, arts, insights, res, tools):
+def featured(b, cfg, arts, insights, res, tools, cases):
     """ثلاث مختارات كحد أقصى: مقالة وبصيرة ثم أداة. الاختيار الفارغ في لوحة الإدارة يعني «الأحدث».
     وإن تُرك رابط الأداة فارغًا ونُشرت حالة، ظهرت الحالة مكان الأداة. لا يُعرض قسم بلا مادة منشورة."""
     f, out = cfg['featured'], []
@@ -78,11 +76,11 @@ def featured(b, cfg, arts, insights, res, tools):
         im = insights_build.photo(b, ins)
         out.append(fcard(b, 'بصائر في النفس', ins['title'], insights_build.excerpt(insights_build.plain(ins['text']), 110), 'اقرأ البصيرة',
                          'insights/' + ins['slug'] + '.html', im['view'] if im else 'assets/insights/og.jpg', im['alt'] if im else '', '50% 37%'))
-    case = next((i for i in section(res, 'res-cases')['items'] if i.get('file')), None)
+    case = cases_build.current(cases)
     tool = next((t for t in tools if t['url'] == f.get('tool')), None)
     if not tool and case:
-        out.append(fcard(b, 'حالة الأسبوع', case['title'], case.get('description') or section(res, 'res-cases')['description'],
-                         'اطّلع على الحالة', link(case['file']), f['case_image'], f.get('case_image_alt', '')))
+        out.append(fcard(b, 'حالة الأسبوع', case['title'], case['summary'],
+                         'ابدأ الحالة', 'cases/' + case['slug'] + '.html', case.get('cover') or f['case_image'], '' if case.get('cover') else f.get('case_image_alt', '')))
     elif tool or tools:
         tool = tool or tools[0]
         out.append(fcard(b, 'أداة تفاعلية', tool['title'], tool['description'], 'جرّب الأداة', link(tool['url']), tool['image'], tool.get('image_alt', '')))
@@ -90,10 +88,14 @@ def featured(b, cfg, arts, insights, res, tools):
 
 RES_ICON = {'res-cases': 'cases', 'res-forms': 'forms', 'res-skills': 'skills', 'res-guides': 'guides'}
 
-def resources_html(b, res):
-    out = []
+def resources_html(b, res, cases):
+    out, now, shown = [], cases_build.current(cases), cases_build.visible(cases)
     for x in res['sections']:
         rows = []
+        if x['id'] == 'res-cases' and shown:   # الحالة الحالية ثم رابط الركن
+            if now:
+                rows.append('<li><a href="cases/' + now['slug'] + '.html">' + b.esc(now['title']) + '</a><small>العدد ' + now['_number'] + '</small></li>')
+            rows.append('<li><a href="cases/">' + ('جميع الحالات' if len(shown) > 1 else 'صفحة حالة الأسبوع') + '</a></li>')
         for i in x['items']:
             t = b.esc(i['title'])
             if i.get('file'):
@@ -112,11 +114,12 @@ def tools_html(b, tools):
 def strip(html):
     return ' '.join(re.sub(r'<[^>]+>', ' ', html).replace('&quot;', '"').replace('&lt;', '<').replace('&gt;', '>').replace('&amp;', '&').split())
 
-def search_index(b, site, arts, insights, res, tools):
+def search_index(b, site, arts, insights, res, tools, cases):
     out = [{'k': 'مقالة', 't': m['title'], 'u': m['slug'] + '.html', 'd': m['excerpt'], 'x': ' '.join([m['axis'], m['lead'], strip(m['_body'])])} for m in arts]
     out += [{'k': 'بصيرة', 't': m['title'], 'u': 'insights/' + m['slug'] + '.html', 'd': insights_build.excerpt(insights_build.plain(m['text']), 140),
              'x': ' '.join([insights_build.plain(m['text']), str(m.get('subtitle') or ''), str(m.get('source') or '')])} for m in insights]
     out += [{'k': 'أداة', 't': t['title'], 'u': link(t['url']), 'd': t['description'], 'x': 'أداة تفاعلية'} for t in tools]
+    out += cases_build.search_rows(cases)
     for x in res['sections']:
         out += [{'k': 'مورد', 't': i['title'], 'u': 'resources.html#' + x['id'], 'd': i.get('description') or x['description'], 'x': x['name'] + ' موارد الموجّه الطلابي'} for i in x['items']]
         out.append({'k': 'قسم', 't': x['name'], 'u': 'resources.html#' + x['id'], 'd': x['description'], 'x': 'موارد الموجّه الطلابي'})
@@ -124,10 +127,10 @@ def search_index(b, site, arts, insights, res, tools):
     out.append({'k': 'قسم', 't': insights_build.TITLE, 'u': 'insights/', 'd': insights_build.TAGLINE, 'x': ''})
     return json.dumps(out, ensure_ascii=False, separators=(',', ':'))
 
-def outputs(b, site, arts, insights):
+def outputs(b, site, arts, insights, cases):
     cfg, res, tools = data(b, 'home'), data(b, 'resources'), data(b, 'tools')['tools']
-    cards, art, ins = featured(b, cfg, arts, insights, res, tools)
-    index = search_index(b, site, arts, insights, res, tools)
+    cards, art, ins = featured(b, cfg, arts, insights, res, tools, cases)
+    index = search_index(b, site, arts, insights, res, tools, cases)
     index_v = hashlib.sha256(index.encode()).hexdigest()[:8]
     h = cfg['hero']
     ld = {'@context': 'https://schema.org', '@graph': [
@@ -142,8 +145,8 @@ def outputs(b, site, arts, insights):
     html = re.sub(r'\{\{(\w+)\}\}', lambda x: values[x.group(1)], b.read(os.path.join(b.ROOT, 'templates', 'index.html')))
     # صفحتا الموارد والأدوات من ملفي المحتوى نفسيهما، وصفحة التعريف
     inner = {
-        'resources': {'resources': resources_html(b, res),
-                      'free_note': ' التنزيل مجاني ومباشر، ومن دون حساب.' if any(i.get('file') for x in res['sections'] for i in x['items']) else ''},
+        'resources': {'resources': resources_html(b, res, cases),
+                      'free_note': ' التنزيل مجاني ومباشر، ومن دون حساب.' if any(i.get('file') and not i['file'].endswith('.html') for x in res['sections'] for i in x['items']) else ''},
         'tools': {'tools': tools_html(b, tools)},
         'about': {},
     }

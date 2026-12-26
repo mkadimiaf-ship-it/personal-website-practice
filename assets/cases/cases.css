@@ -1,0 +1,131 @@
+/* حالة الأسبوع: صفحة الركن وصفحة الحالة. الأساس المشترك في assets/site/site.css وpages.css */
+[hidden]{display:none!important}
+.page.cs,.page.cs-home{display:block;padding-top:24px}
+.cs>*{max-width:720px;margin-inline:auto}
+
+/* قبل تشغيل السكربت تظهر المراحل كلها متتابعة، فتبقى الحالة مقروءة دونه */
+html:not(.cs-on) .cs-js{display:none!important}
+html:not(.cs-on) .cs-stage{margin-bottom:56px}
+.cs-on .cs:not([data-at]) .cs-stage:not([data-step="1"]){display:none}
+
+/* رأس الحالة */
+.cs-head{margin-top:8px}
+.cs-no{font-size:15px;font-weight:500;color:var(--action)}
+.cs-head h1{font-size:40px;line-height:1.5}
+.cs-meta{display:flex;flex-wrap:wrap;gap:6px 28px;margin:12px 0 0;font-size:15px}
+.cs-meta div{display:flex;gap:6px}
+.cs-meta dt::after{content:":"}
+.cs-meta dd{margin:0;font-weight:500;color:var(--ink)}
+.cs[data-at="2"] .cs-meta,.cs[data-at="3"] .cs-meta,.cs[data-at="4"] .cs-meta{display:none}
+.cs[data-at="2"] h1,.cs[data-at="3"] h1,.cs[data-at="4"] h1{font-size:24px}
+.cs-notice{margin-bottom:12px;padding:10px 16px;background:var(--teal-100);color:var(--ink);font-weight:500}
+
+/* مؤشر التقدّم */
+.cs-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-block:28px 36px;padding:0;list-style:none;scroll-margin-top:112px;font-size:15px}
+.cs-steps li{padding-top:10px;border-top:4px solid var(--line)}
+.cs-steps li.past{border-color:var(--accent)}
+.cs-steps li[aria-current]{border-color:var(--action);color:var(--ink);font-weight:600}
+
+/* المراحل */
+.cs-stage h2{font-size:28px;line-height:1.5;outline:0}
+.cs-stage h2 small{display:block;font-size:15px;font-weight:500;color:var(--action)}
+.cs-stage h3{margin:40px 0 12px;font-size:20px;line-height:1.6}
+.cs-stage p,.cs-stage li{font-size:17px;line-height:1.85}
+.cs-stage p+p{margin-top:10px}
+.cs-text{margin-top:20px}
+.cs-stage[data-step="1"] .cs-text p{font-size:20px;line-height:2}
+.cs-stage[data-step="1"] .cs-text p+p{margin-top:18px}
+.cs-actions,.cs-share{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
+.cs-share{margin-top:12px}
+.cs .btn:disabled{border-color:var(--teal-200);background:var(--teal-100);color:var(--text);cursor:default}
+@media (prefers-reduced-motion:no-preference){.cs-on .cs-stage{animation:cs-in .28s ease-out}@keyframes cs-in{from{opacity:0;transform:translateY(8px)}}}
+
+.cs-form fieldset{margin:16px 0 0;padding:0;border:0;min-width:0}
+.cs-form legend{margin-bottom:20px;padding:0;font-size:19px;line-height:1.8;color:var(--ink)}
+.cs-opt{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border:1.5px solid var(--line-2);font-size:18px;line-height:1.7;cursor:pointer;transition:border-color .18s,background .18s}
+.cs-opt+.cs-opt{margin-top:10px}
+.cs-opt:hover{border-color:var(--accent)}
+.cs-opt input,.cs-done input{flex:none;width:22px;height:22px;margin:4px 0 0;accent-color:var(--action)}
+.cs-opt:has(:checked){border-color:var(--action);background:var(--ivory);color:var(--ink);font-weight:500}
+.cs-opt:has(:focus-visible),.cs-done:has(:focus-visible){outline:2px solid var(--teal);outline-offset:3px}
+
+/* القراءة المهنية */
+.cs-yours,.cs-notes>li{margin-top:20px;padding:20px 24px;border:1px solid var(--line-2)}
+.cs-yours{background:var(--ivory);border-color:var(--ivory)}
+.cs-tag{display:block;margin-bottom:6px;font-size:15px;font-weight:600;color:var(--action)}
+.cs-stage .cs-said{font-weight:600;color:var(--ink)}
+.cs-said::before{content:"«"}.cs-said::after{content:"»"}
+.cs-rest{margin-top:12px}
+.cs-rest summary{display:flex;align-items:center;min-height:48px;font-weight:500;color:var(--action);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px;cursor:pointer}
+.cs-rest li{padding-block:14px;border-top:1px solid var(--line)}
+.cs-stage .cs-rest p+p{margin-top:2px}
+.cs-how{margin:0;padding-inline-start:24px;list-style:arabic-indic}
+.cs-how li{padding-inline-start:6px}
+.cs-how li::marker{color:var(--action);font-weight:600}
+.cs-talk{margin:0;display:grid;gap:12px}
+.cs-talk div{max-width:82%;padding:12px 18px}
+.cs-talk .me{justify-self:start;background:var(--action);color:#fff}
+.cs-talk .them{justify-self:end;background:var(--ivory)}
+.cs-talk dt{font-size:14px;font-weight:600}
+.cs-talk dd{margin:0;font-size:17px;line-height:1.8}
+.cs-warn{margin-top:40px;padding:22px 24px;border:1.5px solid var(--copper)}
+.cs-warn h3{margin-top:0}
+
+/* التطبيق الميداني */
+.cs-skill{margin-top:20px;padding:22px 24px;background:var(--ivory)}
+.cs-skill h3{margin-top:0;font-size:22px}
+.cs-done{display:flex;gap:12px;margin-top:20px;padding-block:8px;font-size:18px;font-weight:500;color:var(--ink);cursor:pointer}
+.cs-stage .cs-hint{font-size:15px}
+.cs-rule{margin-top:36px;padding:36px clamp(24px,5vw,44px) 110px;background:var(--heading) url(../site/v2/contours-reverse.svg) center bottom 10px/100% auto no-repeat;color:#fff}
+.cs-rule figcaption{font-size:15px;font-weight:500;color:var(--reverse-sun)}
+.cs-rule blockquote{margin-top:10px;font:400 clamp(22px,3.4vw,27px)/1.9 var(--serif)}
+.cs-stage .cs-status{min-height:30px;margin-top:14px;font-weight:500;color:var(--ink)}
+.cs-more{margin-top:24px;padding-top:4px;border-top:1px solid var(--line)}
+.cs-more ul{margin-top:16px;display:grid;gap:10px}
+.cs-more li a{display:block;padding:16px 20px;border:1px solid var(--line-2);color:var(--text)}
+.cs-more li a:hover{border-color:var(--accent)}
+.cs-more small,.cs-more span{display:block;font-size:15px;line-height:1.7}
+.cs-more small{color:var(--action);font-weight:500}
+.cs-more b{font-size:19px;font-weight:600;color:var(--ink)}
+
+/* ===== صفحة الركن ===== */
+.cs-now{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);background:var(--heading);color:#fff}
+.cs-now.solo{grid-template-columns:1fr;background:var(--heading) url(../site/v2/contours-reverse.svg) left bottom 16px/46% auto no-repeat}
+.cs-now>div{padding:clamp(24px,4vw,52px)}
+.cs-now .cs-no{color:var(--reverse-sun)}
+.cs-now h2{margin-top:4px;font-size:clamp(28px,3.4vw,38px);line-height:1.5;color:#fff}
+.cs-now p{max-width:36em}
+.cs-now .cs-sum{margin-top:10px;font-size:18px}
+.cs-now .cs-meta{margin-top:20px;max-width:40em}
+.cs-now .cs-meta dd{color:#fff}
+.cs-now .btn{margin-top:28px;border-color:#fff;background:#fff;color:var(--ink)}
+.cs-now .btn:hover{background:var(--teal-100)}
+.cs-now :focus-visible{outline-color:#fff}
+.cs-now>img{width:100%;height:100%;min-height:240px;object-fit:cover}
+.cs-now [data-progress]{margin-top:12px;font-size:15px}
+.cs-now [data-progress]:empty,.cs-list [data-progress]:empty{display:none}
+.cs-past{margin-top:56px}
+.cs-filter{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.cs-filter input,.cs-filter select{min-height:48px;padding:0 14px;border:1.5px solid var(--line-2);border-radius:0;background:#fff;color:var(--text);font:400 16px var(--sans)}
+.cs-filter input{flex:1 1 240px;min-width:0}
+.cs-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;margin-top:24px}
+.cs-list a{display:flex;flex-direction:column;gap:6px;height:100%;padding:22px 24px;border:1px solid var(--line-2);color:var(--text);transition:border-color .18s}
+.cs-list a:hover{border-color:var(--accent)}
+.cs-list b{font-size:20px;line-height:1.6;font-weight:600;color:var(--ink)}
+.cs-list small{font-size:15px}
+.cs-list .cs-no{font-weight:500}
+.cs-none,.cs-soon{margin-top:24px;font-size:18px}
+
+@media (max-width:760px){
+  .cs-head h1{font-size:30px}
+  .cs[data-at="2"] h1,.cs[data-at="3"] h1,.cs[data-at="4"] h1{font-size:20px}
+  .cs-steps{margin-block:20px 28px;gap:6px;font-size:14px;scroll-margin-top:88px}
+  .cs-stage h2{font-size:24px}
+  .cs-stage[data-step="1"] .cs-text p{font-size:18px}
+  .cs-actions .btn-main{flex:1 1 auto}
+  .cs-actions .btn{padding-inline:20px}
+  .cs-talk div{max-width:90%}
+  .cs-now{grid-template-columns:1fr}
+  .cs-now.solo{padding-bottom:70px;background-size:100% auto}
+  .cs-now>img{order:-1;min-height:0;aspect-ratio:1.9}
+}
