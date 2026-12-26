@@ -59,7 +59,7 @@
       "note": "تعرّف على مهارة طرح السؤال المفتوح لاستكشاف الموقف، وتأمّل أمثلتها، ثم صغ سؤالًا يساعد الطالب على وصف ما يحدث قبل سلوكه المتكرر.",
       "expected": 1,
       "resources": [
-        "resources.html#m-open-question"
+        "skills/open-question.html"
       ]
     },
     {

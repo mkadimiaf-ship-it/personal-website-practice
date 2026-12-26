@@ -7,6 +7,7 @@ import insights_build
 import cases_build
 import home_build
 import units_build
+import skills_build
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
@@ -213,6 +214,7 @@ def outputs():
     b = sys.modules[__name__]
     insights = insights_build.load(b)
     cases = cases_build.load(b)
+    b.skills = skills_build.load(b)
     units = units_build.load(b, arts, insights, cases)
     b.flags = home_build.flags(b, site, arts, insights, cases, units)
     b.chrome = home_build.make_chrome(b, arts, cases, units)
@@ -230,7 +232,8 @@ def outputs():
     out.update(insights_build.outputs(b, insights))
     out.update(cases_build.outputs(b, cases, json.loads(out['search-index.json'])))
     out.update(units_build.outputs(b, units))
-    out['sitemap.xml'] = sitemap(arts, units_build.sitemap_urls(b, units) + cases_build.sitemap_urls(b, cases) + insights_build.sitemap_urls(b, insights))
+    out.update(skills_build.outputs(b, b.skills, json.loads(out['search-index.json'])))
+    out['sitemap.xml'] = sitemap(arts, units_build.sitemap_urls(b, units) + skills_build.sitemap_urls(b, b.skills) + cases_build.sitemap_urls(b, cases) + insights_build.sitemap_urls(b, insights))
     out['robots.txt'] = 'User-agent: *\nAllow: /\n\nSitemap: ' + DOMAIN + '/sitemap.xml\n'
     return out
 
@@ -275,7 +278,7 @@ def main():
         with open(target, 'wb') as f:
             f.write(data)
         print('صورة: ' + name)
-    for name in insights_build.stale(b, set(out) | set(media)) + cases_build.stale(b, out) + units_build.stale(b, out) + unpublished(out):
+    for name in insights_build.stale(b, set(out) | set(media)) + cases_build.stale(b, out) + units_build.stale(b, out) + skills_build.stale(b, out) + unpublished(out):
         print(('زائد: ' if check else 'حُذف: ') + name)
         if check:
             bad += 1

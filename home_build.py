@@ -5,6 +5,7 @@ from urllib.parse import unquote
 import insights_build
 import cases_build
 import units_build
+import skills_build
 
 S = '<svg width="{0}" height="{0}" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{1}</svg>'
 ICONS = {   # أيقونات الهوية 2.0 (09-Icons)، و«counselor» و«skills» و«guides» مرسومة على الشبكة والخط نفسيهما
@@ -69,13 +70,15 @@ def resources(b, cases):
     res = data(b, 'resources')
     for x in res['sections']:
         x['items'] = [dict(i, file=i['file'].strip() if reachable(b, i.get('file')) else '') for i in x['items'] or []]
+        if x['id'] == skills_build.SECTION:   # بطاقات المهارات المنشورة، ولكل منها صفحة
+            x['items'] = skills_build.rows(b.skills) + x['items']
         x['items'] = [i for i in x['items'] if (i.get('title') or '').strip() and (i['file'] or (i.get('description') or '').strip())]
     res['sections'] = [x for x in res['sections'] if x['items'] or (x['id'] == 'res-cases' and cases_build.visible(cases))]
     return res
 
 def item_url(section, item):
-    """رابط المادة نفسها داخل صفحة الموارد. معرّفها ثابت وإن تغيّر عنوانها أو ملفها."""
-    return 'resources.html#' + ('m-' + item['id'] if item.get('id') else section['id'])
+    """رابط المادة نفسها داخل صفحة الموارد، أو صفحتها إن كان لها صفحة. معرّفها ثابت وإن تغيّر عنوانها أو ملفها."""
+    return item.get('page') or 'resources.html#' + ('m-' + item['id'] if item.get('id') else section['id'])
 
 def tools_(b):
     return [t for t in data(b, 'tools')['tools'] if (t.get('title') or '').strip() and reachable(b, t.get('url'))]
@@ -184,7 +187,7 @@ def search_index(b, site, arts, insights, res, tools, cases, units):
     out += [{'k': 'أداة', 't': t['title'], 'u': link(t['url']), 'd': t['description'], 'x': 'أداة تفاعلية'} for t in tools]
     out += cases_build.search_rows(cases) + units_build.search_rows(b, units)
     for x in res['sections']:
-        out += [{'k': 'مورد', 't': i['title'], 'u': item_url(x, i), 'd': i.get('description') or x['description'], 'x': x['name'] + ' موارد الموجّه الطلابي'} for i in x['items']]
+        out += [{'k': 'مهارة' if i.get('page') else 'مورد', 't': i['title'], 'u': item_url(x, i), 'd': i.get('description') or x['description'], 'x': ' '.join([x['name'], 'موارد الموجّه الطلابي', i.get('words') or '']).strip()} for i in x['items']]
         out.append({'k': 'قسم', 't': x['name'], 'u': 'resources.html#' + x['id'], 'd': x['description'], 'x': 'موارد الموجّه الطلابي'})
     out += [{'k': 'قسم', 't': s['name'], 'u': 'articles.html#' + s['id'], 'd': 'قسم من أقسام المقالات', 'x': ''} for s in b.filled(site, arts)]
     if insights:

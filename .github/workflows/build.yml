@@ -2,7 +2,7 @@ name: توليد صفحات الموقع
 on:
   push:
     branches: [main]
-    paths: ['content/**', 'templates/**', 'images/insights/**', 'assets/insights/**', 'assets/cases/**', 'assets/units/**', 'assets/site/**', 'build.py', 'cases_build.py', 'home_build.py', 'insights_build.py', 'units_build.py']
+    paths: ['content/**', 'templates/**', 'images/insights/**', 'assets/insights/**', 'assets/cases/**', 'assets/units/**', 'assets/skills/**', 'assets/site/**', 'build.py', 'cases_build.py', 'home_build.py', 'insights_build.py', 'units_build.py', 'skills_build.py']
   # كل ساعة: تظهر حالات الأسبوع المجدولة عند حلول موعدها
   schedule:
     - cron: '7 * * * *'
