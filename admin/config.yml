@@ -299,6 +299,111 @@ collections:
           - { name: seo_description, label: الوصف التعريفي لمحركات البحث (اختياري), widget: text, required: false, hint: 'لا تكشف فيه الخيار الأنسب' }
           - { name: share_image, label: صورة المشاركة الاجتماعية (اختيارية), widget: image, required: false, hint: 'الأنسب 1200×630. وإن تُركت فارغة استُعمل الغلاف' }
 
+  - name: skills
+    label: إدارة المهارات الإرشادية
+    label_singular: بطاقة مهارة
+    description: 'لكل بطاقة صفحة مستقلة، وتظهر المنشورة تلقائيًا في قسم «المهارات الإرشادية» بصفحة الموارد. الحفظ يُبقيها مسودة، و«نشر» يعتمدها. لربطها بحالة: حقل «بطاقة مهارة منشورة» في الحالة. ولربطها بوحدة: «الموارد المرتبطة» في المحطة'
+    folder: content/skills
+    extension: json
+    format: json
+    create: true
+    slug:
+      template: 'skill-{{number}}'
+      editable: true
+      hint: 'اسم الصفحة في الرابط: alsaml.com/skills/الاسم.html — لا يُغيَّر بعد النشر حتى لا تتعطل الروابط المنشورة'
+      pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 'أحرف إنجليزية صغيرة وأرقام وشرطات فقط']
+    identifier_field: title
+    summary: '{{title}}'
+    preview_path: 'skills/{{slug}}.html'
+    table_columns: [title, number, category, level, status]
+    sortable_fields:
+      fields: [number, title]
+      default: { field: number, direction: ascending }
+    view_filters:
+      - { label: المنشورة, field: status, pattern: published }
+      - { label: المسودات, field: status, pattern: draft }
+      - { label: المؤرشفة, field: status, pattern: archived }
+    field_groups:
+      - name: about
+        label: التعريف بالبطاقة
+        fields:
+          - { name: title, label: العنوان, widget: string }
+          - { name: number, label: رقم البطاقة, widget: skill-number, hint: 'يُقترح تلقائيًا، ويمكنك تعديله' }
+          - { name: subtitle, label: العنوان الفرعي, widget: string }
+          - { name: category, label: التصنيف, widget: skill-tag, hint: 'اختر من السابق أو اكتب تصنيفًا جديدًا' }
+          - { name: level, label: المستوى, widget: select, options: [مبتدئ, متوسط, متقدم], default: مبتدئ }
+          - { name: minutes, label: مدة القراءة بالدقائق, widget: number, value_type: int, min: 1, max: 20, default: 2 }
+      - name: skill
+        label: المهارة وتطبيقها
+        fields:
+          - { name: definition, label: ما المهارة؟, widget: text }
+          - { name: when, label: متى تستخدمها؟, label_singular: حالة استخدام, widget: list, required: false, field: { name: use, label: متى, widget: string } }
+          - { name: steps, label: كيف تطبّقها؟, label_singular: خطوة, widget: list, field: { name: step, label: الخطوة, widget: string } }
+          - name: examples
+            label: أمثلة من الميدان المدرسي
+            label_singular: مثال
+            widget: list
+            summary: '{{fields.situation}}'
+            fields:
+              - { name: situation, label: الموقف المدرسي, widget: string }
+              - { name: question, label: السؤال المقترح, widget: text }
+      - name: mistake_group
+        label: انتبه لهذا الخطأ
+        fields:
+          - { name: mistake, label: شرح الخطأ, widget: text, required: false }
+          - { name: biased, label: صياغة تتضمّن حكمًا مسبقًا, widget: text, required: false, hint: 'تُضاف علامتا التنصيص تلقائيًا' }
+          - { name: biased_why, label: ما المشكلة فيها؟, widget: text, required: false }
+          - { name: neutral, label: صياغة تساعد على الاستكشاف, widget: text, required: false }
+          - { name: neutral_why, label: بم تتميّز؟ (اختياري), widget: text, required: false }
+      - name: practice_group
+        label: جرّب المهارة والخلاصة
+        fields:
+          - { name: practice, label: جرّب المهارة, widget: text, required: false }
+          - { name: reflection, label: سؤال التأمل, widget: text, required: false }
+          - { name: practice_note, label: ملاحظة أسفله (اختياري), widget: text, required: false }
+          - { name: takeaway, label: خلاصة المهارة, widget: text, hint: 'العبارة البارزة في البطاقة' }
+      - name: sources
+        label: المرجع العلمي
+        fields:
+          - name: references
+            label: المراجع
+            label_singular: مرجع
+            widget: list
+            required: false
+            summary: '{{fields.citation}}'
+            fields:
+              - { name: citation, label: التوثيق, widget: text }
+              - { name: url, label: الرابط (اختياري), widget: string, required: false, pattern: ['^(https?://.+)?$', 'رابط كامل يبدأ بـ https://'] }
+          - { name: reference_note, label: عبارة أسفل المراجع (اختياري), widget: text, required: false }
+      - name: related_group
+        label: الموارد المرتبطة
+        fields:
+          - name: related
+            label: موارد مرتبطة
+            label_singular: مورد
+            widget: list
+            required: false
+            summary: '{{fields.url}}'
+            hint: 'القائمة من المنشور في الموقع وحده'
+            fields:
+              - { name: url, label: المورد, widget: case-resource }
+              - { name: note, label: ماذا يستفيد منه الموجّه؟ (اختياري), widget: string, required: false }
+      - name: publishing
+        label: إعدادات النشر
+        fields:
+          - name: status
+            label: حالة النشر
+            widget: select
+            default: published
+            hint: 'تسري بعد الضغط على «نشر»'
+            options:
+              - { label: منشورة, value: published }
+              - { label: مسودة مخفية عن الزوار, value: draft }
+              - { label: مؤرشفة (تختفي من الموقع وتبقى هنا), value: archived }
+          - { name: seo_title, label: عنوان الصفحة لمحركات البحث (اختياري), widget: string, required: false }
+          - { name: seo_description, label: وصف الصفحة لمحركات البحث (اختياري), widget: text, required: false }
+          - { name: share_image, label: صورة المشاركة الاجتماعية (اختيارية), widget: image, required: false, hint: 'الأنسب 1200×630. وإن تُركت فارغة استُعملت صورة الموقع' }
+
   - name: units
     label: إدارة الوحدات الإرشادية
     label_singular: وحدة

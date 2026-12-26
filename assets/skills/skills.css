@@ -1,0 +1,115 @@
+/* بطاقة المهارة الإرشادية، وتنسيق طباعتها على ورقة A4. الأساس المشترك في assets/site/site.css وpages.css */
+[hidden]{display:none!important}
+.page.sk{display:block;padding-top:24px}
+.sk>*{max-width:720px;margin-inline:auto}
+html:not(.sk-on) .sk-js,.sk-print{display:none!important}
+
+.sk-head{margin-top:8px}
+.sk-no{font-size:15px;font-weight:500;color:var(--action)}
+.sk-head h1{font-size:40px;line-height:1.5}
+.sk-sub{font-size:21px;line-height:1.7;color:var(--ink)}
+.sk-meta{display:flex;flex-wrap:wrap;gap:6px 28px;margin:16px 0 0;font-size:15px}
+.sk-meta div{display:flex;gap:6px}
+.sk-meta dt::after{content:":"}
+.sk-meta dd{margin:0;font-weight:500;color:var(--ink)}
+.sk-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.sk-actions+.sk-actions{margin-top:12px}
+.sk-status{font-size:15px;font-weight:500;color:var(--ink)}
+.sk-status:not(:empty){margin-top:12px}
+
+.sk-sec{margin-top:44px}
+.sk-sec h2{margin-bottom:12px;font-size:24px;line-height:1.5}
+.sk-sec p,.sk-sec li{font-size:17px;line-height:1.85}
+.sk-sec p+p{margin-top:10px}
+.sk .sk-what{margin-top:36px;padding:24px 28px;background:var(--ivory)}
+.sk-what p{font-size:19px;line-height:1.95}
+.sk-when ul,.sk-how ol{margin:0;padding-inline-start:24px}
+.sk-when ul{list-style:disc}
+.sk-how ol{list-style:arabic-indic}
+.sk-when li,.sk-how li{padding-block:3px;padding-inline-start:6px}
+.sk-when li::marker,.sk-how li::marker{color:var(--action);font-weight:600}
+
+/* الموقف وسؤاله */
+.sk-examples{border-top:1px solid var(--line)}
+.sk-examples li{display:grid;grid-template-columns:200px minmax(0,1fr);gap:4px 24px;align-items:baseline;padding-block:16px;border-bottom:1px solid var(--line)}
+.sk-examples h3{font-size:17px;line-height:1.7;color:var(--action)}
+.sk-examples small{display:block;font-size:14px;line-height:1.6}
+.sk-examples p{font-weight:500;color:var(--ink)}
+
+/* الصياغتان: خط متقطع هادئ لما فيه حكم، وخط متصل وخلفية للاستكشافية */
+.sk-pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.sk-pair>div{padding:20px 22px;border:1.5px dashed var(--copper)}
+.sk-pair>.sk-open{border:1.5px solid var(--action);background:var(--ivory)}
+.sk-pair h3{margin-bottom:8px;font-size:15px;line-height:1.7;font-weight:500}
+.sk-sec .sk-said{font-size:19px;font-weight:600;line-height:1.7;color:var(--ink)}
+.sk-said::before{content:"«"}.sk-said::after{content:"»"}
+
+.sk-try .sk-ask{margin-block:14px;padding:18px 24px;border:1px solid var(--line-2);font-weight:600;color:var(--ink)}
+.sk-sec .sk-small{font-size:15px}
+.sk-rule{margin-top:48px;padding:36px clamp(24px,5vw,44px) 150px;background:var(--heading) url(../site/v2/contours-reverse.svg) center bottom 10px/100% auto no-repeat;color:#fff}
+.sk-rule figcaption{font-size:15px;font-weight:500;color:var(--reverse-sun)}
+.sk-rule blockquote{margin-top:10px;font:400 clamp(23px,3.4vw,28px)/1.9 var(--serif)}
+
+.sk-refs{padding-top:24px;border-top:1px solid var(--line)}
+.sk-refs h2{font-size:18px;margin-bottom:8px}
+.sk-sec.sk-refs p{font-size:15px;line-height:1.8}
+.sk-ref+.sk-ref{margin-top:16px}
+.sk-ref a{display:inline-flex;align-items:center;min-height:44px;font-weight:500;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+.sk-related ul{display:grid;gap:10px}
+.sk-related li a{display:block;padding:16px 20px;border:1px solid var(--line-2);color:var(--text);transition:border-color .18s}
+.sk-related li a:hover{border-color:var(--accent)}
+.sk-related small,.sk-related span{display:block;font-size:15px;line-height:1.7}
+.sk-related small{color:var(--action);font-weight:500}
+.sk-related b{font-size:19px;font-weight:600;color:var(--ink)}
+
+@media screen and (max-width:760px){
+  .sk-head h1{font-size:32px}
+  .sk-sub{font-size:19px}
+  .sk-actions .btn{flex:1 1 auto;padding-inline:16px}
+  .sk-sec{margin-top:36px}
+  .sk-sec h2{font-size:22px}
+  .sk-refs h2{font-size:18px}
+  .sk .sk-what{padding:20px}
+  .sk-examples li{grid-template-columns:1fr}
+  .sk-pair{grid-template-columns:1fr}
+}
+
+/* الطباعة: ورقة واحدة بالحبر، تعمل مع إيقاف طباعة الخلفيات */
+@page{size:A4;margin:9mm 14mm}
+@media print{
+  .skip,.unit-back,.site-header,.site-footer,.drawer,.crumbs,.sk-js,.sk-related,.sk-ref a{display:none!important}
+  body{background:#fff;color:#000;font-size:10.5pt}
+  .page.sk{padding:0}
+  .sk{display:grid!important;grid-template-columns:1fr 1fr;gap:0 9mm}
+  .sk>*{grid-column:1/-1;max-width:none;width:100%}
+  .sk>.sk-when,.sk>.sk-how{grid-column:auto}
+  .sk .sk-print{display:flex!important}
+  .sk-owner{justify-content:space-between;padding-bottom:2mm;border-bottom:1.5pt solid var(--action);font-size:10.5pt;color:var(--ink)}
+  .sk-foot{gap:4px;margin-top:1.5mm;font-size:9pt}
+  .sk-head{margin-top:2mm}
+  .sk-no{font-size:10pt}
+  .sk-head h1{font-size:21pt;line-height:1.35}
+  .sk-sub{font-size:12.5pt;line-height:1.5}
+  .sk-meta{margin-top:1.5mm;font-size:9.5pt}
+  .sk-sec{margin-top:3mm;break-inside:avoid}
+  .sk .sk-what{margin-top:3.5mm;padding:2.5mm 4mm;border:.75pt solid var(--line-2)}
+  .sk-sec h2,.sk-refs h2{margin-bottom:1mm;font-size:13pt;line-height:1.4;break-after:avoid}
+  .sk-sec p,.sk-sec li,.sk-what p{font-size:10.5pt;line-height:1.5}
+  .sk-sec p+p{margin-top:1mm}
+  .sk-when li,.sk-how li{padding-block:0}
+  .sk-examples li{grid-template-columns:44mm minmax(0,1fr);padding-block:.8mm}
+  .sk-examples h3{font-size:10.5pt;line-height:1.6}
+  .sk-examples small{display:none}
+  .sk-pair{gap:4mm;margin-top:2mm}
+  .sk-pair>div{padding:2mm 4mm}
+  .sk-pair h3{margin-bottom:.5mm;font-size:9.5pt;line-height:1.5}
+  .sk-sec .sk-said{font-size:11pt;line-height:1.5}
+  .sk-try .sk-ask{margin-block:1.5mm;padding:1.5mm 4mm}
+  .sk-sec .sk-small{font-size:9pt}
+  .sk-rule{margin-top:3mm;padding:1.5mm 5mm;border:1.5pt solid var(--action);background:none;color:var(--ink);break-inside:avoid}
+  .sk-rule figcaption{font-size:9.5pt;color:var(--action)}
+  .sk-rule blockquote{margin-top:0;font-size:15pt;line-height:1.6}
+  .sk>.sk-refs{margin-top:3mm;padding-top:1.5mm}
+  .sk-refs h2{font-size:10.5pt}
+  .sk-sec.sk-refs p{font-size:8.5pt;line-height:1.5}
+}
