@@ -196,10 +196,11 @@ def archive(b, items):
             '      <p class="ins-note" role="status"></p>\n'
             '    </dialog>')
 
-def share_html(b, m):
-    q, t = quote(url_of(b, m), safe=''), quote(m['title'], safe='')
+def share_html(url, title, cls='ins-share'):
+    """روابط المشاركة للبصائر والمقالات. روابط عادية، فلا يُحمَّل من هذه المواقع شيء قبل الضغط."""
+    q, t = quote(url, safe=''), quote(title, safe='')
     ext = ' target="_blank" rel="noopener"'
-    return ('<p class="ins-share">مشاركة الرابط: <a href="https://wa.me/?text=' + t + '%20' + q + '"' + ext + '>واتساب</a>'
+    return ('<p class="' + cls + '">مشاركة الرابط: <a href="https://wa.me/?text=' + t + '%20' + q + '"' + ext + '>واتساب</a>'
             '<a href="https://x.com/intent/post?text=' + t + '&amp;url=' + q + '"' + ext + '>X</a>'
             '<a href="https://t.me/share/url?url=' + q + '&amp;text=' + t + '"' + ext + '>تيليجرام</a></p>')
 
@@ -213,7 +214,7 @@ def page(b, m, tpl):
         'text_html': '\n'.join('          <p>' + b.inline(p.strip()) + '</p>' for p in re.split(r'\n+', m['text'].strip()) if p.strip()),
         'source_html': '<p class="ins-source"><b>المصدر</b> ' + b.esc(s(m, 'source')) + '</p>' if s(m, 'source') else '',
         'by_html': '<p class="ins-by"><b>' + b.esc(s(m, 'author') or WRITER) + '</b>' + date + '</p>',
-        'share_html': share_html(b, m),
+        'share_html': share_html(url_of(b, m), m['title']),
         'actions': ACTIONS % {'png': png, 'name': c['name']},
         'png': png, 'name': c['name'], 'view': '../' + c['view'], 'url': url_of(b, m), 'alt': b.esc('بطاقة بصيرة: ' + m['title']),
     })
