@@ -45,6 +45,7 @@ def render_article(tpl, meta, body, site=None, related=None):
         'date': ar_date(meta.get('published', '')),
         'axis_icon': axis_icon(site, meta['axis']) if site else '',
         'related_html': related_card(related, site),
+        'share_html': insights_build.share_html(DOMAIN + '/' + meta['slug'] + '.html', meta['title'], 'post-share'),
         'axis_id': next((s['id'] for s in site['sections'] if s['name'] == meta['axis']), ''),
         'url': DOMAIN + '/' + meta['slug'] + '.html',
         'og_image': DOMAIN + '/' + esc((meta.get('card_image') or c['src']).lstrip('/')),
@@ -229,6 +230,7 @@ def outputs():
              sections_count_text=sections_count_text(len(filled(site, arts))), **home_build.availability(b, 'articles')))
     out['habit-cost.html'] = fill(template('habit-cost.html'), b.chrome('tools', exact=False))
     out['privacy.html'] = fill(template('privacy.html'), dict(b.chrome(''), domain=DOMAIN, cases_stats=cases_build.privacy_note(b)))
+    out['404.html'] = fill(template('404.html'), dict(b.chrome('', root='/'), places=home_build.places(b, '/')))   # تظهر لأي رابط خاطئ على أي عمق، فروابطها كلها من الجذر
     out.update(home_build.outputs(b, site, arts, insights, cases, units))
     out.update(insights_build.outputs(b, insights))
     out.update(cases_build.outputs(b, cases, json.loads(out['search-index.json'])))

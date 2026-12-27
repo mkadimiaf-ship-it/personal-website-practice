@@ -97,12 +97,15 @@ def flags(b, site, arts, insights, cases, units):
 PLACES = (('articles', 'المقالات', 'articles.html'), ('resources', 'موارد الموجّه الطلابي', 'resources.html'),
           ('insights', 'بصائر في النفس', 'insights/'), ('tools', 'الأدوات التفاعلية', 'tools.html'))
 
+def places(b, root=''):
+    """روابط الأقسام التي فيها مواد، ثم الرئيسية."""
+    return ''.join('<li><a href="' + root + u + '">' + t + '</a></li>' for n, t, u in PLACES + ((None, 'الرئيسية', 'index.html'),) if n is None or b.flags[n])
+
 def availability(b, name, root=''):
     """لصفحة خلت من المواد ووصلها الزائر من رابط قديم: تدلّه على المتاح، ولا تُفهرس."""
     if b.flags[name]:
         return {'elsewhere': '', 'robots': 'max-image-preview:large'}
-    links = ''.join('<li><a href="' + root + u + '">' + t + '</a></li>' for n, t, u in PLACES + ((None, 'الرئيسية', 'index.html'),) if n is None or b.flags[n])
-    return {'elsewhere': '  <div class="wrap elsewhere">\n    <p>لا مواد متاحة في هذه الصفحة الآن. يمكنك تصفّح:</p>\n    <ul class="axes">' + links + '</ul>\n  </div>\n', 'robots': 'noindex'}
+    return {'elsewhere': '  <div class="wrap elsewhere">\n    <p>لا مواد متاحة في هذه الصفحة الآن. يمكنك تصفّح:</p>\n    <ul class="axes">' + places(b, root) + '</ul>\n  </div>\n', 'robots': 'noindex'}
 
 def fcard(b, tag, title, text, cta, href, img, alt, pos='50% 50%', soon=False):
     tag = '<span class="tag">' + b.esc(tag) + '</span>' if tag else ''
