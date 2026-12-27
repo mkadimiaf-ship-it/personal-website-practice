@@ -7,6 +7,7 @@ import cases_build
 import units_build
 import skills_build
 import forms_build
+import feed_build
 
 S = '<svg width="{0}" height="{0}" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{1}</svg>'
 ICONS = {   # أيقونات الهوية 2.0 (09-Icons)، و«counselor» و«skills» و«guides» مرسومة على الشبكة والخط نفسيهما
@@ -48,7 +49,7 @@ def make_chrome(b, arts, cases, units):
         v_.update({'cur_' + n: (' aria-current="' + ('page' if exact else 'true') + '"') if n == active else '' for n in NAV})
         put = lambda t: re.sub(r'\{\{(\w+)\}\}', lambda x: v_[x.group(1)], t)
         return {'header': put(head), 'footer': put(foot),
-                'styles': ''.join('<link rel="stylesheet" href="' + root + 'assets/site/' + n + '.css?v=' + v + '">\n' for n in ('site', css)),
+                'styles': ''.join('<link rel="stylesheet" href="' + root + 'assets/site/' + n + '.css?v=' + v + '">\n' for n in ('site', css)) + feed_build.LINK,
                 'script': '<script src="' + root + 'assets/site/site.js?v=' + v + '" defer></script>\n' + ANALYTICS}
     return chrome
 
