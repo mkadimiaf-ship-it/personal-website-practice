@@ -294,7 +294,7 @@ collections:
               - { label: مؤرشفة (تبقى في الحالات السابقة ولا تكون الحالية), value: archived }
               - { label: في سلة المحذوفات, value: trash }
           - { name: published, label: تاريخ النشر ووقته بتوقيت الرياض, widget: datetime, required: false, input_timezone: Asia/Riyadh, default: '{{now}}', hint: 'لجدولة النشر اختر موعدًا قادمًا. تظهر الحالة خلال ساعة تقريبًا من موعدها' }
-          - { name: pin, label: تثبيتها حالةً للأسبوع, widget: boolean, default: false, hint: 'تبقى هي الحالية وإن نُشرت بعدها حالة أحدث، حتى تلغي التثبيت' }
+          - { name: pin, label: تثبيتها حالةً للأسبوع, widget: boolean, default: false, hint: 'للاستثناء فقط: تبقى هي المعروضة ويتوقف التبديل الأسبوعي حتى تلغي التثبيت' }
           - { name: seo_title, label: عنوان محركات البحث (اختياري), widget: string, required: false }
           - { name: seo_description, label: الوصف التعريفي لمحركات البحث (اختياري), widget: text, required: false, hint: 'لا تكشف فيه الخيار الأنسب' }
           - { name: share_image, label: صورة المشاركة الاجتماعية (اختيارية), widget: image, required: false, hint: 'الأنسب 1200×630. وإن تُركت فارغة استُعمل الغلاف' }
@@ -677,6 +677,7 @@ collections:
           - { name: tagline, label: العبارة التعريفية, widget: string }
           - { name: intro, label: المقدمة, widget: text }
           - { name: stats_url, label: رابط عدّاد الإحصاءات, widget: string, required: false, hint: 'اتركه فارغًا إلى أن يُفعَّل العدّاد' }
+          - { name: rotation_start, label: بداية التبديل الأسبوعي, widget: datetime, required: false, date_format: 'YYYY-MM-DD', time_format: false, format: 'YYYY-MM-DD', picker_utc: false, hint: 'أول يوم للحالة الأولى. بعده تتبدّل الحالة المعروضة وحدها كل سبعة أيام بترتيب رقم العدد. اتركه فارغًا لإيقاف التبديل' }
       - name: tools
         label: الأدوات التفاعلية
         file: content/tools.json
