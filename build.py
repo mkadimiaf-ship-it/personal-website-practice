@@ -9,6 +9,7 @@ import home_build
 import units_build
 import skills_build
 import forms_build
+import feed_build
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
@@ -180,7 +181,8 @@ def render_body(blocks):
         t = b['type']
         if t == 'paragraph':
             for para in [x for x in b['text'].strip().split('\n\n') if x.strip()]:
-                out.append(I + '<p>' + inline(para.strip().replace('\n', ' ')) + '</p>')
+                cls = ' class="as-heading"' if re.fullmatch(r'\*\*[^*]+\*\*', para.strip()) else ''   # سطر كله غامق: عنوان، فلا ينفصل عمّا بعده في الطباعة
+                out.append(I + '<p' + cls + '>' + inline(para.strip().replace('\n', ' ')) + '</p>')
         elif t == 'heading':
             out.append(I + '<h2>' + inline(b['text']) + '</h2>')
         elif t in ('rule', 'closing'):
@@ -238,6 +240,7 @@ def outputs():
     out.update(skills_build.outputs(b, b.skills, json.loads(out['search-index.json'])))
     out.update(forms_build.outputs(b, b.forms, json.loads(out['search-index.json'])))
     out['sitemap.xml'] = sitemap(arts, units_build.sitemap_urls(b, units) + skills_build.sitemap_urls(b, b.skills) + forms_build.sitemap_urls(b, b.forms) + cases_build.sitemap_urls(b, cases) + insights_build.sitemap_urls(b, insights))
+    out['feed.xml'] = feed_build.feed(b, arts, insights, cases)
     out['robots.txt'] = 'User-agent: *\nAllow: /\n\nSitemap: ' + DOMAIN + '/sitemap.xml\n'
     return out
 

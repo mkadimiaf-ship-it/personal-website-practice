@@ -51,6 +51,9 @@
     b.addEventListener('click',function(){copy(url).then(function(){b.textContent='نُسخ الرابط ✓';},function(){b.textContent='تعذّر النسخ';}).then(function(){setTimeout(function(){b.textContent=label;},2000);});});
   });
 
+  // طباعة المقالة، ومن نافذة الطباعة نفسها تُحفظ PDF
+  document.querySelectorAll('[data-print-page]').forEach(function(b){b.addEventListener('click',function(){window.print();});});
+
   // القادم من وحدة إرشادية يجد في المورد رابط العودة إلى محطته. تكتبه assets/units/units.js على جهاز الزائر وحده
   try{
     var from=JSON.parse(localStorage.getItem('unit:back')),top=document.getElementById('main');
