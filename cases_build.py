@@ -1,7 +1,7 @@
 """ركن «حالة الأسبوع»: يولّد صفحات cases/ من ملفات content/cases.
 شكل التجربة كله في assets/cases/render.js ويُشغَّل عبر Node. يستدعيه build.py، ولا يُشغَّل وحده."""
 import glob, hashlib, json, os, re, subprocess
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 RIYADH = timezone(timedelta(hours=3))
 SHOWN = ('published', 'archived')
@@ -51,15 +51,33 @@ def load(b):
         m['_state'] = status
     oldest = datetime(1970, 1, 1, tzinfo=RIYADH)
     items.sort(key=lambda m: (when(m) or oldest, m['slug']), reverse=True)
+    rotate(items, s(settings(b), 'rotation_start'), now.date())
     return items
+
+def rotate(items, start, today):
+    """التبديل الأسبوعي: لكل حالة منشورة أسبوع بترتيب رقم العدد، بدءًا من start. والحالة التي تُنشر بعد دورها تأخذ أسبوع نشرها،
+    فلا تُتخطى. وتبقى الأخيرة معروضة إلى أن تُنشر حالة بعدها. الحالة المعروضة تُعلَّم بـ_turn، وإن كان start فارغًا فلا تبديل."""
+    try:
+        start = date.fromisoformat(start[:10])
+    except ValueError:
+        return
+    turn, shown = None, None
+    # المؤرشفة تحفظ أسبوعها في الترتيب، فلا يتقدم ما بعدها، لكنها لا تُعرض
+    for m in sorted(visible(items), key=lambda m: (int(m.get('number') or 0), m['slug'])):
+        week = start + timedelta(days=max(0, (when(m).astimezone(RIYADH).date() - start).days // 7 * 7))
+        turn = week if turn is None else max(turn + timedelta(days=7), week)
+        if turn <= today and m['_state'] == 'published':
+            shown = m
+    if shown:
+        shown['_turn'] = True
 
 def visible(items):
     return [m for m in items if m['_state'] in SHOWN]
 
 def current(items):
-    """الحالة الحالية: المثبّتة إن وُجدت، وإلا الأحدث نشرًا. والمؤرشفة لا تكون حالية."""
+    """الحالة الحالية: المثبّتة إن وُجدت، وإلا صاحبة الدور في التبديل الأسبوعي، وإلا الأحدث نشرًا. والمؤرشفة لا تكون حالية."""
     live = [m for m in items if m['_state'] == 'published']
-    return next((m for m in live if m.get('pin')), live[0] if live else None)
+    return next((m for m in live if m.get('pin')), None) or next((m for m in live if m.get('_turn')), live[0] if live else None)
 
 def render(b, jobs):
     try:
