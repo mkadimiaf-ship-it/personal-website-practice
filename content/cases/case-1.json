@@ -118,7 +118,7 @@
   ],
   "status": "published",
   "published": "2026-12-25T20:52:00+03:00",
-  "pin": false,
+  "pin": true,
   "seo_title": "",
   "seo_description": "",
   "share_image": ""
