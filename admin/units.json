@@ -66,6 +66,16 @@
    "k": "مهارة"
   },
   {
+   "u": "skills/describe-behavior.html",
+   "t": "وصف السلوك",
+   "k": "مهارة"
+  },
+  {
+   "u": "skills/organize-habit.html",
+   "t": "تنظيم العادة",
+   "k": "مهارة"
+  },
+  {
    "u": "habit-cost.html",
    "t": "حاسبة ثمن العادة",
    "k": "أداة"
@@ -107,7 +117,7 @@
    "title": "العادات اليومية",
    "number": 1,
    "order": 1,
-   "topic": "العادة",
+   "topic": "العادات اليومية",
    "state": "published",
    "current": true,
    "featured": true,

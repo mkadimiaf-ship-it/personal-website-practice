@@ -7,6 +7,22 @@
    "category": "مهارات المقابلة الإرشادية",
    "state": "published",
    "problems": []
+  },
+  {
+   "slug": "describe-behavior",
+   "title": "وصف السلوك",
+   "number": 2,
+   "category": "مهارات التصوير",
+   "state": "published",
+   "problems": []
+  },
+  {
+   "slug": "organize-habit",
+   "title": "تنظيم العادة",
+   "number": 3,
+   "category": "المهارات الحياتية",
+   "state": "published",
+   "problems": []
   }
  ]
 }

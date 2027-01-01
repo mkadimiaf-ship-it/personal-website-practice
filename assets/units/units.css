@@ -55,7 +55,7 @@ html:not(.un-on) .un-js{display:none!important}
 .un-intro ol{margin-top:12px;padding-inline-start:24px;list-style:arabic-indic}
 .un-intro li{padding-block:5px;font-size:17px;line-height:1.8}
 .un-intro li::marker{color:var(--accent)}
-.un-path,.un-plan{max-width:860px;margin:64px auto 0}
+.un-path{max-width:860px;margin:64px auto 0}
 .un-path>p{margin-top:6px;font-size:17px}
 
 .un-bar{margin-top:24px;padding-block:16px;border-block:1px solid var(--line)}
@@ -68,7 +68,7 @@ html:not(.un-on) .un-js{display:none!important}
 .un-bar small{display:block;margin-top:8px;font-size:14px}
 
 /* المحطات على خط واحد */
-.un-stations,.un-plan ol{margin:32px 0 0;padding:0;list-style:none}
+.un-stations{margin:32px 0 0;padding:0;list-style:none}
 .un-st{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr);gap:20px;padding-bottom:44px;scroll-margin-top:112px}
 .un-st:not(:last-child)::before{content:"";position:absolute;top:52px;bottom:0;inset-inline-start:25px;width:2px;background:var(--teal-200)}
 .un-st:last-child{padding-bottom:0}
@@ -90,19 +90,33 @@ html:not(.un-on) .un-js{display:none!important}
 .un-check{display:inline-flex;align-items:center;gap:10px;min-height:48px;margin-top:8px;font-size:16px;font-weight:500;color:var(--ink);cursor:pointer}
 .un-check input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--action)}
 
-.un-plan li{padding-block:22px;border-top:1px solid var(--line)}
-.un-plan h3{font-size:20px;line-height:1.6}
-.un-plan li>p{font-size:17px}
-.un-plan dl{display:grid;gap:8px;margin:10px 0 0;font-size:16px}
-.un-plan dl div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 16px}
-.un-plan dt{font-weight:500;color:var(--action)}
-.un-plan dd{margin:0}
-.un-plan dd ul{padding-inline-start:20px;list-style:disc}
-.un-plan dd li{padding-block:2px;border:0}
-.un-plan dd li::marker{color:var(--accent)}
-.un-lead{margin-top:10px;font-size:17px;line-height:1.85}
-.un-mind{margin-top:12px;padding:18px 24px;background:var(--ivory);font-size:16px;line-height:1.85}
-.un-plan dd a{display:inline-block;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+/* بطاقة الوحدة وروابط المحطات */
+.un-card{display:grid;gap:12px;width:100%;margin:4px 0 0;padding-block:16px;border-block:1px solid var(--line);font-size:17px;line-height:1.8}
+.un-card dt{font-size:15px;font-weight:500;color:var(--action)}
+.un-card dd{margin:0;color:var(--ink)}
+.un-card a{font-weight:500;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px;white-space:nowrap}
+.un-jump{margin-top:32px}
+.un-jump ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.un-jump a{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 14px;border:1px solid var(--line-2);color:var(--ink);font-size:16px;font-weight:500;line-height:1.5}
+.un-jump a:hover{border-color:var(--accent)}
+.un-jump span{color:var(--action);font-weight:600}
+
+/* أمثلة الأدوار، وحدود الوحدة، والخاتمة */
+.un-asides{display:grid;gap:0;margin:16px 0 0;border-top:1px solid var(--line)}
+.un-asides div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:0 16px;padding-block:10px;border-bottom:1px solid var(--line);font-size:16px;line-height:1.85}
+.un-asides dt{font-weight:600;color:var(--action)}
+.un-asides dd{margin:0}
+.un-limits{max-width:860px;margin:56px auto 0;padding:clamp(20px,4vw,40px);border:1.5px solid var(--copper)}
+.un .un-limits h2{font-size:22px;margin-bottom:8px}
+.un-limits p{font-size:17px;line-height:1.85}
+.un-limits h3{margin-top:24px;font-size:18px;line-height:1.7}
+.un-limits ul{margin-top:6px;padding-inline-start:24px;list-style:disc}
+.un-limits li{padding-block:3px;font-size:17px;line-height:1.8}
+.un-limits li::marker{color:var(--copper)}
+.un-refer{display:grid;gap:8px;margin-top:16px;padding:16px 20px;background:var(--ivory)}
+.un-close{max-width:860px;margin:56px auto 0;padding:clamp(20px,4vw,36px);background:var(--ivory)}
+.un .un-close h2{font-size:22px}
+.un-close p{margin-top:8px;font-size:17px;line-height:1.85}
 .un-end{display:flex;flex-wrap:wrap;gap:4px 32px;max-width:860px;margin:56px auto 0;padding-top:16px;border-top:1px solid var(--line)}
 
 @media (max-width:900px){
@@ -117,12 +131,14 @@ html:not(.un-on) .un-js{display:none!important}
   .un-go,.un-go .btn,.un-head .btn,.un-list .btn{width:100%}
   .un-feature .un-sum,.un-sum{font-size:17px}
   .un-intro{margin-top:40px;padding:24px 20px}
-  .un-path,.un-plan{margin-top:48px}
+  .un-path{margin-top:48px}
   .un-st{grid-template-columns:40px minmax(0,1fr);gap:14px;scroll-margin-top:88px}
   .un-st:not(:last-child)::before{top:40px;inset-inline-start:19px}
   .un-n{width:40px;height:40px;font-size:16px}
   .un-st h3{font-size:21px;padding-top:3px}
   .un-res a{flex-direction:column;align-items:flex-start}
-  .un-plan dl div{grid-template-columns:1fr}
+  .un-asides div{grid-template-columns:1fr}
+  .un-jump ol{grid-template-columns:1fr 1fr}
+  .un-limits,.un-close{margin-top:40px}
   .un-filter label{flex:1 1 140px}
 }

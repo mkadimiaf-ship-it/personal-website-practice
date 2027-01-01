@@ -32,7 +32,7 @@ collections:
       - { name: description, label: الوصف المختصر لمحركات البحث, widget: text, hint: 'جملتان تقريبًا' }
       - { name: excerpt, label: نبذة تظهر في بطاقة المقال, widget: text }
       - { name: card_image, label: صورة البطاقة بلا نص (اختياري), widget: image, required: false, hint: 'تظهر في «أبرز ما في الموقع». الأنسب صورة عرضية بلا كتابة، وإن تُركت فارغة استُعمل الغلاف' }
-      - { name: axis, label: القسم, widget: select, options: [أصول علم النفس, فهم النفس والسلوك, بناء النفس والسلوك, معجم علم النفس], hint: "القسم الرئيس الذي تظهر تحته المقالة" }
+      - { name: axis, label: القسم, widget: select, options: [أصول علم النفس, فهم النفس والسلوك, بناء النفس والسلوك, معجم النفس], hint: "القسم الرئيس الذي تظهر تحته المقالة" }
       - { name: read_time, label: زمن القراءة, widget: string, hint: 'بهذه الصيغة: ٣ دقائق للقراءة' }
       - { name: published, label: تاريخ النشر, widget: datetime, date_format: 'YYYY-MM-DD', time_format: false, picker_utc: false, format: 'YYYY-MM-DD' }
       - { name: order, label: الترتيب عند تساوي التاريخ, widget: hidden, default: 0 }
@@ -209,7 +209,7 @@ collections:
             min: 3
             max: 4
             summary: '{{fields.text}}'
-            hint: 'ثلاثة أو أربعة، وواحد منها فقط هو الأنسب. اسحب الاختيار لتغيير ترتيبه'
+            hint: 'الأفضل ثلاثة، وواحد منها فقط هو الأنسب. اسحب الاختيار لتغيير ترتيبه'
             default: [{ text: '', best: false, feedback: '' }, { text: '', best: false, feedback: '' }, { text: '', best: false, feedback: '' }]
             fields:
               - { name: text, label: نص الاختيار, widget: text }
@@ -226,7 +226,8 @@ collections:
         label: المحاكاة الحوارية
         fields:
           - name: dialogue
-            label: أسطر الحوار
+            label: أسطر الحوار (اختياري)
+            required: false
             label_singular: سطر
             widget: list
             summary: '{{fields.text}}'
@@ -264,6 +265,8 @@ collections:
           - { name: task_steps, label: خطوات المهمة (اختياري), label_singular: خطوة, widget: list, required: false, field: { name: task_step, label: الخطوة, widget: string } }
           - { name: reflection, label: سؤال للتأمل المهني (اختياري), widget: text, required: false }
           - { name: reflection_note, label: ملاحظة أسفل سؤال التأمل (اختياري), widget: text, required: false }
+          - { name: transfer, label: حالة الانتقال (اختياري), widget: text, required: false, hint: 'موقف موازٍ يجرّب فيه المستفيد المهارة نفسها' }
+          - { name: transfer_question, label: سؤال حالة الانتقال (اختياري), widget: text, required: false }
           - { name: takeaway, label: الخلاصة المهنية, widget: text }
           - { name: skill_card, label: بطاقة مهارة منشورة (اختياري), widget: case-resource, required: false }
       - name: related
@@ -291,7 +294,7 @@ collections:
             options:
               - { label: منشورة (أو مجدولة إن كان الموعد قادمًا), value: published }
               - { label: مسودة مخفية عن الزوار, value: draft }
-              - { label: مؤرشفة (تبقى في الحالات السابقة ولا تكون الحالية), value: archived }
+              - { label: مؤرشفة (تبقى في بقية الحالات ولا تكون الحالية), value: archived }
               - { label: في سلة المحذوفات, value: trash }
           - { name: published, label: تاريخ النشر ووقته بتوقيت الرياض, widget: datetime, required: false, input_timezone: Asia/Riyadh, default: '{{now}}', hint: 'لجدولة النشر اختر موعدًا قادمًا. تظهر الحالة خلال ساعة تقريبًا من موعدها' }
           - { name: pin, label: تثبيتها حالةً للأسبوع, widget: boolean, default: false, hint: 'للاستثناء فقط: تبقى هي المعروضة ويتوقف التبديل الأسبوعي حتى تلغي التثبيت' }
@@ -331,6 +334,7 @@ collections:
           - { name: number, label: رقم البطاقة, widget: skill-number, hint: 'يُقترح تلقائيًا، ويمكنك تعديله' }
           - { name: subtitle, label: العنوان الفرعي, widget: string }
           - { name: category, label: التصنيف, widget: skill-tag, hint: 'اختر من السابق أو اكتب تصنيفًا جديدًا' }
+          - { name: audience, label: لمن هذه البطاقة؟ (اختياري), widget: string, required: false }
           - { name: level, label: المستوى, widget: select, options: [مبتدئ, متوسط, متقدم], default: مبتدئ }
           - { name: minutes, label: مدة القراءة بالدقائق, widget: number, value_type: int, min: 1, max: 20, default: 2 }
       - name: skill
@@ -339,21 +343,25 @@ collections:
           - { name: definition, label: ما المهارة؟, widget: text }
           - { name: when, label: متى تستخدمها؟, label_singular: حالة استخدام, widget: list, required: false, field: { name: use, label: متى, widget: string } }
           - { name: steps, label: كيف تطبّقها؟, label_singular: خطوة, widget: list, field: { name: step, label: الخطوة, widget: string } }
+          - { name: examples_title, label: عنوان الأمثلة (اختياري), widget: string, required: false, hint: 'إن تُرك فارغًا ظهر «أمثلة من الميدان المدرسي»' }
+          - { name: example_label, label: ما الذي يُعرض مع كل موقف؟ (اختياري), widget: string, required: false, hint: 'إن تُرك فارغًا ظهر «السؤال المقترح»' }
           - name: examples
-            label: أمثلة من الميدان المدرسي
+            label: الأمثلة
             label_singular: مثال
             widget: list
             summary: '{{fields.situation}}'
             fields:
-              - { name: situation, label: الموقف المدرسي, widget: string }
-              - { name: question, label: السؤال المقترح, widget: text }
+              - { name: situation, label: الموقف, widget: string }
+              - { name: question, label: السؤال المقترح أو ما يقابله, widget: text }
       - name: mistake_group
         label: انتبه لهذا الخطأ
         fields:
           - { name: mistake, label: شرح الخطأ, widget: text, required: false }
-          - { name: biased, label: صياغة تتضمّن حكمًا مسبقًا, widget: text, required: false, hint: 'تُضاف علامتا التنصيص تلقائيًا' }
+          - { name: biased_label, label: عنوان الصياغة الأولى (اختياري), widget: string, required: false, hint: 'إن تُرك فارغًا ظهر «صياغة تتضمّن حكمًا مسبقًا»' }
+          - { name: biased, label: الصياغة الأولى, widget: text, required: false, hint: 'تُضاف علامتا التنصيص تلقائيًا' }
           - { name: biased_why, label: ما المشكلة فيها؟, widget: text, required: false }
-          - { name: neutral, label: صياغة تساعد على الاستكشاف, widget: text, required: false }
+          - { name: neutral_label, label: عنوان الصياغة الثانية (اختياري), widget: string, required: false, hint: 'إن تُرك فارغًا ظهر «صياغة تساعد على الاستكشاف»' }
+          - { name: neutral, label: الصياغة الثانية, widget: text, required: false }
           - { name: neutral_why, label: بم تتميّز؟ (اختياري), widget: text, required: false }
       - name: practice_group
         label: جرّب المهارة والخلاصة
@@ -533,12 +541,16 @@ collections:
           - { name: cover, label: صورة الغلاف, widget: image, required: false, hint: 'صورة عرضية بلا كتابة. الأنسب 1200×900' }
           - { name: cover_alt, label: وصف الصورة (للمكفوفين ومحركات البحث), widget: string, required: false }
           - { name: topic, label: الموضوع, widget: unit-tag, hint: 'اختر من السابق أو اكتب موضوعًا جديدًا' }
-          - { name: audience, label: الفئة المستهدفة, widget: string, default: الموجّه الطلابي في المرحلة المتوسطة }
+          - { name: audience, label: الفئة المستهدفة, widget: string, hint: 'مثل: الوالدان والمعلم والموجّه الطلابي' }
           - { name: stage, label: المرحلة الدراسية, widget: select, options: [الابتدائية, المتوسطة, الثانوية, جميع المراحل], default: المتوسطة }
           - { name: level, label: المستوى, widget: select, options: [مبتدئ, متوسط, متقدم], default: مبتدئ }
-          - { name: duration, label: المدة المقترحة, widget: select, options: [أسبوع واحد, أسبوعان, ثلاثة أسابيع, أربعة أسابيع, خمسة أسابيع, ستة أسابيع, سبعة أسابيع, ثمانية أسابيع], default: أربعة أسابيع }
+          - { name: duration, label: المدة المقترحة (اختياري), widget: string, required: false }
+          - { name: question, label: السؤال الذي تعالجه الوحدة, widget: text, required: false }
+          - { name: skill, label: المهارة المستهدفة, widget: string, required: false }
+          - { name: output, label: بماذا سيخرج المستفيد؟, widget: text, required: false }
+          - { name: output_example, label: رابط مثال على المخرج (اختياري), widget: string, required: false, hint: 'مثل: /files/forms/habit-tracking-example.pdf' }
           - { name: goals, label: أهداف الوحدة, label_singular: هدف, widget: list, required: false, field: { name: goal, label: الهدف, widget: string } }
-          - { name: outcomes, label: ما الذي سيتمكن الموجّه من القيام به بعد إتمام الوحدة؟, label_singular: مخرج, widget: list, required: false, field: { name: outcome, label: سيتمكن من, widget: string } }
+          - { name: outcomes, label: ما يدل على تحقّق الأهداف, label_singular: مخرج, hint: 'لكل هدف مخرج يقابله بالترتيب نفسه', widget: list, required: false, field: { name: outcome, label: المخرج, widget: string } }
       - name: path
         label: مسار الوحدة
         fields:
@@ -550,17 +562,26 @@ collections:
             summary: '{{fields.title}}'
             hint: 'اسحب المحطة لتغيير ترتيبها. المحطة التي لا مورد منشورًا فيها لا تظهر للزائر، ويُعاد الترقيم تلقائيًا'
             default:
-              - { id: understand, title: افهم الموضوع, goal: بناء التصور الأولي, note: '', expected: 1, resources: [] }
-              - { id: define, title: اضبط المفهوم, goal: فهم المفهوم وحدوده, note: '', expected: 1, resources: [] }
-              - { id: cases, title: تأمّل الحالات, goal: تنمية القدرة على فهم السلوك, note: '', expected: 4, resources: [] }
-              - { id: skill, title: اكتسب المهارة, goal: تعلّم الممارسة, note: '', expected: 1, resources: [] }
-              - { id: tool, title: طبّق الأداة, goal: توظيف المعرفة ميدانيًا, note: '', expected: 1, resources: [] }
-              - { id: follow, title: تابع الأثر, goal: متابعة التغير وتقويمه, note: '', expected: 1, resources: [] }
+              - { id: understand, title: افهم الموضوع, goal: بناء المعرفة, note: '', asides: [], expected: 1, resources: [] }
+              - { id: cases, title: تأمّل الموقف, goal: ربط المعرفة بالواقع, note: '', asides: [], expected: 1, resources: [] }
+              - { id: explore, title: استكشف واقعك, goal: فهم الذات والمعنى والسياق, note: '', asides: [], expected: 1, resources: [] }
+              - { id: skill, title: اكتسب المهارة, goal: التدريب على أداء محدد, note: '', asides: [], expected: 1, resources: [] }
+              - { id: apply, title: طبّق ما تعلمت, goal: الانتقال إلى الممارسة, note: '', asides: [], expected: 1, resources: [] }
+              - { id: follow, title: تابع الأثر, goal: مراجعة التطبيق, note: '', asides: [], expected: 1, resources: [] }
             fields:
               - { name: id, label: المعرّف, widget: hidden, default: '{{uuid_shorter}}' }
               - { name: title, label: عنوان المحطة, widget: string }
               - { name: goal, label: هدفها, widget: string, required: false }
-              - { name: note, label: تعليمات مختصرة للموجّه, widget: text, required: false }
+              - { name: note, label: تعليمات مختصرة, widget: text, required: false }
+              - name: asides
+                label: أمثلة الأدوار وما جاء من التراث (اختياري)
+                label_singular: مثال
+                widget: list
+                required: false
+                summary: '{{fields.label}}'
+                fields:
+                  - { name: label, label: 'العنوان، مثل: في البيت', widget: string }
+                  - { name: text, label: النص, widget: text }
               - name: resources
                 label: الموارد المرتبطة
                 label_singular: مورد
@@ -569,29 +590,22 @@ collections:
                 hint: 'القائمة من المنشور في الموقع. لتعديل المورد نفسه افتحه من قسمه في اللوحة'
                 field: { name: url, label: المورد, widget: unit-resource }
               - { name: expected, label: عدد الموارد المستهدف, widget: number, value_type: int, min: 1, default: 1, required: false, hint: 'للوحة الإدارة وحدها، مثل أربع حالات. ينبّهك حتى يكتمل العدد' }
-      - name: plan
-        label: خطة التنفيذ الأسبوعية
+      - name: limits
+        label: حدود الوحدة والإحالة والخاتمة
         fields:
-          - { name: plan_intro, label: مقدمة الخطة (اختياري), widget: text, required: false }
-          - name: weeks
-            label: الأسابيع
-            label_singular: أسبوع
+          - { name: limits_intro, label: حدود الوحدة, widget: text, required: false }
+          - name: limits_roles
+            label: حدود كل دور
+            label_singular: دور
             widget: list
-            collapsed: true
             required: false
-            summary: '{{fields.title}}'
-            hint: 'ما تتركه فارغًا لا يظهر للزائر'
+            summary: '{{fields.label}}'
             fields:
-              - { name: title, label: عنوان الأسبوع (اختياري), widget: string, required: false }
-              - { name: goal, label: الهدف الأسبوعي, widget: text, required: false }
-              - { name: case, label: الحالة الإرشادية, widget: unit-resource, required: false }
-              - { name: skill, label: المهارة المطلوبة, widget: unit-resource, required: false }
-              - { name: skill_name, label: اسم المهارة في الخطة (اختياري), widget: string, required: false, hint: 'لمهارة ليست لها بطاقة بعد. ومتى نُشرت بطاقتها فاخترها في الحقل السابق ليصبح الاسم رابطًا' }
-              - { name: task, label: المهمة التطبيقية, widget: text, required: false }
-              - { name: resource, label: المورد المرتبط, widget: unit-resource, required: false }
-              - { name: resource_note, label: ما المطلوب من المورد؟ (اختياري), widget: string, required: false }
-              - { name: indicator, label: مؤشر المتابعة, widget: text, required: false, hint: 'لقائمة: ابدأ كل بند في سطر بشرطة ومسافة' }
-          - { name: plan_note, label: تنبيه في نهاية الخطة (اختياري), widget: text, required: false }
+              - { name: label, label: الدور, widget: string }
+              - { name: text, label: النص, widget: text }
+          - { name: limits_stop, label: علامات التوقف وطلب المختص, label_singular: علامة, widget: list, required: false, field: { name: sign, label: العلامة, widget: string } }
+          - { name: limits_note, label: إلى من يلجأ المستفيد؟, widget: text, required: false }
+          - { name: closing, label: خاتمة الوحدة (اختياري), widget: text, required: false }
       - name: publishing
         label: إعدادات النشر
         fields:
@@ -635,7 +649,7 @@ collections:
               - { name: case_image, label: صورة بطاقة حالة الأسبوع, widget: image }
               - { name: case_image_alt, label: وصف الصورة, widget: string, required: false }
       - name: resources
-        label: موارد الموجّه الطلابي
+        label: الموارد الإرشادية
         file: content/resources.json
         format: json
         fields:

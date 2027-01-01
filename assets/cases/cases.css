@@ -45,6 +45,10 @@ html:not(.cs-on) .cs-stage{margin-bottom:56px}
 .cs-opt{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border:1.5px solid var(--line-2);font-size:18px;line-height:1.7;cursor:pointer;transition:border-color .18s,background .18s}
 .cs-opt+.cs-opt{margin-top:10px}
 .cs-opt:hover{border-color:var(--accent)}
+.cs-why{display:block;margin-top:24px;font-size:18px;font-weight:500;color:var(--ink)}
+.cs-why textarea{display:block;width:100%;margin-top:8px;padding:12px 14px;border:1.5px solid var(--line-2);border-radius:0;background:#fff;color:var(--text);font:400 17px/1.8 var(--sans);resize:vertical}
+.cs-why small{display:block;margin-top:6px;font-size:15px;font-weight:400;line-height:1.7;color:var(--text)}
+.cs-stage .cs-mywhy{margin-top:12px;padding-top:12px;border-top:1px solid var(--line-2);white-space:pre-line}
 .cs-opt input,.cs-done input{flex:none;width:22px;height:22px;margin:4px 0 0;accent-color:var(--action)}
 .cs-opt:has(:checked){border-color:var(--action);background:var(--ivory);color:var(--ink);font-weight:500}
 .cs-opt:has(:focus-visible),.cs-done:has(:focus-visible){outline:2px solid var(--teal);outline-offset:3px}

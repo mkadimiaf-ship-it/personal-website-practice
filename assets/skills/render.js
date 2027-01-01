@@ -30,14 +30,14 @@
   function page(c, opt) {
     var section = function (id, title, body, cls) { return body ? '<section class="sk-sec' + (cls ? ' ' + cls : '') + '" aria-labelledby="sk-' + id + '"><h2 id="sk-' + id + '">' + title + '</h2>' + body + '</section>' : ''; };
     var list = function (tag, items) { items = texts(items); return items.length ? '<' + tag + '>' + items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</' + tag + '>' : ''; };
-    var meta = [['التصنيف', c.category], ['المستوى', c.level], ['مدة القراءة', minutes(c.minutes)]].filter(function (m) { return str(m[1]); })
+    var meta = [['التصنيف', c.category], ['لمن', c.audience], ['المستوى', c.level], ['مدة القراءة', minutes(c.minutes)]].filter(function (m) { return str(m[1]); })
       .map(function (m) { return '<div><dt>' + m[0] + '</dt><dd>' + esc(m[1]) + '</dd></div>'; }).join('');
 
     var examples = rows(c.examples, 'situation', 'question').map(function (x) {
-      return '<li><h3><span class="sr-only">الموقف المدرسي: </span>' + esc(x.situation) + '</h3><p><small>السؤال المقترح</small>' + esc(x.question) + '</p></li>';
+      return '<li><h3><span class="sr-only">الموقف: </span>' + esc(x.situation) + '</h3><p><small>' + esc(str(c.example_label) || 'السؤال المقترح') + '</small>' + esc(x.question) + '</p></li>';
     }).join('');
     var said = function (cls, label, text, why) { return str(text) ? '<div class="' + cls + '"><h3>' + label + '</h3><p class="sk-said">' + esc(bare(text)) + '</p>' + (str(why) ? '<p>' + esc(why) + '</p>' : '') + '</div>' : ''; };
-    var pair = said('sk-biased', 'صياغة تتضمّن حكمًا مسبقًا', c.biased, c.biased_why) + said('sk-open', 'صياغة تساعد على الاستكشاف', c.neutral, c.neutral_why);
+    var pair = said('sk-biased', esc(str(c.biased_label) || 'صياغة تتضمّن حكمًا مسبقًا'), c.biased, c.biased_why) + said('sk-open', esc(str(c.neutral_label) || 'صياغة تساعد على الاستكشاف'), c.neutral, c.neutral_why);
     var practice = paras(c.practice) + (str(c.reflection) ? '<p class="sk-ask">' + esc(c.reflection) + '</p>' : '') + (str(c.practice_note) ? '<p class="sk-small">' + esc(c.practice_note) + '</p>' : '');
     var refs = rows(c.references, 'citation');
     var refHtml = refs.map(function (r) {
@@ -48,7 +48,7 @@
     }).join('');
 
     return '<article class="wrap page sk" data-skill="' + esc(opt.slug) + '" data-url="' + esc(opt.url) + '" aria-labelledby="page-title">'
-      + '<nav class="crumbs" aria-label="مسار التصفح"><a href="../index.html">الرئيسية</a><span class="sep" aria-hidden="true">›</span><a href="../resources.html">موارد الموجّه الطلابي</a><span class="sep" aria-hidden="true">›</span><a href="../resources.html#res-skills">المهارات الإرشادية</a></nav>'
+      + '<nav class="crumbs" aria-label="مسار التصفح"><a href="../index.html">الرئيسية</a><span class="sep" aria-hidden="true">›</span><a href="../resources.html">الموارد الإرشادية</a><span class="sep" aria-hidden="true">›</span><a href="../resources.html#res-skills">المهارات الإرشادية</a></nav>'
       + '<p class="sk-print sk-owner"><b>أنس بن عبدالرحمن الصامل</b><span>alsaml.com</span></p>'
       + '<header class="sk-head"><p class="sk-no">بطاقة مهارة ' + number(c.number) + '</p><h1 id="page-title">' + esc(c.title) + '</h1><p class="sk-sub">' + esc(c.subtitle) + '</p><dl class="sk-meta">' + meta + '</dl>'
       + '<div class="sk-actions sk-js"><button class="btn" type="button" data-share aria-expanded="false" aria-controls="sk-share">مشاركة البطاقة</button><button class="btn" type="button" data-print>طباعة البطاقة</button></div>'
@@ -57,7 +57,7 @@
       + section('what', 'ما المهارة؟', paras(c.definition), 'sk-what')
       + section('when', 'متى تستخدمها؟', list('ul', c.when), 'sk-when')
       + section('how', 'كيف تطبّقها؟', list('ol', c.steps), 'sk-how')
-      + section('examples', 'أمثلة من الميدان المدرسي', examples && '<ul class="sk-examples">' + examples + '</ul>')
+      + section('examples', esc(str(c.examples_title) || 'أمثلة من الميدان المدرسي'), examples && '<ul class="sk-examples">' + examples + '</ul>')
       + section('mistake', 'انتبه لهذا الخطأ', paras(c.mistake) + (pair && '<div class="sk-pair">' + pair + '</div>'))
       + section('try', 'جرّب المهارة', practice, 'sk-try')
       + (str(c.takeaway) ? '<figure class="sk-rule"><figcaption>خلاصة المهارة</figcaption><blockquote>' + esc(bare(c.takeaway)) + '</blockquote></figure>' : '')

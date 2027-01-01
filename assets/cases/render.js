@@ -30,7 +30,6 @@
     if (best !== 1) out.push(best ? 'حُدّد أكثر من خيار أنسب، والمطلوب واحد' : 'لم يُحدَّد الخيار الأنسب');
     if (o.some(function (x) { return !x || !str(x.text) || !str(x.feedback); })) out.push('أحد الاختيارات بلا نص أو بلا تفسير');
     if (!(c.steps || []).filter(str).length) out.push('أضف خطوات تطبيق المهارة');
-    if (!(c.dialogue || []).some(function (x) { return x && str(x.text); })) out.push('أضف أسطر المحاكاة الحوارية');
     return out;
   }
 
@@ -52,20 +51,20 @@
 
     var two = '<form class="cs-form"><fieldset><legend>' + inline(c.question) + '</legend>'
       + options.map(function (o, i) { return '<label class="cs-opt"><input type="radio" name="cs-choice" value="' + ids[i] + '"><span>' + inline(o && o.text) + '</span></label>'; }).join('')
-      + '</fieldset><div class="cs-actions cs-js">' + back(1) + '<button class="btn btn-main" type="submit" disabled>اعتمد اختيارك</button></div></form>';
+      + '</fieldset><label class="cs-why cs-js"><span>لماذا اخترت هذه البداية؟</span><textarea name="cs-why" rows="3" required maxlength="600" aria-describedby="cs-why-note"></textarea><small id="cs-why-note">اكتب سببك قبل أن تظهر القراءة المهنية. يبقى في هذه الصفحة، ولا يُحفظ ولا يُرسل. لا تكتب بيانات طالب.</small></label><div class="cs-actions cs-js">' + back(1) + '<button class="btn btn-main" type="submit" disabled>اعتمد اختيارك</button></div></form>';
 
     var found = (c.findings || []).filter(function (x) { return x && str(x.label) && str(x.text); });
     var three = '<div class="cs-yours cs-js" aria-live="polite"></div>'
       + '<ul class="cs-notes">' + options.map(function (o, i) {
         o = o || {};
-        return '<li data-opt="' + ids[i] + '"' + (o.best ? ' data-best' : '') + '>' + (o.best ? '<b class="cs-tag">الخيار الأنسب</b>' : '') + '<p class="cs-said">' + inline(o.text) + '</p><p>' + inline(o.feedback) + '</p></li>';
+        return '<li data-opt="' + ids[i] + '"' + (o.best ? ' data-best' : '') + '>' + (o.best ? '<b class="cs-tag">الأنسب في هذا الموقف</b>' : '') + '<p class="cs-said">' + inline(o.text) + '</p><p>' + inline(o.feedback) + '</p></li>';
       }).join('') + '</ul>'
       + '<details class="cs-rest cs-js"><summary>تفسير بقية الاختيارات</summary><ul></ul></details>'
       + '<div class="cs-text">' + paras(c.reading) + '</div>'
       + '<h3>كيف تطبّق المهارة؟</h3><ol class="cs-how">' + (c.steps || []).filter(str).map(function (s) { return '<li>' + inline(s) + '</li>'; }).join('') + '</ol>'
-      + '<h3>محاكاة حوارية</h3><dl class="cs-talk">' + (c.dialogue || []).filter(function (l) { return l && str(l.text); }).map(function (l) {
+      + ((c.dialogue || []).some(function (l) { return l && str(l.text); }) ? '<h3>محاكاة حوارية</h3><dl class="cs-talk">' + (c.dialogue || []).filter(function (l) { return l && str(l.text); }).map(function (l) {
         return '<div class="' + (l.who === 'counselor' ? 'me' : 'them') + '"><dt>' + esc(who[l.who] || str(l.name) || 'آخر') + '</dt><dd>' + inline(l.text) + '</dd></div>';
-      }).join('') + '</dl>'
+      }).join('') + '</dl>' : '')
       + (found.length || str(c.findings_note) ? '<h3>ماذا اكتشفنا من الحوار؟</h3>' + (found.length ? '<dl class="cs-found">' + found.map(function (x) {
         return '<div><dt>' + inline(x.label) + '</dt><dd>' + inline(x.text) + '</dd></div>';
       }).join('') + '</dl>' : '') + (str(c.findings_note) ? '<p class="cs-mind">' + inline(c.findings_note) + '</p>' : '') : '')
@@ -75,7 +74,8 @@
     var card = opt.skillCard ? '<p><a class="all-link" data-res href="' + esc(opt.skillCard.url) + '">بطاقة المهارة: ' + esc(opt.skillCard.title) + '</a></p>' : '';
     var res = opt.resources || [], todo = (c.task_steps || []).filter(str);
     var four = '<div class="cs-skill"><h3>' + esc(c.skill_name) + '</h3><p>' + inline(c.skill_definition) + '</p>' + (str(c.goal) ? '<p><b>هدف الحالة:</b> ' + inline(c.goal) + '</p>' : '') + card + '</div>'
-      + '<h3>مهمتك هذا الأسبوع</h3><p>' + inline(c.task) + '</p>'
+      + (str(c.transfer) ? '<div class="cs-think"><h3>حالة انتقال</h3><p>' + inline(c.transfer) + '</p>' + (str(c.transfer_question) ? '<p><b>' + inline(c.transfer_question) + '</b></p>' : '') + '</div>' : '')
+      + '<h3>مهمتك التطبيقية</h3><p>' + inline(c.task) + '</p>'
       + (todo.length ? '<ol class="cs-how cs-todo">' + todo.map(function (s) { return '<li>' + inline(s) + '</li>'; }).join('') + '</ol>' : '')
       + (str(c.reflection) ? '<div class="cs-think"><h3>سؤال للتأمل المهني</h3><p>' + inline(c.reflection) + '</p>' + (str(c.reflection_note) ? '<p class="cs-hint">' + inline(c.reflection_note) + '</p>' : '') + '</div>' : '')
       + '<label class="cs-done cs-js"><input type="checkbox" id="cs-field"><span>أتممت التطبيق الميداني</span></label>'
@@ -92,7 +92,7 @@
 
     return '<article class="wrap page cs" data-case="' + esc(opt.slug) + '" data-url="' + esc(opt.url) + '" data-stats="' + esc(opt.stats) + '"' + (opt.preview ? ' data-preview' : '') + ' aria-labelledby="page-title">'
       + (opt.notice ? '<p class="cs-notice">' + esc(opt.notice) + '</p>' : '')
-      + '<nav class="crumbs" aria-label="مسار التصفح"><a href="../index.html">الرئيسية</a><span class="sep" aria-hidden="true">›</span><a href="../resources.html">موارد الموجّه الطلابي</a><span class="sep" aria-hidden="true">›</span><a href="./">حالة الأسبوع</a></nav>'
+      + '<nav class="crumbs" aria-label="مسار التصفح"><a href="../index.html">الرئيسية</a><span class="sep" aria-hidden="true">›</span><a href="../resources.html">الموارد الإرشادية</a><span class="sep" aria-hidden="true">›</span><a href="./">حالة الأسبوع</a></nav>'
       + '<header class="cs-head"><p class="cs-no">العدد ' + number(c.number) + '</p><h1 id="page-title">' + esc(c.title) + '</h1><dl class="cs-meta">' + meta + '</dl></header>'
       + '<ol class="cs-steps cs-js" aria-label="مراحل الحالة">' + SHORT.map(function (s, i) { return '<li data-mark="' + (i + 1) + '"><span>' + ar(i + 1) + '</span> ' + s + '</li>'; }).join('') + '</ol>'
       + stage(1, one) + stage(2, two) + stage(3, three) + stage(4, four) + '</article>';

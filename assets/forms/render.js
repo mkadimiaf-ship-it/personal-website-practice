@@ -40,7 +40,7 @@
     }).join('');
 
     return '<article class="wrap page sk fm" data-form="' + esc(opt.slug) + '" data-url="' + esc(opt.url) + '" aria-labelledby="page-title">'
-      + '<nav class="crumbs" aria-label="مسار التصفح"><a href="../index.html">الرئيسية</a><span class="sep" aria-hidden="true">›</span><a href="../resources.html">موارد الموجّه الطلابي</a><span class="sep" aria-hidden="true">›</span><a href="../resources.html#res-forms">النماذج التطبيقية</a></nav>'
+      + '<nav class="crumbs" aria-label="مسار التصفح"><a href="../index.html">الرئيسية</a><span class="sep" aria-hidden="true">›</span><a href="../resources.html">الموارد الإرشادية</a><span class="sep" aria-hidden="true">›</span><a href="../resources.html#res-forms">النماذج التطبيقية</a></nav>'
       + '<header class="sk-head"><p class="sk-no">نموذج تطبيقي</p><h1 id="page-title">' + esc(c.title) + '</h1><p class="sk-sub">' + esc(c.subtitle) + '</p><dl class="sk-meta">' + meta + '</dl><div class="fm-sum">' + paras(c.summary) + '</div></header>'
       + '<div class="fm-use"><div class="fm-files">' + use + '<button class="btn sk-js" type="button" data-share aria-expanded="false" aria-controls="sk-share">مشاركة رابط المورد</button></div>'
       + '<div class="sk-actions sk-js" id="sk-share" hidden><a class="btn"' + blank + ' href="https://wa.me/?text=' + encodeURIComponent(str(c.title) + ' ' + str(opt.url)) + '">واتساب</a><button class="btn" type="button" data-copy>نسخ الرابط</button></div>'
