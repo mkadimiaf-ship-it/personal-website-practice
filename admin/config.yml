@@ -554,6 +554,8 @@ collections:
       - name: path
         label: مسار الوحدة
         fields:
+          - { name: story_title, label: عنوان القصة الممتدة (اختياري), widget: string, required: false }
+          - { name: story_note, label: تعريف القصة (اختياري), widget: text, required: false }
           - name: stations
             label: المحطات
             label_singular: محطة
@@ -572,6 +574,17 @@ collections:
               - { name: id, label: المعرّف, widget: hidden, default: '{{uuid_shorter}}' }
               - { name: title, label: عنوان المحطة, widget: string }
               - { name: goal, label: هدفها, widget: string, required: false }
+              - { name: intro, label: لماذا هذه المحطة؟ (جملة), widget: string, required: false }
+              - { name: story, label: ما يحدث في القصة هنا (اختياري), widget: text, required: false }
+              - name: questions
+                label: أسئلة الفهم (اختياري)
+                label_singular: سؤال
+                widget: list
+                required: false
+                summary: '{{fields.label}}'
+                fields:
+                  - { name: label, label: 'البُعد، مثل: المعنى', widget: string }
+                  - { name: text, label: السؤال, widget: text }
               - { name: note, label: تعليمات مختصرة, widget: text, required: false }
               - name: asides
                 label: أمثلة الأدوار وما جاء من التراث (اختياري)
@@ -590,6 +603,9 @@ collections:
                 hint: 'القائمة من المنشور في الموقع. لتعديل المورد نفسه افتحه من قسمه في اللوحة'
                 field: { name: url, label: المورد, widget: unit-resource }
               - { name: expected, label: عدد الموارد المستهدف, widget: number, value_type: int, min: 1, default: 1, required: false, hint: 'للوحة الإدارة وحدها، مثل أربع حالات. ينبّهك حتى يكتمل العدد' }
+              - { name: task, label: مهمة المستفيد, widget: text, required: false }
+              - { name: output, label: بماذا يخرج من المحطة؟, widget: string, required: false }
+              - { name: next, label: جملة الانتقال إلى المحطة التالية (اختياري), widget: string, required: false }
       - name: limits
         label: حدود الوحدة والإحالة والخاتمة
         fields:

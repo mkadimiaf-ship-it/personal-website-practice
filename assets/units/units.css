@@ -90,6 +90,20 @@ html:not(.un-on) .un-js{display:none!important}
 .un-check{display:inline-flex;align-items:center;gap:10px;min-height:48px;margin-top:8px;font-size:16px;font-weight:500;color:var(--ink);cursor:pointer}
 .un-check input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--action)}
 
+/* داخل المحطة: المقدمة، والقصة الممتدة، والمهمة ومخرجها، والانتقال */
+.un-open{margin-top:10px;font-size:18px;font-weight:500;line-height:1.85;color:var(--ink)}
+.un-tale{margin-top:28px;padding-inline-start:20px;border-inline-start:3px solid var(--copper)}
+.un-tale h3{font-size:19px;line-height:1.6}
+.un-tale p{font-size:17px;line-height:1.85}
+.un-story{display:grid;gap:8px;margin:16px 0;padding:16px 20px;border-inline-start:3px solid var(--copper);background:var(--ivory);font-size:17px;line-height:1.85}
+.un-story h4{margin:0;font-size:15px;font-weight:600;line-height:1.6;color:var(--link)}
+.un-asides+.un-asides{border-top:0;margin-top:0}
+.un-do{display:grid;gap:10px;margin:20px 0 0;padding:16px 20px;border:1.5px solid var(--action);font-size:17px;line-height:1.8}
+.un-do div{display:grid;grid-template-columns:72px minmax(0,1fr);gap:0 16px}
+.un-do dt{font-weight:600;color:var(--action)}
+.un-do dd{margin:0;color:var(--ink)}
+.un-then{margin-top:6px;font-size:16px;line-height:1.8}
+
 /* بطاقة الوحدة وروابط المحطات */
 .un-card{display:grid;gap:12px;width:100%;margin:4px 0 0;padding-block:16px;border-block:1px solid var(--line);font-size:17px;line-height:1.8}
 .un-card dt{font-size:15px;font-weight:500;color:var(--action)}
@@ -137,7 +151,8 @@ html:not(.un-on) .un-js{display:none!important}
   .un-n{width:40px;height:40px;font-size:16px}
   .un-st h3{font-size:21px;padding-top:3px}
   .un-res a{flex-direction:column;align-items:flex-start}
-  .un-asides div{grid-template-columns:1fr}
+  .un-asides div,.un-do div{grid-template-columns:1fr}
+  .un-story,.un-do{padding:14px 16px}
   .un-jump ol{grid-template-columns:1fr 1fr}
   .un-limits,.un-close{margin-top:40px}
   .un-filter label{flex:1 1 140px}
