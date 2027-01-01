@@ -95,7 +95,7 @@ def flags(b, site, arts, insights, cases, units):
              featured=f['articles'] or f['insights'] or f['tools'] or bool(cases_build.current(cases)))
     return f
 
-PLACES = (('articles', 'المقالات', 'articles.html'), ('resources', 'موارد الموجّه الطلابي', 'resources.html'),
+PLACES = (('articles', 'المقالات', 'articles.html'), ('resources', 'الموارد الإرشادية', 'resources.html'),
           ('insights', 'بصائر في النفس', 'insights/'), ('tools', 'الأدوات التفاعلية', 'tools.html'))
 
 def places(b, root=''):
@@ -194,8 +194,8 @@ def search_index(b, site, arts, insights, res, tools, cases, units):
     out += [{'k': 'أداة', 't': t['title'], 'u': link(t['url']), 'd': t['description'], 'x': 'أداة تفاعلية'} for t in tools]
     out += cases_build.search_rows(cases) + units_build.search_rows(b, units)
     for x in res['sections']:
-        out += [{'k': i.get('kind') or 'مورد', 't': i['title'], 'u': item_url(x, i), 'd': i.get('description') or x['description'], 'x': ' '.join([x['name'], 'موارد الموجّه الطلابي', i.get('words') or '']).strip()} for i in x['items']]
-        out.append({'k': 'قسم', 't': x['name'], 'u': 'resources.html#' + x['id'], 'd': x['description'], 'x': 'موارد الموجّه الطلابي'})
+        out += [{'k': i.get('kind') or 'مورد', 't': i['title'], 'u': item_url(x, i), 'd': i.get('description') or x['description'], 'x': ' '.join([x['name'], 'الموارد الإرشادية', i.get('words') or '']).strip()} for i in x['items']]
+        out.append({'k': 'قسم', 't': x['name'], 'u': 'resources.html#' + x['id'], 'd': x['description'], 'x': 'الموارد الإرشادية'})
     out += [{'k': 'قسم', 't': s['name'], 'u': 'articles.html#' + s['id'], 'd': 'قسم من أقسام المقالات', 'x': ''} for s in b.filled(site, arts)]
     if insights:
         out.append({'k': 'قسم', 't': insights_build.TITLE, 'u': 'insights/', 'd': insights_build.TAGLINE, 'x': ''})

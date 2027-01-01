@@ -63,7 +63,7 @@ def json_ld(b, m, section):
             'educationalLevel': s(m, 'level'), 'about': s(m, 'category'), 'audience': {'@type': 'Audience', 'audienceType': s(m, 'audience')},
             'citation': [s(r, 'citation') for r in m.get('references') or [] if r and s(r, 'citation')], 'isAccessibleForFree': True, 'author': {'@type': 'Person', 'name': 'أنس بن عبدالرحمن الصامل', 'url': home}}
     crumbs = {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': i, 'name': n, 'item': u} for i, (n, u) in
-              enumerate((('الرئيسية', home), ('موارد الموجّه الطلابي', res), (section, res + '#' + SECTION), (m['title'], url_of(b, m))), 1)]}
+              enumerate((('الرئيسية', home), ('الموارد الإرشادية', res), (section, res + '#' + SECTION), (m['title'], url_of(b, m))), 1)]}
     return '<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', '@graph': [data, crumbs]}, ensure_ascii=False).replace('<', '\\u003c') + '</script>\n'
 
 def outputs(b, items, index):

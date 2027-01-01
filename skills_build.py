@@ -67,10 +67,10 @@ def related(b, m, index, me=None):
 def json_ld(b, m, section):
     home, res = b.DOMAIN + '/', b.DOMAIN + '/resources.html'
     data = {'@type': 'LearningResource', 'name': m['title'], 'alternativeHeadline': s(m, 'subtitle'), 'description': s(m, 'seo_description') or s(m, 'definition'), 'inLanguage': 'ar', 'url': url_of(b, m), 'learningResourceType': 'بطاقة مهارة إرشادية',
-            'educationalLevel': s(m, 'level'), 'about': s(m, 'category'), 'timeRequired': 'PT' + str(int(m.get('minutes') or 2)) + 'M', 'audience': {'@type': 'Audience', 'audienceType': 'الموجّه الطلابي'},
+            'educationalLevel': s(m, 'level'), 'about': s(m, 'category'), 'timeRequired': 'PT' + str(int(m.get('minutes') or 2)) + 'M', 'audience': {'@type': 'Audience', 'audienceType': s(m, 'audience') or 'الموجّه الطلابي'},
             'citation': [s(r, 'citation') for r in m.get('references') or [] if r and s(r, 'citation')], 'isAccessibleForFree': True, 'author': {'@type': 'Person', 'name': 'أنس بن عبدالرحمن الصامل', 'url': home}}
     crumbs = {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': i, 'name': n, 'item': u} for i, (n, u) in
-              enumerate((('الرئيسية', home), ('موارد الموجّه الطلابي', res), (section, res + '#' + SECTION), (m['title'], url_of(b, m))), 1)]}
+              enumerate((('الرئيسية', home), ('الموارد الإرشادية', res), (section, res + '#' + SECTION), (m['title'], url_of(b, m))), 1)]}
     return '<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', '@graph': [data, crumbs]}, ensure_ascii=False).replace('<', '\\u003c') + '</script>\n'
 
 def outputs(b, items, index):

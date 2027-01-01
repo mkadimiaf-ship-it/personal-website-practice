@@ -8,7 +8,7 @@ import insights_build
 
 s = cases_build.s
 SECTION_KIND = {'res-forms': 'نموذج', 'res-skills': 'مهارة', 'res-guides': 'دليل'}
-LEXICON = 'معجم علم النفس'
+LEXICON = 'معجم النفس'
 
 def settings(b):
     return home_build.data(b, 'units-settings')
@@ -117,7 +117,7 @@ def json_ld(b, m, name):
             'educationalLevel': s(m, 'level'), 'about': s(m, 'topic'), 'teaches': [g for g in m.get('goals') or [] if g], 'audience': {'@type': 'Audience', 'audienceType': s(m, 'audience')},
             'isAccessibleForFree': True, 'author': {'@type': 'Person', 'name': 'أنس بن عبدالرحمن الصامل', 'url': home}}
     crumbs = {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': i, 'name': n, 'item': u} for i, (n, u) in
-              enumerate((('الرئيسية', home), ('موارد الموجّه الطلابي', res), (name, top), (m['title'], url_of(b, m))), 1)]}
+              enumerate((('الرئيسية', home), ('الموارد الإرشادية', res), (name, top), (m['title'], url_of(b, m))), 1)]}
     return '<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', '@graph': [data, crumbs]}, ensure_ascii=False).replace('<', '\\u003c') + '</script>\n'
 
 def outputs(b, items):
@@ -150,4 +150,4 @@ def sitemap_urls(b, items):
 def search_rows(b, items):
     shown, cfg = visible(items), settings(b)
     return [{'k': 'وحدة', 't': m['title'], 'u': 'units/' + m['slug'] + '.html', 'd': s(m, 'summary'), 'x': ' '.join([m['_r']['number'], s(m, 'topic'), s(m, 'stage')] + [g for g in m.get('goals') or [] if g])} for m in shown] + (
-        [{'k': 'قسم', 't': s(cfg, 'name'), 'u': 'units/', 'd': s(cfg, 'description'), 'x': 'موارد الموجّه الطلابي'}] if shown else [])
+        [{'k': 'قسم', 't': s(cfg, 'name'), 'u': 'units/', 'd': s(cfg, 'description'), 'x': 'الموارد الإرشادية'}] if shown else [])

@@ -16,7 +16,7 @@
     var saved = store(area, key(slug)) || {}, state = { step: 1, top: 1 };
     if (saved && saved.step >= 1 && saved.step <= 4) state = saved;
     var $ = function (s) { return box.querySelector(s); }, $$ = function (s) { return [].slice.call(box.querySelectorAll(s)); };
-    var form = $('.cs-form'), radios = $$('[name=cs-choice]'), submit = $('.cs-form [type=submit]'), say = $('.cs-status'), field = $('#cs-field'), done = $('[data-complete]');
+    var form = $('.cs-form'), radios = $$('[name=cs-choice]'), submit = $('.cs-form [type=submit]'), say = $('.cs-status'), why = $('[name=cs-why]'), field = $('#cs-field'), done = $('[data-complete]');
 
     // عدّاد مجمّع بلا هوية ولا نص: يعمل فقط بعد ضبط رابط الإحصاءات في لوحة الإدارة
     var send = function (event, value) {
@@ -37,11 +37,16 @@
         li.hidden = mine || !best;
         if (mine) {
           var tag = document.createElement('b'), copy = li.cloneNode(true);
-          tag.className = 'cs-tag'; tag.textContent = best ? 'اختيارك، وهو الأنسب' : 'اختيارك';
+          tag.className = 'cs-tag'; tag.textContent = best ? 'اختيارك، وهو الأنسب في هذا الموقف' : 'اختيارك';
           if (copy.querySelector('.cs-tag')) copy.querySelector('.cs-tag').remove();
           yours.appendChild(tag);
           while (copy.firstChild) yours.appendChild(copy.firstChild);
           yours.classList.toggle('best', best);
+          if (why.value.trim()) {   // تبرير المستفيد بجوار القراءة ليقارن بينهما
+            var mineWhy = document.createElement('p'), label = document.createElement('b');
+            label.textContent = 'تبريرك: '; mineWhy.className = 'cs-mywhy'; mineWhy.appendChild(label); mineWhy.appendChild(document.createTextNode(why.value.trim()));
+            yours.appendChild(mineWhy);
+          }
         } else if (!best) { var other = li.cloneNode(true); other.hidden = false; rest.appendChild(other); }
       });
     };
@@ -92,7 +97,7 @@
     $('[data-again]').addEventListener('click', function () {
       state = { step: 1, top: 1, field: field.checked, counted: state.counted };
       radios.forEach(function (r) { r.checked = false; });
-      submit.disabled = true; say.textContent = ''; finished(); show(1, true);
+      why.value = ''; submit.disabled = true; say.textContent = ''; finished(); show(1, true);
     });
     var share = $('[data-share]'), tray = $('.cs-share');
     share.addEventListener('click', function () { tray.hidden = !tray.hidden; share.setAttribute('aria-expanded', !tray.hidden); });

@@ -128,7 +128,7 @@ def index_html(b, items):
                + '<a class="btn" href="' + now['slug'] + '.html">ابدأ الحالة</a><p data-progress="' + now['slug'] + '"></p></div>\n'
                + ('      <img src="../' + b.esc(cover.lstrip('/')) + '" alt="" decoding="async">\n' if cover else '') + '    </section>\n')
     if past:
-        out += '    <section class="cs-past" aria-labelledby="past-title">\n      <h2 class="sec-title" id="past-title">الحالات السابقة</h2>\n' + filters(b, past) + '      <ul class="cs-list">\n'
+        out += '    <section class="cs-past" aria-labelledby="past-title">\n      <h2 class="sec-title" id="past-title">بقية الحالات</h2>\n' + filters(b, past) + '      <ul class="cs-list">\n'
         for m in past:
             out += ('        <li' + ''.join(' data-' + k + '="' + b.esc(s(m, k)) + '"' for k, _ in FILTERS) + '><a href="' + m['slug'] + '.html"><small class="cs-no">العدد ' + m['_number'] + '</small><b>' + b.esc(m['title'])
                     + '</b><small>' + b.esc(' · '.join(x for x in (s(m, 'skill'), s(m, 'topic'), s(m, 'level'), s(m, 'stage')) if x)) + '</small><small data-progress="' + m['slug'] + '"></small></a></li>\n')
@@ -142,7 +142,7 @@ def json_ld(b, m, name):
             'educationalLevel': s(m, 'level'), 'about': s(m, 'topic'), 'timeRequired': 'PT' + str(int(m.get('minutes') or 3)) + 'M', 'datePublished': day(m), 'isAccessibleForFree': True,
             'author': {'@type': 'Person', 'name': 'أنس بن عبدالرحمن الصامل', 'url': home}}
     crumbs = {'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': i, 'name': n, 'item': u} for i, (n, u) in
-              enumerate((('الرئيسية', home), ('موارد الموجّه الطلابي', res), (name, top), (m['title'], url_of(b, m))), 1)]}
+              enumerate((('الرئيسية', home), ('الموارد الإرشادية', res), (name, top), (m['title'], url_of(b, m))), 1)]}
     return '<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', '@graph': [data, crumbs]}, ensure_ascii=False).replace('<', '\\u003c') + '</script>\n'
 
 def fill(tpl, values):
