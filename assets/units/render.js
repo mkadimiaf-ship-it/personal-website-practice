@@ -50,6 +50,8 @@
       given(str(s.title), name + ': العنوان');
       given(str(s.goal), name + ': الهدف');
       check(str(s.note), name + ': التعليمات المختصرة');
+      check(str(s.task), name + ': المهمة');
+      check(str(s.output), name + ': المخرج');
       check(ok >= Math.max(1, +s.expected || 1), name + ': ' + (ok ? 'رُبط ' + ar(ok) + ' من ' + ar(+s.expected) + ' موارد' : 'لم يُربط بها مورد منشور'));
     });
     if (!stations(u, known).length) blockers.push('محطة واحدة على الأقل مرتبطة بمورد منشور');
@@ -82,9 +84,12 @@
       return '<li class="un-st" id="st-' + esc(x.id) + '" data-station="' + esc(x.id) + '"><span class="un-n" aria-hidden="true">' + ar(('0' + (i + 1)).slice(-2)) + '</span><div>'
         + '<p class="un-next un-js" hidden>المحطة المقترحة الآن</p>'
         + '<h3 tabindex="-1"><span class="sr-only">المحطة ' + ar(i + 1) + ': </span>' + esc(x.s.title) + '</h3>'
-        + (str(x.s.goal) ? '<p class="un-goal">' + esc(x.s.goal) + '</p>' : '') + (str(x.s.note) ? '<div class="un-note">' + paras(x.s.note) + '</div>' : '') + asides(x.s.asides)
+        + (str(x.s.goal) ? '<p class="un-goal">' + esc(x.s.goal) + '</p>' : '') + (str(x.s.intro) ? '<p class="un-open">' + esc(x.s.intro) + '</p>' : '')
+        + (str(x.s.story) ? '<div class="un-story"><h4>' + esc(u.story_title || 'من القصة') + '</h4>' + paras(x.s.story) + '</div>' : '')
+        + (str(x.s.note) ? '<div class="un-note">' + paras(x.s.note) + '</div>' : '') + asides(x.s.questions) + asides(x.s.asides)
         + '<ul class="un-res">' + x.res.map(function (r) { return '<li>' + a(r, x.id) + '<span><small>' + esc(known[r].k) + '</small><b>' + esc(known[r].t) + '</b></span><span class="go">' + (GO[known[r].k] || 'افتح المورد') + ' ←</span></a></li>'; }).join('') + '</ul>'
-        + '<label class="un-check un-js"><input type="checkbox" value="' + esc(x.id) + '"><span>أكملت هذه المحطة</span></label></div></li>';
+        + (str(x.s.task) || str(x.s.output) ? '<dl class="un-do">' + (str(x.s.task) ? '<div><dt>مهمتك</dt><dd>' + esc(x.s.task) + '</dd></div>' : '') + (str(x.s.output) ? '<div><dt>تخرج بـ</dt><dd>' + esc(x.s.output) + '</dd></div>' : '') + '</dl>' : '')
+        + '<label class="un-check un-js"><input type="checkbox" value="' + esc(x.id) + '"><span>أكملت هذه المحطة</span></label>' + (str(x.s.next) && st[i + 1] ? '<p class="un-then">' + esc(x.s.next) + '</p>' : '') + '</div></li>';
     }).join('');
 
     // بطاقة الوحدة قبل الدخول: السؤال والمهارة والمخرج مع مثاله
@@ -107,6 +112,7 @@
       + (intro ? '<div class="un-intro">' + intro + '</div>' : '') + limits
       + (st.length ? '<section class="un-path" aria-labelledby="un-path"><h2 id="un-path">مسار الوحدة</h2><p>اتبع المحطات بترتيبها إن كنت مبتدئًا، أو ادخل أي محطة تحتاج إليها. لا يُشترط إتمام محطة قبل غيرها.</p>'
         + '<div class="un-bar un-js"><p><span id="un-label" role="status"></span><button type="button" data-reset hidden>إعادة ضبط التقدم</button></p><progress max="' + st.length + '" value="0" aria-labelledby="un-label"></progress><small>يُحفظ تقدمك على هذا الجهاز وحده، ولا يُرسل إلى الموقع.</small></div>'
+        + (str(u.story_note) ? '<div class="un-tale"><h3>قصة الوحدة: ' + esc(u.story_title) + '</h3>' + paras(u.story_note) + '</div>' : '')
         + '<ol class="un-stations">' + path + '</ol></section>' : '')
       + (str(u.closing) ? '<section class="un-close" aria-labelledby="un-close"><h2 id="un-close">بماذا خرجت؟</h2>' + paras(u.closing) + '</section>' : '')
       + '<p class="un-end"><a class="all-link" href="./">جميع الوحدات الإرشادية</a><a class="all-link" href="../resources.html">الموارد الإرشادية</a></p></article>';
