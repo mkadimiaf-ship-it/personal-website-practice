@@ -1,5 +1,5 @@
 """نافذة «الاستفسارات والاستشارات»: يولّد صفحات ask/ من content/ask-settings.json وcontent/questions.
-لا تظهر النافذة ولا أزرارها في الموقع ما دامت visible في الإعدادات false. والاستقبال والحجز غير موجودين في الكود أصلًا، فلا يفعّلهما أي إعداد.
+لا تظهر النافذة ولا أزرارها في الموقع ما دامت visible في الإعدادات false. والاستقبال لا يُفتح إلا بوضع رابط الصندوق (ask-worker) في inbox_url. ولا كود للحجز أو الدفع.
 يستدعيه build.py. وللمعاينة ببيانات افتراضية في مجلد خارج الموقع:  python3 ask_build.py مجلد-المعاينة"""
 import glob, hashlib, json, os, re, shutil, subprocess, sys
 if __name__ == '__main__':
@@ -16,6 +16,11 @@ def settings(b):
 
 def shown(b):
     return PREVIEW or bool(settings(b).get('visible'))
+
+def inbox(b):
+    """رابط صندوق الأسئلة. ولا يُستعمل في المعاينة أبدًا، فلا يصل منها شيء."""
+    url = s(settings(b), 'inbox_url').rstrip('/')
+    return url if not PREVIEW and shown(b) and re.fullmatch(r'https://[a-z0-9.-]+', url) else ''
 
 def sample(b):
     return json.loads(b.read(os.path.join(b.ROOT, '_preview', 'ask.json'))) if PREVIEW else {}
@@ -77,12 +82,15 @@ def lines(b, text):
     return '<p>' + b.esc(rows[0]) + '</p>' if len(rows) == 1 else '<ul>' + ''.join('<li>' + b.esc(x) + '</li>' for x in rows) + '</ul>'
 
 def form_html(b, cfg):
-    """شكل النموذج. يظهر في المعاينة وحدها، وليس له عنوان يُرسل إليه."""
-    if not PREVIEW:
+    """النموذج. في المعاينة شكل لا يُرسل، وفي الموقع يُرسل إلى الصندوق إن وُضع رابطه."""
+    if not PREVIEW and not inbox(b):
         return '<div class="ask-closed"><p><b>لم يُفتح استقبال الأسئلة بعد.</b></p><p>سيظهر نموذج السؤال هنا حين يُفتح.</p></div>'
     n = int(cfg['max_chars'])
     topics = cfg['topics'] + [{'id': 'other', 'name': 'لا أعرف أين أضعه'}]
-    return ('<form class="ask-form" id="askForm" novalidate>\n'
+    done = ('<h3>هذه معاينة، فلم يُرسل سؤالك ولم يُحفظ</h3><p>بعد التفعيل يقرأ السائل هنا: «وصلني سؤالك. أقرأ الأسئلة بنفسي، وأختار منها ما يقع في اختصاصي ويتسع له الوقت.»</p>' if PREVIEW else
+            '<h3>وصلني سؤالك</h3><p>أقرأ الأسئلة بنفسي، وأختار منها ما يقع في اختصاصي ويتسع له الوقت.</p>')
+    return ('<div class="ask-closed" id="askPaused" hidden><p><b>استقبال الأسئلة متوقف مؤقتًا.</b></p><p>أجيب الآن عمّا وصلني، وسيعود النموذج حين أفرغ منه.</p></div>\n'
+        '<form class="ask-form" id="askForm" novalidate' + (' data-inbox="' + b.esc(inbox(b)) + '"' if inbox(b) else '') + '>\n'
         '  <fieldset id="f-topic"><legend>ما مجال سؤالك؟</legend><div class="ask-pills">'
         + ''.join('<label><input type="radio" name="topic" id="topic-' + t['id'] + '" value="' + t['id'] + '"><span>' + b.esc(t['name']) + '</span></label>' for t in topics)
         + '</div><p class="ask-err" id="e-topic" hidden>اختر مجالًا، أو اختر «لا أعرف أين أضعه».</p></fieldset>\n'
@@ -97,9 +105,9 @@ def form_html(b, cfg):
         '  <div><label class="ask-check"><input type="checkbox" id="ask-publish"><span>أوافق على نشر سؤالي مع جوابه، بعد تحريره وحذف ما يدل على أصحابه <small>(اختياري، ولا يؤثر رفضك في الرد)</small></span></label></div>\n'
         '  <p class="ask-warn" id="ask-noway" role="status" hidden>دون بريد ودون إذن بالنشر لن يصلك جواب، وسيُحسب موضوعه مع الموضوعات المتكررة التي أختار منها ما أكتب عنه.</p>\n'
         '  <div><label class="ask-check"><input type="checkbox" id="ask-privacy"><span>قرأت <a href="../privacy.html#ask-privacy-note">سياسة الخصوصية</a> وأوافق عليها</span></label><p class="ask-err" id="e-privacy" hidden>لا بد من الموافقة على سياسة الخصوصية لإرسال السؤال.</p></div>\n'
-        '  <button class="btn btn-main" type="submit">أرسل السؤال</button>\n'
-        '</form>\n<div class="ask-done" id="askDone" tabindex="-1" hidden><h3>هذه معاينة، فلم يُرسل سؤالك ولم يُحفظ</h3><p>بعد التفعيل يقرأ السائل هنا: «وصلني سؤالك. أقرأ الأسئلة بنفسي، وأجيب عمّا يقع في اختصاصي ويتسع له الوقت.»</p>'
-        '<button class="btn" type="button" id="askAgain">عودة إلى النموذج</button></div>')
+        '  <button class="btn btn-main" type="submit">أرسل السؤال</button>\n  <p class="ask-err" id="e-send" role="alert" hidden>تعذّر الإرسال، وسؤالك ما زال مكتوبًا هنا. تحقق من الاتصال ثم حاول مرة أخرى.</p>\n'
+        '  <div class="sr-only" aria-hidden="true"><label>اترك هذا الحقل فارغًا<input type="text" id="ask-website" tabindex="-1" autocomplete="off"></label></div>\n'
+        '</form>\n<div class="ask-done" id="askDone" tabindex="-1" hidden>' + done + '<button class="btn" type="button" id="askAgain">' + ('عودة إلى النموذج' if PREVIEW else 'اكتب سؤالًا آخر') + '</button></div>')
 
 def answers_html(b, cfg, items):
     if not items:
@@ -186,7 +194,7 @@ if __name__ == '__main__':
     if os.path.commonpath([dest, build.ROOT]) == build.ROOT or os.path.exists(dest):
         raise SystemExit('اختر مجلدًا جديدًا خارج مجلد الموقع، فملفات المعاينة لا تُكتب فيه')
     for name in subprocess.run(['git', 'ls-files', '-z', '-co', '--exclude-standard'], cwd=build.ROOT, capture_output=True, text=True, check=True).stdout.split('\0'):
-        if name and not re.match(r'(admin|content|templates|_preview|stats-worker|\.github)/|[^/]+\.(py|md)$|\.gitignore$|CNAME$', name):
+        if name and not re.match(r'(admin|content|templates|_preview|stats-worker|ask-worker|\.github)/|[^/]+\.(py|md)$|\.gitignore$|CNAME$', name):
             os.makedirs(os.path.dirname(os.path.join(dest, name)), exist_ok=True)
             shutil.copy(os.path.join(build.ROOT, name), os.path.join(dest, name))
     for name, text in build.outputs().items():

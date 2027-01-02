@@ -758,9 +758,10 @@ collections:
         file: content/ask-settings.json
         format: json
         fields:
-          - { name: visible, label: إظهار النافذة وأزرارها للزوار, widget: boolean, default: false, required: false, hint: 'الإظهار لا يفتح استقبال الأسئلة ولا الحجز. وفتحهما مشروط بما في القسم ٩ب من الوثيقة الاستراتيجية' }
+          - { name: visible, label: إظهار النافذة وأزرارها للزوار, widget: boolean, default: false, required: false, hint: 'الإظهار وحده لا يفتح استقبال الأسئلة، بل يفتحه رابط الصندوق' }
           - { name: name, label: عنوان الصفحة, widget: string }
           - { name: description, label: العبارة التعريفية, widget: text }
+          - { name: inbox_url, label: رابط صندوق الأسئلة, widget: string, required: false, pattern: ['^(https://[a-z0-9.-]+/?)?$', 'رابط يبدأ بـ https://'], hint: 'وضعه يفتح استقبال الأسئلة، وتركه فارغًا يغلقه. وللإيقاف المؤقت استعمل الزر الذي في الصندوق نفسه' }
           - { name: max_chars, label: أقصى عدد لأحرف السؤال, widget: number, value_type: int, min: 200, max: 2000 }
           - name: topics
             label: مجالات الأسئلة

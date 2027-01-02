@@ -1,4 +1,4 @@
-// نافذة «الاستفسارات والاستشارات»: تصفية الأجوبة، وفحص النموذج في المعاينة. لا يُرسل هذا الملف شيئًا ولا يحفظه.
+// نافذة «الاستفسارات والاستشارات»: تصفية الأجوبة، وفحص النموذج وإرساله إلى صندوق الأسئلة. في المعاينة لا رابط للصندوق، فلا يُرسل شيء.
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
@@ -55,8 +55,21 @@
     e.preventDefault(); tried = true;
     var bad = check();
     if (bad) { bad.focus(); return; }
-    form.hidden = true; $('askDone').hidden = false; $('askDone').focus();
+    if (!inbox) return done();
+    var b = form.querySelector('[type=submit]'), reply = $('ask-reply').checked;
+    if (b.disabled) return;
+    b.disabled = true; b.textContent = 'يُرسل…'; $('e-send').hidden = true;
+    fetch(inbox + '/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ topic: form.querySelector('[name=topic]:checked').value, question: q.value.trim(),
+      email: reply ? $('ask-mail').value.trim() : '', publish: $('ask-publish').checked, privacy: $('ask-privacy').checked, website: $('ask-website').value }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (d.ok) { form.reset(); tried = false; hints(); done(); } else if (d.error === 'closed') paused(); else throw d; })
+      .catch(function () { $('e-send').hidden = false; })
+      .then(function () { b.disabled = false; b.textContent = 'أرسل السؤال'; });
   });
+  var inbox = form.dataset.inbox;
+  function done() { form.hidden = true; $('askDone').hidden = false; $('askDone').focus(); }
+  function paused() { $('askPaused').hidden = false; form.querySelector('[type=submit]').hidden = true; $('askPaused').scrollIntoView({ block: 'center' }); }
+  if (inbox) fetch(inbox + '/status').then(function (r) { return r.json(); }).then(function (d) { if (d.open === false) { $('askPaused').hidden = false; form.hidden = true; } }).catch(function () {});
   $('askAgain').addEventListener('click', function () { form.hidden = false; $('askDone').hidden = true; q.focus(); });
   window.addEventListener('hashchange', pickTopic);
   pickTopic(); hints();
