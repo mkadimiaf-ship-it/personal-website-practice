@@ -1,0 +1,26 @@
+{
+  "visible": false,
+  "name": "الاستفسارات والاستشارات",
+  "description": "اسأل عمّا أشكل عليك في فهم النفس والسلوك والعلاقات، أو اقرأ ما سبق من أسئلة وأجوبة، أو تعرّف على الاستشارة الخاصة.",
+  "max_chars": 600,
+  "topics": [
+    { "id": "self", "name": "فهم النفس والسلوك" },
+    { "id": "habits", "name": "العادات اليومية" },
+    { "id": "marital", "name": "الحياة الزوجية" },
+    { "id": "children", "name": "الأبناء في البيت والمدرسة" },
+    { "id": "counselor", "name": "عمل الموجّه الطلابي" },
+    { "id": "site", "name": "مقالات الموقع ومفاهيمه" }
+  ],
+  "reply_time": "",
+  "consult": {
+    "qualifications": "",
+    "fields": "",
+    "audience": "",
+    "method": "",
+    "duration": "",
+    "cost": "",
+    "booking": "",
+    "cancellation": "",
+    "limits": ""
+  }
+}

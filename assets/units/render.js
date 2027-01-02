@@ -68,7 +68,7 @@
     return v.length ? '<dl class="un-asides">' + v.map(function (x) { return '<div><dt>' + esc(x.label) + '</dt><dd>' + esc(x.text) + '</dd></div>'; }).join('') + '</dl>' : '';
   }
 
-  // opt: {slug, url, known, preview, notice, library}
+  // opt: {slug, url, known, preview, notice, library, ask: زر «اطرح سؤالك» من ask_build.py، ويغيب ما دامت النافذة مخفية}
   function page(u, opt) {
     var known = opt.known || {}, st = stations(u, known), cn = counts(u, known), up = '../';
     var a = function (r, id, cls) { return '<a' + (cls ? ' class="' + cls + '"' : '') + ' data-from="' + esc(id) + '" href="' + esc(up + r) + '">'; };
@@ -114,6 +114,7 @@
         + '<div class="un-bar un-js"><p><span id="un-label" role="status"></span><button type="button" data-reset hidden>إعادة ضبط التقدم</button></p><progress max="' + st.length + '" value="0" aria-labelledby="un-label"></progress><small>يُحفظ تقدمك على هذا الجهاز وحده، ولا يُرسل إلى الموقع.</small></div>'
         + '<ol class="un-stations">' + path + '</ol></section>' : '')
       + (str(u.closing) ? '<section class="un-close" aria-labelledby="un-close"><h2 id="un-close">بماذا خرجت؟</h2>' + paras(u.closing) + '</section>' : '')
+      + (opt.ask || '')
       + '<p class="un-end"><a class="all-link" href="./">جميع الوحدات الإرشادية</a><a class="all-link" href="../resources.html">الموارد الإرشادية</a></p></article>';
   }
 

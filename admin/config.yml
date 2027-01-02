@@ -635,6 +635,66 @@ collections:
           - { name: seo_title, label: عنوان الصفحة لمحركات البحث (اختياري), widget: string, required: false }
           - { name: seo_description, label: وصف الصفحة لمحركات البحث (اختياري), widget: text, required: false }
 
+  - name: questions
+    label: إدارة الأسئلة والأجوبة
+    label_singular: سؤال
+    description: 'للأسئلة التي انتهيت من تحريرها فقط. لا تكتب هنا سؤالًا كما ورد من صاحبه، ولا اسمًا أو تفصيلًا يدل عليه، فكل ما يُحفظ هنا، حتى المسودة، يمكن أن يراه غيرك.'
+    folder: content/questions
+    extension: json
+    format: json
+    create: true
+    delete: true
+    slug:
+      template: 'q-{{year}}{{month}}{{day}}-{{uuid_shorter}}'
+      editable: true
+      hint: 'اسم الصفحة في الرابط: alsaml.com/ask/الاسم.html — لا يُغيَّر بعد النشر'
+      pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 'أحرف إنجليزية صغيرة وأرقام وشرطات فقط']
+    identifier_field: title
+    summary: '{{title}}'
+    fields:
+      - { name: title, label: عنوان السؤال, widget: string, hint: 'بصيغة سؤال قصير، كما قد يبحث عنه القارئ' }
+      - name: topic
+        label: المجال
+        widget: select
+        options:
+          - { label: فهم النفس والسلوك, value: self }
+          - { label: العادات اليومية, value: habits }
+          - { label: الحياة الزوجية, value: marital }
+          - { label: الأبناء في البيت والمدرسة, value: children }
+          - { label: عمل الموجّه الطلابي, value: counselor }
+          - { label: مقالات الموقع ومفاهيمه, value: site }
+      - name: source
+        label: مصدر السؤال
+        widget: select
+        hint: 'يظهر للقارئ، حتى لا يُظن أن سؤالًا من إعدادك ورد من مستفيد'
+        options:
+          - { label: من مستفيد, value: visitor }
+          - { label: من إعداد الموقع, value: editorial }
+      - { name: question, label: نص السؤال بعد تحريره, widget: text }
+      - { name: answer, label: الجواب, widget: text, hint: 'افصل بين الفقرات بسطر فارغ. ولعنوان داخلي اكتب السطر بين نجمتين مزدوجتين: **العنوان**' }
+      - name: related
+        label: للتوسّع
+        label_singular: مورد
+        widget: list
+        required: false
+        summary: '{{fields.url}}'
+        fields:
+          - { name: url, label: المورد, widget: case-resource }
+          - { name: note, label: ملاحظة قصيرة (اختياري), widget: string, required: false }
+      - { name: consent, label: وافق السائل على النشر, widget: boolean, default: false, required: false, hint: 'شرط لنشر سؤال المستفيد' }
+      - { name: anonymized, label: حذفت كل ما يدل على أصحاب السؤال, widget: boolean, default: false, required: false, hint: 'شرط لنشر سؤال المستفيد' }
+      - { name: reviewed, label: راجعت الجواب واعتمدته, widget: boolean, default: false, required: false, hint: 'شرط لنشر أي سؤال' }
+      - name: status
+        label: حالة النشر
+        widget: select
+        default: draft
+        options:
+          - { label: غير منشور, value: draft }
+          - { label: منشور, value: published }
+      - { name: published, label: تاريخ النشر, widget: datetime, date_format: 'YYYY-MM-DD', time_format: false, format: 'YYYY-MM-DD', picker_utc: false, default: '{{now}}' }
+      - { name: seo_title, label: عنوان الصفحة لمحركات البحث (اختياري), widget: string, required: false }
+      - { name: seo_description, label: وصف الصفحة لمحركات البحث (اختياري), widget: text, required: false }
+
   - name: site
     label: الصفحة الرئيسية والموارد
     files:
@@ -694,6 +754,38 @@ collections:
         fields:
           - { name: name, label: اسم الصفحة, widget: string }
           - { name: description, label: العبارة التعريفية, widget: text, hint: 'تظهر في بطاقة «الوحدات الإرشادية» وفي رأس صفحتها' }
+      - name: ask_settings
+        label: إعدادات الاستفسارات والاستشارات
+        file: content/ask-settings.json
+        format: json
+        fields:
+          - { name: visible, label: إظهار النافذة وأزرارها للزوار, widget: boolean, default: false, required: false, hint: 'الإظهار لا يفتح استقبال الأسئلة ولا الحجز' }
+          - { name: name, label: عنوان الصفحة, widget: string }
+          - { name: description, label: العبارة التعريفية, widget: text }
+          - { name: max_chars, label: أقصى عدد لأحرف السؤال, widget: number, value_type: int, min: 200, max: 2000 }
+          - name: topics
+            label: مجالات الأسئلة
+            widget: list
+            allow_add: false
+            allow_remove: false
+            summary: '{{fields.name}}'
+            fields:
+              - { name: id, label: المعرّف, widget: hidden }
+              - { name: name, label: اسم المجال, widget: string }
+          - { name: reply_time, label: المدة المتوقعة للرد, widget: string, required: false }
+          - name: consult
+            label: احجز استشارة (ما تتركه فارغًا لا يظهر)
+            widget: object
+            fields:
+              - { name: qualifications, label: المؤهلات الموثقة, widget: text, required: false, hint: 'كل مؤهل في سطر' }
+              - { name: fields, label: مجالات الاستشارة, widget: text, required: false, hint: 'كل مجال في سطر' }
+              - { name: audience, label: الفئات المستفيدة, widget: text, required: false }
+              - { name: method, label: طريقة تقديم الاستشارة, widget: text, required: false }
+              - { name: duration, label: مدة الجلسة, widget: string, required: false }
+              - { name: cost, label: التكلفة, widget: string, required: false }
+              - { name: booking, label: آلية الحجز, widget: text, required: false }
+              - { name: cancellation, label: سياسة الإلغاء وتغيير الموعد, widget: text, required: false }
+              - { name: limits, label: حدود الخدمة والخصوصية, widget: text, required: false }
       - name: cases_settings
         label: إعدادات ركن حالة الأسبوع
         file: content/cases-settings.json

@@ -8,6 +8,7 @@ import units_build
 import skills_build
 import forms_build
 import feed_build
+import ask_build
 
 S = '<svg width="{0}" height="{0}" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{1}</svg>'
 ICONS = {   # أيقونات الهوية 2.0 (09-Icons)، و«counselor» و«skills» و«guides» مرسومة على الشبكة والخط نفسيهما
@@ -91,6 +92,7 @@ def flags(b, site, arts, insights, cases, units):
     """ما المتاح فعلًا؟ عليه يعتمد ظهور الأقسام وروابطها في القوائم والصفحات."""
     f = {'articles': bool(arts), 'resources': bool(resources(b, cases)['sections'] or units_build.visible(units)), 'units': bool(units_build.visible(units)), 'marital': any(m['slug'] == units_build.MARITAL for m in units_build.visible(units)), 'tools': bool(tools_(b)), 'insights': bool(insights),
          'counts': bool(site.get('show_counts')), 'quote_article': any(m['slug'] == 'usool-ilm-alnafs' for m in arts)}
+    f.update(ask_preview=ask_build.PREVIEW)
     f.update(main_links=f['articles'] or f['resources'], more_links=f['insights'] or f['tools'],
              featured=f['articles'] or f['insights'] or f['tools'] or bool(cases_build.current(cases)))
     return f
@@ -192,7 +194,7 @@ def search_index(b, site, arts, insights, res, tools, cases, units):
     out += [{'k': 'بصيرة', 't': m['title'], 'u': 'insights/' + m['slug'] + '.html', 'd': insights_build.excerpt(insights_build.plain(m['text']), 140),
              'x': ' '.join([insights_build.plain(m['text']), str(m.get('subtitle') or ''), str(m.get('source') or '')])} for m in insights]
     out += [{'k': 'أداة', 't': t['title'], 'u': link(t['url']), 'd': t['description'], 'x': 'أداة تفاعلية'} for t in tools]
-    out += cases_build.search_rows(cases) + units_build.search_rows(b, units)
+    out += cases_build.search_rows(cases) + units_build.search_rows(b, units) + ask_build.search_rows(b, b.questions)
     for x in res['sections']:
         out += [{'k': i.get('kind') or 'مورد', 't': i['title'], 'u': item_url(x, i), 'd': i.get('description') or x['description'], 'x': ' '.join([x['name'], 'الموارد الإرشادية', i.get('words') or '']).strip()} for i in x['items']]
         out.append({'k': 'قسم', 't': x['name'], 'u': 'resources.html#' + x['id'], 'd': x['description'], 'x': 'الموارد الإرشادية'})
@@ -214,7 +216,7 @@ def outputs(b, site, arts, insights, cases, units):
         **b.chrome('home', css='home'), 'version': index_v, 'domain': b.DOMAIN, 'json_ld': json.dumps(ld, ensure_ascii=False).replace('<', '\\u003c'),
         'hero_title': b.esc(h['title']), 'hero_subtitle': b.esc(h['subtitle']),
         'featured': cards,
-        'latest_section': latest(b, site, arts, insights, (art, ins)),
+        'latest_section': latest(b, site, arts, insights, (art, ins)), 'ask_section': ask_build.home_cta(b),
     }
     html = re.sub(r'\{\{(\w+)\}\}', lambda x: values[x.group(1)], b.template('index.html'))
     # صفحتا الموارد والأدوات من ملفي المحتوى نفسيهما، وصفحة التعريف

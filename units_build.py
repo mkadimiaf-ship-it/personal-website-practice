@@ -2,6 +2,7 @@
 الوحدة تحفظ روابط الموارد وحدها، فالمورد يُحرّر في مكانه وينعكس تعديله على كل وحدة تستعمله.
 شكل الوحدة ونواقصها في assets/units/render.js ويُشغَّل عبر Node. يستدعيه build.py، ولا يُشغَّل وحده."""
 import glob, hashlib, json, os, re, subprocess
+import ask_build
 import cases_build
 import home_build
 import insights_build
@@ -56,7 +57,7 @@ def load(b, arts, insights, cases):
     return items
 
 def render(b, items):
-    job = {'known': b.catalog, 'units': [{'unit': m, 'opt': {'slug': m['slug'], 'url': url_of(b, m)}} for m in items]}
+    job = {'known': b.catalog, 'units': [{'unit': m, 'opt': {'slug': m['slug'], 'url': url_of(b, m), 'ask': ask_build.cta(b, '../', s(m, 'topic'), ' un-ask')}} for m in items]}
     try:
         run = subprocess.run(['node', os.path.join(b.ROOT, 'assets', 'units', 'render.js')], input=json.dumps(job), capture_output=True, text=True, encoding='utf-8', timeout=120)
     except FileNotFoundError:

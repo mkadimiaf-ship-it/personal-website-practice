@@ -120,6 +120,13 @@ a:hover{color:var(--ink)}
 .fcard:hover .go,.tool:hover .go{color:var(--teal)}
 .fcard .go-soon,.fcard:hover .go-soon{color:var(--muted);font-weight:500}
 
+/* زر «اطرح سؤالك» في الرئيسية ونهاية الوحدات والأجوبة */
+.ask-cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;margin-top:var(--s12);padding:24px 28px;background:var(--teal-100)}
+.ask-cta #ask-cta{font-size:20px;line-height:1.5}
+.ask-cta .btn:not(:hover){background:#fff}
+.ask-cta.un-ask{max-width:860px;margin-inline:auto}
+@media (max-width:620px){.ask-cta{padding:20px}.ask-cta .btn{width:100%}}
+
 /* التذييل: مساحة عاجية تنتهي بالتضاريس، والنصوص كلها فوق الزخرفة */
 .site-footer{background:var(--ivory);color:var(--text);font-size:16px}
 .site-footer::after{content:"";display:block;aspect-ratio:5;margin-top:4px;background:url(v2/terrain.svg) center bottom/100% 100% no-repeat}
