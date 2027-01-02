@@ -759,7 +759,7 @@ collections:
         file: content/ask-settings.json
         format: json
         fields:
-          - { name: visible, label: إظهار النافذة وأزرارها للزوار, widget: boolean, default: false, required: false, hint: 'الإظهار لا يفتح استقبال الأسئلة ولا الحجز' }
+          - { name: visible, label: إظهار النافذة وأزرارها للزوار, widget: boolean, default: false, required: false, hint: 'الإظهار لا يفتح استقبال الأسئلة ولا الحجز. وفتحهما مشروط بما في القسم ٩ب من الوثيقة الاستراتيجية' }
           - { name: name, label: عنوان الصفحة, widget: string }
           - { name: description, label: العبارة التعريفية, widget: text }
           - { name: max_chars, label: أقصى عدد لأحرف السؤال, widget: number, value_type: int, min: 200, max: 2000 }

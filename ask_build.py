@@ -62,7 +62,7 @@ def cta(b, root='', topic='', cls=''):
     if not shown(b):
         return ''
     tid = next((t['id'] for t in settings(b)['topics'] if topic and t['name'] == topic), '')
-    return ('<aside class="ask-cta' + cls + '" aria-labelledby="ask-cta"><div><h2 id="ask-cta">هل بقي عندك سؤال؟</h2><p>اكتبه في أسطر، أو ابحث عن جواب سابق.</p></div>'
+    return ('<aside class="ask-cta' + cls + '" aria-labelledby="ask-cta"><div><h2 id="ask-cta">هل بقي عندك سؤال؟</h2><p>للسؤال العام جواب مكتوب. أما الموعد الخاص فله قسم مستقل، ولم يُفتح بعد.</p></div>'
             '<a class="btn" href="' + root + 'ask/' + ('#topic-' + tid if tid else '') + '">اطرح سؤالك</a></aside>')
 
 def home_cta(b):
@@ -95,7 +95,7 @@ def form_html(b, cfg):
         '<div id="ask-mail-box" hidden><label for="ask-mail">بريدك الإلكتروني</label><input type="email" id="ask-mail" dir="ltr" autocomplete="email" aria-describedby="h-mail"><p class="ask-hint" id="h-mail">أستعمله للرد على هذا السؤال وحده.</p>'
         '<p class="ask-err" id="e-mail" hidden>اكتب بريدًا صحيحًا، أو ألغِ طلب الرد.</p></div></div>\n'
         '  <div><label class="ask-check"><input type="checkbox" id="ask-publish"><span>أوافق على نشر سؤالي مع جوابه، بعد تحريره وحذف ما يدل على أصحابه <small>(اختياري، ولا يؤثر رفضك في الرد)</small></span></label></div>\n'
-        '  <p class="ask-warn" id="ask-noway" role="status" hidden>دون بريد ودون إذن بالنشر لن يصلك جواب، وسأستفيد من سؤالك في اختيار موضوعات الموقع.</p>\n'
+        '  <p class="ask-warn" id="ask-noway" role="status" hidden>دون بريد ودون إذن بالنشر لن يصلك جواب، وسيُحسب موضوعه مع الموضوعات المتكررة التي أختار منها ما أكتب عنه.</p>\n'
         '  <div><label class="ask-check"><input type="checkbox" id="ask-privacy"><span>قرأت <a href="../privacy.html#ask-privacy-note">سياسة الخصوصية</a> وأوافق عليها</span></label><p class="ask-err" id="e-privacy" hidden>لا بد من الموافقة على سياسة الخصوصية لإرسال السؤال.</p></div>\n'
         '  <button class="btn btn-main" type="submit">أرسل السؤال</button>\n'
         '</form>\n<div class="ask-done" id="askDone" tabindex="-1" hidden><h3>هذه معاينة، فلم يُرسل سؤالك ولم يُحفظ</h3><p>بعد التفعيل يقرأ السائل هنا: «وصلني سؤالك. أقرأ الأسئلة بنفسي، وأجيب عمّا يقع في اختصاصي ويتسع له الوقت.»</p>'
