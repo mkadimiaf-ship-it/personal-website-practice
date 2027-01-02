@@ -231,6 +231,8 @@ def outputs():
         dict(common, **b.chrome('articles'), domain=DOMAIN, article_sections=sections_html(site, arts), sections_nav=sections_nav(site, arts),
              sections_count_text=sections_count_text(len(filled(site, arts))), **home_build.availability(b, 'articles')))
     out['habit-cost.html'] = fill(template('habit-cost.html'), b.chrome('tools', exact=False))
+    if any(m['slug'] == units_build.MARITAL for m in units_build.visible(units)):   # أدوات الوحدة لا تظهر قبل نشرها
+        out[units_build.MARITAL_PAGE] = fill(template(units_build.MARITAL_PAGE), dict(b.chrome('resources', exact=False), marital_version=units_build.marital_version(b)))
     out['privacy.html'] = fill(template('privacy.html'), dict(b.chrome(''), domain=DOMAIN, cases_stats=cases_build.privacy_note(b)))
     out['404.html'] = fill(template('404.html'), dict(b.chrome('', root='/'), places=home_build.places(b, '/')))   # تظهر لأي رابط خاطئ على أي عمق، فروابطها كلها من الجذر
     out.update(home_build.outputs(b, site, arts, insights, cases, units))

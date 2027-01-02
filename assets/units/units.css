@@ -67,6 +67,12 @@ html:not(.un-on) .un-js{display:none!important}
 .un-bar progress::-moz-progress-bar{background:var(--action)}
 .un-bar small{display:block;margin-top:8px;font-size:14px}
 
+/* عبارة افتتاحية، وأقسام يكتبها صاحب الوحدة */
+.un-open{margin:4px 0;padding-inline-start:20px;border-inline-start:3px solid var(--copper);font:400 clamp(21px,3.2vw,26px)/1.8 var(--serif);color:var(--ink)}
+.un-guide{max-width:860px;margin:56px auto 0}
+.un-guide ul{margin-top:12px;padding-inline-start:24px;list-style:disc}
+.un-guide li{padding-block:4px;font-size:17px;line-height:1.8}
+
 /* المحطات على خط واحد */
 .un-stations{margin:32px 0 0;padding:0;list-style:none}
 .un-st{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr);gap:20px;padding-bottom:44px;scroll-margin-top:112px}
