@@ -8,12 +8,11 @@
     { "id": "habits", "name": "العادات اليومية" },
     { "id": "marital", "name": "الحياة الزوجية" },
     { "id": "children", "name": "الأبناء في البيت والمدرسة" },
-    { "id": "counselor", "name": "عمل الموجّه الطلابي" },
     { "id": "site", "name": "مقالات الموقع ومفاهيمه" }
   ],
-  "reply_time": "",
+  "reply_time": "في الغالب خلال يومي عمل، إن اخترتُ سؤالك للإجابة.",
   "consult": {
-    "qualifications": "",
+    "qualifications": "ماجستير التوجيه والإرشاد النفسي\nمستشار أسري\nأخصائي نفسي",
     "fields": "",
     "audience": "",
     "method": "",
