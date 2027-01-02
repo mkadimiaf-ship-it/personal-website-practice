@@ -537,12 +537,14 @@ collections:
         fields:
           - { name: title, label: عنوان الوحدة, widget: string }
           - { name: number, label: رقم الوحدة, widget: unit-number, hint: 'يُقترح تلقائيًا، ويمكنك تعديله' }
+          - { name: subtitle, label: العنوان الفرعي (اختياري), widget: string, required: false }
+          - { name: opening, label: عبارة افتتاحية (اختياري), widget: text, required: false }
           - { name: summary, label: وصف الوحدة, widget: text }
           - { name: cover, label: صورة الغلاف, widget: image, required: false, hint: 'صورة عرضية بلا كتابة. الأنسب 1200×900' }
           - { name: cover_alt, label: وصف الصورة (للمكفوفين ومحركات البحث), widget: string, required: false }
           - { name: topic, label: الموضوع, widget: unit-tag, hint: 'اختر من السابق أو اكتب موضوعًا جديدًا' }
           - { name: audience, label: الفئة المستهدفة, widget: string, hint: 'مثل: الوالدان والمعلم والموجّه الطلابي' }
-          - { name: stage, label: المرحلة الدراسية, widget: select, options: [الابتدائية, المتوسطة, الثانوية, جميع المراحل], default: المتوسطة }
+          - { name: stage, label: المرحلة الدراسية (لوحدات الطلاب), widget: select, required: false, options: [الابتدائية, المتوسطة, الثانوية, جميع المراحل], default: المتوسطة }
           - { name: level, label: المستوى, widget: select, options: [مبتدئ, متوسط, متقدم], default: مبتدئ }
           - { name: duration, label: المدة المقترحة (اختياري), widget: string, required: false }
           - { name: question, label: السؤال الذي تعالجه الوحدة, widget: text, required: false }
@@ -551,6 +553,16 @@ collections:
           - { name: output_example, label: رابط مثال على المخرج (اختياري), widget: string, required: false, hint: 'مثل: /files/forms/habit-tracking-example.pdf' }
           - { name: goals, label: أهداف الوحدة, label_singular: هدف, widget: list, required: false, field: { name: goal, label: الهدف, widget: string } }
           - { name: outcomes, label: ما يدل على تحقّق الأهداف, label_singular: مخرج, hint: 'لكل هدف مخرج يقابله بالترتيب نفسه', widget: list, required: false, field: { name: outcome, label: المخرج, widget: string } }
+          - name: guide
+            label: أقسام إضافية (اختياري)
+            label_singular: قسم
+            hint: 'مثل: كيف تستعمل الوحدة؟ وخصوصيتك'
+            widget: list
+            required: false
+            summary: '{{fields.title}}'
+            fields:
+              - { name: title, label: عنوان القسم, widget: string }
+              - { name: items, label: النقاط, label_singular: نقطة, widget: list, field: { name: item, label: النقطة, widget: string } }
       - name: path
         label: مسار الوحدة
         fields:

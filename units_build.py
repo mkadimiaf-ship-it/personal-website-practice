@@ -9,6 +9,10 @@ import insights_build
 s = cases_build.s
 SECTION_KIND = {'res-forms': 'نموذج', 'res-skills': 'مهارة', 'res-guides': 'دليل'}
 LEXICON = 'معجم النفس'
+# موارد وحدة الاحتياجات الزوجية: صفحة واحدة لكل أدواتها، فينتقل ما كُتب في الخريطة إلى الحوار دون حفظ
+MARITAL, MARITAL_PAGE = 'marital-needs', 'marital-needs.html'
+MARITAL_ITEMS = (('quiz', 'تدريب', 'تحقق من فهمك'), ('case', 'حالة', 'أنت لا تهتم بي'), ('map', 'أداة', 'خريطة احتياجاتي'), ('express', 'مهارة', 'التعبير عن الاحتياج'),
+                 ('listen', 'مهارة', 'الاستماع والتحقق من الفهم'), ('practice', 'تدريب', 'قلها بطريقة أخرى'), ('talk', 'أداة', 'خريطة الحوار الزوجي'), ('follow', 'نموذج', 'متابعة الاتفاق'))
 
 def settings(b):
     return home_build.data(b, 'units-settings')
@@ -20,6 +24,7 @@ def catalog(b, arts, insights, cases):
     for x in home_build.resources(b, cases)['sections']:
         out.update({home_build.item_url(x, i): {'t': i['title'], 'k': SECTION_KIND.get(x['id'], 'مورد')} for i in x['items'] if i.get('id')})
     out.update({home_build.link(t['url']): {'t': t['title'], 'k': 'أداة'} for t in home_build.tools_(b)})
+    out.update({MARITAL_PAGE + '#' + i: {'t': t, 'k': k} for i, k, t in MARITAL_ITEMS})
     out.update({'insights/' + m['slug'] + '.html': {'t': m['title'], 'k': 'بصيرة'} for m in insights})
     return out
 
@@ -71,6 +76,10 @@ def featured(items):
 def version(b):
     A = os.path.join(b.ROOT, 'assets', 'units')
     return hashlib.sha256((b.read(os.path.join(A, 'units.css')) + b.read(os.path.join(A, 'units.js'))).encode()).hexdigest()[:8]
+
+def marital_version(b):
+    A = os.path.join(b.ROOT, 'assets', 'marital')
+    return hashlib.sha256((b.read(os.path.join(A, 'marital.css')) + b.read(os.path.join(A, 'marital.js'))).encode()).hexdigest()[:8]
 
 def cover_html(b, m, root='', lazy=True):
     src = s(m, 'cover')
@@ -141,7 +150,8 @@ def outputs(b, items):
 
 def stale(b, out):
     """صفحات وحدات أُلغي نشرها أو أُرشفت."""
-    return sorted(n for n in ('units/' + os.path.basename(p) for p in glob.glob(os.path.join(b.ROOT, 'units', '*.html'))) if n not in out)
+    gone = [MARITAL_PAGE] if MARITAL_PAGE not in out and os.path.exists(os.path.join(b.ROOT, MARITAL_PAGE)) else []
+    return gone + sorted(n for n in ('units/' + os.path.basename(p) for p in glob.glob(os.path.join(b.ROOT, 'units', '*.html'))) if n not in out)
 
 def sitemap_urls(b, items):
     shown = visible(items)

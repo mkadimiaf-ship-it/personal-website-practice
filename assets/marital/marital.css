@@ -1,0 +1,49 @@
+/* وحدة «الاحتياجات الزوجية»: ما لا يغطيه نظام الموقع. الأساس في assets/site وunits.css وcases.css */
+.cs .mn-steps{grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.mn-note{margin-top:16px;padding:16px 20px;background:var(--ivory);font-size:16px;line-height:1.8}
+.mn-safe{margin-top:20px;padding:20px 24px;border:1.5px solid var(--copper)}
+.mn-safe h3{margin:0 0 6px!important;font-size:19px}
+.mn-f{display:block;margin-top:24px;font-size:18px;font-weight:600;color:var(--ink)}
+.mn-f small{display:block;font-size:15px;font-weight:400;line-height:1.7;color:var(--text)}
+.mn-f textarea,.mn-f input,.mn-f select{display:block;width:100%;margin-top:8px;padding:12px 14px;border:1.5px solid var(--teal-200);border-radius:0;background:#fff;color:var(--text);font:400 17px/1.8 var(--sans)}
+.mn-f textarea{resize:vertical;min-height:84px}
+.mn-err{margin-top:12px;font-weight:600;color:#8A3B12}
+.mn-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin:16px 0 0;padding:0;border:0;min-width:0}
+.mn-pick .cs-opt{margin:0;padding:12px 16px;font-size:16px}
+.mn-pick .cs-opt+.cs-opt{margin-top:0}
+.mn-pick b{display:block;font-weight:600;color:var(--ink)}
+.mn-card{margin-top:20px;border:1.5px solid var(--action)}
+.mn-card dl{margin:0}
+.mn-card div{padding:14px 20px;border-bottom:1px solid var(--line)}
+.mn-card div:last-child{border:0}
+.mn-card dt{font-size:15px;font-weight:600;color:var(--action)}
+.mn-card dd{margin:0;font-size:18px;line-height:1.8;color:var(--ink);white-space:pre-line;overflow-wrap:anywhere}
+.mn-tb{width:100%;margin-top:16px;border-collapse:collapse;font:400 16px/1.75 var(--sans)}
+.mn-tb th,.mn-tb td{padding:12px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top;overflow-wrap:anywhere}
+.mn-tb th{font-weight:600;color:var(--action)}
+.mn-sort{margin-top:16px;border-top:1px solid var(--line)}
+.mn-sort li{padding-block:14px;border-bottom:1px solid var(--line)}
+.mn-sort .q{font-weight:600;color:var(--ink)}
+.mn-ch{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.mn-ch button{min-height:44px;padding:0 18px;border:1.5px solid var(--teal-200);background:#fff;color:var(--ink);font:500 16px var(--sans);cursor:pointer}
+.mn-ch button[aria-pressed=true]{border-color:var(--action);background:var(--action);color:#fff}
+.mn-ans{margin-top:10px;padding:10px 16px;background:var(--teal-100);color:var(--ink);font-size:16px!important}
+.mn-say{font:400 clamp(24px,4vw,30px)/1.8 var(--serif)!important;color:var(--ink)}
+.mn-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.mn-two blockquote{padding:18px 22px;background:var(--ivory);font-size:17px;line-height:1.85}
+.mn-two b{display:block;color:var(--action)}
+.mn-tick{display:flex;gap:12px;align-items:flex-start;min-height:44px;margin-top:10px;font-size:17px;font-weight:500;color:var(--ink);cursor:pointer}
+.mn-tick input{flex:none;width:22px;height:22px;margin-top:4px;accent-color:var(--action)}
+.mn-status{min-height:28px;margin-top:12px;font-weight:500;color:var(--ink)}
+button.btn[hidden]{display:none}
+@media (max-width:620px){
+  .mn-two{grid-template-columns:1fr}
+  .cs-actions .btn{flex:1 1 auto}
+  .mn-tb{font-size:15px}.mn-tb th,.mn-tb td{padding:10px 6px}
+  .cs .mn-steps{font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{.site-header,.unit-back,.site-footer,.cs-actions,.mn-steps,.crumbs,.mn-status,.mn-noprint{display:none!important}.mn-card{break-inside:avoid}}
+.cs-on .cs .cs-stage{animation:none}
+.cs[data-at="5"] h1{font-size:24px}
+@media (max-width:760px){.cs[data-at="5"] h1{font-size:20px}}

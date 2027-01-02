@@ -81,6 +81,46 @@
    "k": "أداة"
   },
   {
+   "u": "marital-needs.html#quiz",
+   "t": "تحقق من فهمك",
+   "k": "تدريب"
+  },
+  {
+   "u": "marital-needs.html#case",
+   "t": "أنت لا تهتم بي",
+   "k": "حالة"
+  },
+  {
+   "u": "marital-needs.html#map",
+   "t": "خريطة احتياجاتي",
+   "k": "أداة"
+  },
+  {
+   "u": "marital-needs.html#express",
+   "t": "التعبير عن الاحتياج",
+   "k": "مهارة"
+  },
+  {
+   "u": "marital-needs.html#listen",
+   "t": "الاستماع والتحقق من الفهم",
+   "k": "مهارة"
+  },
+  {
+   "u": "marital-needs.html#practice",
+   "t": "قلها بطريقة أخرى",
+   "k": "تدريب"
+  },
+  {
+   "u": "marital-needs.html#talk",
+   "t": "خريطة الحوار الزوجي",
+   "k": "أداة"
+  },
+  {
+   "u": "marital-needs.html#follow",
+   "t": "متابعة الاتفاق",
+   "k": "نموذج"
+  },
+  {
    "u": "insights/basira-20261229-50cbdfb3.html",
    "t": "أيُّ إنسانٍ يدرس علم النفس؟",
    "k": "بصيرة"
@@ -125,6 +165,27 @@
    "blockers": [],
    "missing": [],
    "broken": []
+  },
+  {
+   "slug": "marital-needs",
+   "title": "الاحتياجات الزوجية",
+   "number": 2,
+   "order": 2,
+   "topic": "الحياة الزوجية",
+   "state": "draft",
+   "current": false,
+   "featured": false,
+   "percent": 86,
+   "blockers": [],
+   "missing": [
+    "صورة الغلاف",
+    "حدود الوحدة ومتى يتوقف المستفيد",
+    "المحطة ١ «افهم الموضوع»: رُبط ١ من ٣ موارد"
+   ],
+   "broken": [
+    "المحطة ١ «افهم الموضوع»: «fahm-alihtiyajat-alzawjiya.html» غير منشور أو رابطه غير صالح",
+    "المحطة ١ «افهم الموضوع»: «alihtiyaj.html» غير منشور أو رابطه غير صالح"
+   ]
   }
  ]
 }

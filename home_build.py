@@ -89,7 +89,7 @@ def tools_(b):
 
 def flags(b, site, arts, insights, cases, units):
     """ما المتاح فعلًا؟ عليه يعتمد ظهور الأقسام وروابطها في القوائم والصفحات."""
-    f = {'articles': bool(arts), 'resources': bool(resources(b, cases)['sections'] or units_build.visible(units)), 'units': bool(units_build.visible(units)), 'tools': bool(tools_(b)), 'insights': bool(insights),
+    f = {'articles': bool(arts), 'resources': bool(resources(b, cases)['sections'] or units_build.visible(units)), 'units': bool(units_build.visible(units)), 'marital': any(m['slug'] == units_build.MARITAL for m in units_build.visible(units)), 'tools': bool(tools_(b)), 'insights': bool(insights),
          'counts': bool(site.get('show_counts')), 'quote_article': any(m['slug'] == 'usool-ilm-alnafs' for m in arts)}
     f.update(main_links=f['articles'] or f['resources'], more_links=f['insights'] or f['tools'],
              featured=f['articles'] or f['insights'] or f['tools'] or bool(cases_build.current(cases)))

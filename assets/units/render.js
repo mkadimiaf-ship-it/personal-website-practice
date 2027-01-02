@@ -3,9 +3,9 @@
 (function (root) {
   'use strict';
   var ORD = ['', 'الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة', 'التاسعة', 'العاشرة'];
-  var GO = { 'مقالة': 'اقرأ المقالة', 'مفهوم': 'اقرأ المفهوم', 'حالة': 'ابدأ الحالة', 'مهارة': 'افتح المهارة', 'أداة': 'افتح الأداة', 'نموذج': 'افتح النموذج', 'دليل': 'افتح الدليل', 'بصيرة': 'اقرأ البصيرة' };
+  var GO = { 'مقالة': 'اقرأ المقالة', 'مفهوم': 'اقرأ المفهوم', 'حالة': 'ابدأ الحالة', 'مهارة': 'افتح المهارة', 'أداة': 'افتح الأداة', 'نموذج': 'افتح النموذج', 'دليل': 'افتح الدليل', 'بصيرة': 'اقرأ البصيرة', 'تدريب': 'ابدأ التدريب' };
   var COUNTED = [['حالة', 'حالة واحدة', 'حالتان', 'حالات', 'حالة'], ['مهارة', 'مهارة واحدة', 'مهارتان', 'مهارات', 'مهارة'], ['نموذج', 'نموذج واحد', 'نموذجان', 'نماذج', 'نموذجًا'], ['أداة', 'أداة واحدة', 'أداتان', 'أدوات', 'أداة']];
-  var REQUIRED = [['title', 'عنوان الوحدة'], ['number', 'رقم الوحدة'], ['summary', 'وصف الوحدة'], ['topic', 'الموضوع'], ['audience', 'الفئة المستهدفة'], ['stage', 'المرحلة الدراسية'], ['level', 'المستوى']];
+  var REQUIRED = [['title', 'عنوان الوحدة'], ['number', 'رقم الوحدة'], ['summary', 'وصف الوحدة'], ['topic', 'الموضوع'], ['audience', 'الفئة المستهدفة'], ['level', 'المستوى']];
 
   function str(v) { return v === null || v === undefined ? '' : String(v).trim(); }
   function esc(v) { return str(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -78,6 +78,11 @@
     };
     var intro = bullets('un-goals', 'أهداف الوحدة', u.goals) + bullets('un-out', 'ما يدل على تحقّقها', u.outcomes);
 
+    // أقسام يكتبها صاحب الوحدة عند الحاجة، مثل: كيف تستعمل الوحدة؟ وخصوصيتك
+    var guide = list(u.guide).filter(function (x) { return str(x.title) && list(x.items).filter(str).length; }).map(function (x) {
+      return '<section class="un-guide"><h2>' + esc(x.title) + '</h2><ul>' + list(x.items).filter(str).map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul></section>';
+    }).join('');
+
     var path = st.map(function (x, i) {
       return '<li class="un-st" id="st-' + esc(x.id) + '" data-station="' + esc(x.id) + '"><span class="un-n" aria-hidden="true">' + ar(('0' + (i + 1)).slice(-2)) + '</span><div>'
         + '<p class="un-next un-js" hidden>المحطة المقترحة الآن</p>'
@@ -98,13 +103,13 @@
     return '<article class="wrap page un" data-unit="' + esc(opt.slug) + '" data-title="' + esc(u.title) + '"' + (opt.preview ? ' data-preview' : '') + ' aria-labelledby="page-title">'
       + (opt.notice ? '<p class="un-notice">' + esc(opt.notice) + '</p>' : '')
       + '<nav class="crumbs" aria-label="مسار التصفح"><a href="../index.html">الرئيسية</a><span class="sep" aria-hidden="true">›</span><a href="../resources.html">الموارد الإرشادية</a><span class="sep" aria-hidden="true">›</span><a href="./">الوحدات الإرشادية</a></nav>'
-      + '<header class="un-head' + (str(u.cover) ? '' : ' solo') + '"><div><p class="un-no">' + numbered(u.number) + '</p><h1 id="page-title">' + esc(u.title) + '</h1><p class="un-sum">' + esc(u.summary) + '</p>' + metaHtml(u)
+      + '<header class="un-head' + (str(u.cover) ? '' : ' solo') + '"><div><p class="un-no">' + numbered(u.number) + '</p><h1 id="page-title">' + esc(u.title) + '</h1>' + (str(u.subtitle) ? '<p class="un-sum">' + esc(u.subtitle) + '</p>' : '') + (str(u.opening) ? '<blockquote class="un-open">' + esc(u.opening) + '</blockquote>' : '') + '<p class="un-sum">' + esc(u.summary) + '</p>' + metaHtml(u)
       + (card ? '<dl class="un-card">' + card + '</dl>' : '')
       + (cn.length ? '<p class="un-counts">' + cn.map(function (c) { return '<span>' + c + '</span>'; }).join('') + '</p>' : '')
       + (st.length ? '<a class="btn btn-main" data-start href="#st-' + esc(st[0].id) + '">ابدأ من المحطة الأولى</a>' : '') + '</div>'
       + (str(u.cover) ? '<img src="' + esc(img(u.cover, up)) + '" alt="' + esc(u.cover_alt) + '" width="800" height="600" fetchpriority="high">' : '') + '</header>'
       + (jump ? '<nav class="un-jump" aria-label="محطات الوحدة"><ol>' + jump + '</ol></nav>' : '')
-      + (intro ? '<div class="un-intro">' + intro + '</div>' : '') + limits
+      + (intro ? '<div class="un-intro">' + intro + '</div>' : '') + guide + limits
       + (st.length ? '<section class="un-path" aria-labelledby="un-path"><h2 id="un-path">مسار الوحدة</h2><p>اتبع المحطات بترتيبها إن كنت مبتدئًا، أو ادخل أي محطة تحتاج إليها. لا يُشترط إتمام محطة قبل غيرها.</p>'
         + '<div class="un-bar un-js"><p><span id="un-label" role="status"></span><button type="button" data-reset hidden>إعادة ضبط التقدم</button></p><progress max="' + st.length + '" value="0" aria-labelledby="un-label"></progress><small>يُحفظ تقدمك على هذا الجهاز وحده، ولا يُرسل إلى الموقع.</small></div>'
         + '<ol class="un-stations">' + path + '</ol></section>' : '')
