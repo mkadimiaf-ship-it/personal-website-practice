@@ -18,8 +18,11 @@ async function purge(env) {
 }
 const isOpen = async (env) => (await env.DB.prepare("SELECT v FROM settings WHERE k = 'open'").first('v')) !== 'no';
 
+const keyOf = (env) => (env.ASK_KEY || '').normalize('NFC').trim();
 async function allowed(request, env) {
-  const key = env.ASK_KEY || '', sent = (request.headers.get('Authorization') || '').replace(/^Bearer /, '');
+  const key = keyOf(env);
+  let sent = (request.headers.get('Authorization') || '').replace(/^Bearer /, '');
+  try { sent = decodeURIComponent(sent).normalize('NFC').trim(); } catch { return false; }
   if (key.length < 20) return false;   // مفتاح قصير يسهل تخمينه
   const hash = async (s) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
   const [a, b] = await Promise.all([hash(key), hash(sent)]);
@@ -50,7 +53,7 @@ async function receive(request, env, cors) {
 }
 
 async function manage(request, env, path) {
-  if (!(await allowed(request, env))) return json({ error: 'key' }, 401);
+  if (!(await allowed(request, env))) return json({ error: keyOf(env).length < 20 ? 'short' : 'key' }, 401);
   await purge(env);
   if (path === '/api/list' && request.method === 'GET') {
     const [q, t, open] = await Promise.all([
@@ -137,8 +140,8 @@ var T={self:'فهم النفس والسلوك',habits:'العادات اليوم
 try{key=sessionStorage.getItem('k')||''}catch(e){}
 function el(t,x,c){var e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e}
 function day(n){return new Date(n).toLocaleString('ar-SA-u-ca-gregory',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Riyadh'})}
-function api(p,b){return fetch('/api/'+p,{method:b?'POST':'GET',headers:{Authorization:'Bearer '+key},body:b?JSON.stringify(b):undefined}).then(function(r){if(r.status===401)throw new Error('key');if(!r.ok)throw new Error('server');return r.json()})}
-function fail(e){if(e.message==='key'){key='';try{sessionStorage.removeItem('k')}catch(_){}$('app').hidden=true;$('login').hidden=false}$('msg').textContent=e.message==='key'?'المفتاح غير صحيح.':'تعذّر الاتصال. لم يُحفظ آخر تغيير.'}
+function api(p,b){return fetch('/api/'+p,{method:b?'POST':'GET',headers:{Authorization:'Bearer '+encodeURIComponent(key)},body:b?JSON.stringify(b):undefined}).then(function(r){if(r.status===401)return r.json().then(function(x){throw new Error(x.error)});if(!r.ok)throw new Error('server');return r.json()})}
+function fail(e){var k=e.message==='key'||e.message==='short';if(k){key='';try{sessionStorage.removeItem('k')}catch(_){}$('app').hidden=true;$('login').hidden=false}$('msg').textContent=e.message==='short'?'المفتاح المحفوظ في Cloudflare أقصر من ٢٠ حرفًا، فاستبدله بأطول منه.':k?'المفتاح غير صحيح. انتبه إلى لغة لوحة المفاتيح.':'تعذّر الاتصال. لم يُحفظ آخر تغيير.'}
 function load(){return api('list').then(function(d){data=d;$('msg').textContent='';$('login').hidden=true;$('app').hidden=false;try{sessionStorage.setItem('k',key)}catch(e){}draw()}).catch(fail)}
 function act(p,b){return api(p,b).then(load).catch(fail)}
 function draw(){
