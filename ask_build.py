@@ -156,7 +156,7 @@ def outputs(b, items, index):
     cfg, T, A = settings(b), os.path.join(b.ROOT, 'templates', 'ask'), os.path.join(b.ROOT, 'assets', 'ask')
     shell, name = b.read(os.path.join(T, 'shell.html')), {t['id']: t['name'] for t in cfg['topics']}
     notice = '<p class="wrap ask-preview">نسخة معاينة. الأسئلة والأجوبة فيها نصوص افتراضية، ولا يُرسل منها شيء.</p>\n' if PREVIEW else ''
-    common = dict(b.chrome('', '../'), version=hashlib.sha256((b.read(os.path.join(A, 'ask.css')) + b.read(os.path.join(A, 'ask.js'))).encode()).hexdigest()[:8],
+    common = dict(b.chrome('ask', '../', exact=False), version=hashlib.sha256((b.read(os.path.join(A, 'ask.css')) + b.read(os.path.join(A, 'ask.js'))).encode()).hexdigest()[:8],
                   robots='noindex' if PREVIEW else 'max-image-preview:large', og_image=b.DOMAIN + '/assets/site/img/og.jpg')
     reply = s(cfg, 'reply_time')
     out = {'ask/index.html': fill(shell, dict(common, title=b.esc(cfg['name']), page_title=b.esc(cfg['name']) + ' · أنس بن عبدالرحمن الصامل', description=b.esc(cfg['description']), url=b.DOMAIN + '/ask/', og_type='website',
