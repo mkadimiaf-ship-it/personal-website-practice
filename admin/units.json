@@ -1,14 +1,14 @@
 {
  "catalog": [
   {
-   "u": "alihtiyaj.html",
-   "t": "الاحتياج",
-   "k": "مفهوم"
-  },
-  {
    "u": "fahm-alihtiyajat-alzawjiya.html",
    "t": "فهم الاحتياجات الزوجية",
    "k": "مقالة"
+  },
+  {
+   "u": "alihtiyaj.html",
+   "t": "الاحتياج",
+   "k": "مفهوم"
   },
   {
    "u": "almafahim-fi-alturath.html",
@@ -182,7 +182,7 @@
    "number": 2,
    "order": 2,
    "topic": "الحياة الزوجية",
-   "state": "draft",
+   "state": "published",
    "current": false,
    "featured": false,
    "percent": 95,
