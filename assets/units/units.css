@@ -148,3 +148,5 @@ html:not(.un-on) .un-js{display:none!important}
   .un-limits,.un-close{margin-top:40px}
   .un-filter label{flex:1 1 140px}
 }
+.un-feature:has(+.un-others){margin-bottom:24px}
+.un-others{margin-bottom:var(--s12)}

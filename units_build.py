@@ -91,6 +91,16 @@ def counts_html(m):
 def progress_html(m):
     return '<p class="un-mine" data-unit-progress="' + m['slug'] + '" data-stations="' + ' '.join(m['_r']['stations']) + '"></p>'
 
+def card_html(b, m, root='', base='', level='h2'):
+    return (cover_html(b, m, root) + '<div><p class="un-no">' + m['_r']['number'] + '</p><' + level + '>' + b.esc(m['title']) + '</' + level + '><p>' + b.esc(s(m, 'summary')) + '</p>'
+            + m['_r']['meta'] + counts_html(m) + progress_html(m) + '<a class="btn btn-main" href="' + base + m['slug'] + '.html" aria-label="ادخل إلى وحدة ' + b.esc(m['title']) + '">ادخل إلى الوحدة</a></div>')
+
+def others_html(b, rest):
+    """بقية الوحدات المنشورة تحت البطاقة الرئيسة، فلا تختفي وحدة خلف رابط."""
+    if not rest:
+        return ''
+    return '    <ul class="un-list un-others" aria-label="وحدات إرشادية أخرى">\n' + ''.join('      <li>' + card_html(b, m, base='units/') + '</li>\n' for m in rest) + '    </ul>\n'
+
 def featured_html(b, items):
     """البطاقة الرئيسة في صدر صفحة الموارد."""
     m = featured(items)
@@ -100,7 +110,7 @@ def featured_html(b, items):
     return ('  <div class="wrap">\n    <section class="un-feature' + ('' if cover else ' solo') + '" aria-labelledby="unit-title">\n      <div><p class="un-start">ابدأ من هنا</p><h2 id="unit-title"><small>' + m['_r']['number'] + '</small> ' + b.esc(m['title']) + '</h2>'
             '<p class="un-sum">' + b.esc(s(m, 'summary')) + '</p>' + m['_r']['meta'] + counts_html(m)
             + '<div class="un-go"><a class="btn" href="units/' + m['slug'] + '.html">ابدأ الوحدة الإرشادية</a><a class="all-link" href="units/">استعرض جميع الوحدات</a></div>' + progress_html(m) + '</div>\n      '
-            + cover + '\n    </section>\n  </div>\n')
+            + cover + '\n    </section>\n' + others_html(b, [x for x in visible(items) if x is not m]) + '  </div>\n')
 
 FILTERS = (('topic', 'الموضوع', 'كل الموضوعات'), ('stage', 'المرحلة الدراسية', 'كل المراحل'), ('level', 'مستوى الخبرة', 'كل المستويات'), ('duration', 'المدة المقترحة', 'كل المدد'))
 
@@ -116,8 +126,7 @@ def index_html(b, items):
     out = '    <form class="un-filter" aria-label="تصفية الوحدات" hidden>' + picks + '</form>\n' if picks else ''
     out += '    <ul class="un-list">\n'
     for m in shown:
-        out += ('      <li' + ''.join(' data-' + k + '="' + b.esc(s(m, k)) + '"' for k, _, _ in FILTERS) + '>' + cover_html(b, m, '../') + '<div><p class="un-no">' + m['_r']['number'] + '</p><h2>' + b.esc(m['title']) + '</h2><p>' + b.esc(s(m, 'summary')) + '</p>'
-                + m['_r']['meta'] + counts_html(m) + progress_html(m) + '<a class="btn btn-main" href="' + m['slug'] + '.html" aria-label="ادخل إلى وحدة ' + b.esc(m['title']) + '">ادخل إلى الوحدة</a></div></li>\n')
+        out += ('      <li' + ''.join(' data-' + k + '="' + b.esc(s(m, k)) + '"' for k, _, _ in FILTERS) + '>' + card_html(b, m, '../') + '</li>\n')
     return out + '    </ul>\n    <p class="un-none" role="status" hidden>لا توجد وحدة تطابق هذا الاختيار.</p>'
 
 def json_ld(b, m, name):
