@@ -1,6 +1,16 @@
 {
  "catalog": [
   {
+   "u": "fahm-alihtiyajat-alzawjiya.html",
+   "t": "فهم الاحتياجات الزوجية",
+   "k": "مقالة"
+  },
+  {
+   "u": "alihtiyaj.html",
+   "t": "الاحتياج",
+   "k": "مفهوم"
+  },
+  {
    "u": "almafahim-fi-alturath.html",
    "t": "هل نكتشف المفاهيم في التراث أم نُسقطها عليه؟",
    "k": "مقالة"
@@ -175,16 +185,12 @@
    "state": "draft",
    "current": false,
    "featured": false,
-   "percent": 90,
+   "percent": 95,
    "blockers": [],
    "missing": [
-    "حدود الوحدة ومتى يتوقف المستفيد",
-    "المحطة ١ «افهم الموضوع»: رُبط ١ من ٣ موارد"
+    "حدود الوحدة ومتى يتوقف المستفيد"
    ],
-   "broken": [
-    "المحطة ١ «افهم الموضوع»: «fahm-alihtiyajat-alzawjiya.html» غير منشور أو رابطه غير صالح",
-    "المحطة ١ «افهم الموضوع»: «alihtiyaj.html» غير منشور أو رابطه غير صالح"
-   ]
+   "broken": []
   }
  ]
 }
