@@ -27,6 +27,45 @@ const fail = m => { const e = $('.mn-err'); if (e) { e.textContent = m; e.scroll
 const say = m => { const e = $('.mn-status'); if (e) e.textContent = m; };
 const draw = (html, on) => { view.innerHTML = html; view.onclick = e => { const b = e.target.closest('[data-a]'); if (b) on?.(b.dataset.a, b); }; view.onchange = null; };
 const top = () => { const h = $('#t') || $('#view h1'); h?.focus({ preventScroll: true }); scrollTo(0, 0); };
+/* ===== الخروج قبل الحفظ: تنبيه داخل الصفحة، ولا يُحفظ شيء إلا باختيار صاحبه ===== */
+let sync = () => {};                                     // تنقل ما في الخانات إلى S، وتضبطها كل أداة
+const MAP_TX = ['what', 'got', 'alt', 'why', 'around', 'need', 'w1', 'w2'], TALK_TX = ['step', 'date', 'say'];
+const filled = (o, keys) => keys.some(k => o?.[k]);
+const same = (a, b, keys) => keys.every(k => (a?.[k] || '') === (b?.[k] || ''));
+const talkData = t => ({ step: t.step, date: t.date, say: t.solo ? t.say : '', solo: t.solo ? 1 : 0 });
+function pending() {                                     // ما كُتب ولم يُحفظ. وما كتبه الطرفان في الحوار لا يُحفظ أبدًا
+  const t = S.talk, out = [];
+  if (filled(S.map, MAP_TX) && !same(S.map, store.get('mn:map'), MAP_TX)) out.push(['mn:map', S.map]);
+  if (t && (t.at === 'end' || t.at === 'solo')) { if (filled(t, TALK_TX) && !same(talkData(t), store.get('mn:talk'), TALK_TX)) out.push(['mn:talk', talkData(t)]); }
+  else if (t && (t.p.some(p => Object.values(p).some(Boolean)) || t.step)) out.push([null]);
+  if (filled(S.follow, FOLLOW_TX) && !same(S.follow, store.get('mn:follow'), FOLLOW_TX)) out.push(['mn:follow', S.follow]);
+  return out;
+}
+function leave(url) {
+  sync();
+  const p = pending(), can = p.filter(x => x[0]), lost = p.length > can.length;
+  if (!p.length) { location.href = url; return; }
+  $('.mn-leave')?.remove();
+  const box = document.createElement('div');
+  box.className = 'mn-safe mn-leave'; box.setAttribute('role', 'alertdialog'); box.setAttribute('aria-labelledby', 'lv');
+  box.innerHTML = `<h3 id="lv" tabindex="-1">لم تحفظ ما كتبت</h3><p>${can.length ? 'إذا خرجت الآن ضاع ما كتبته. ' + DEVICE : ''}${lost ? (can.length ? ' أما ما كُتب في الحوار فلا يُحفظ.' : 'ما كُتب في الحوار لا يُحفظ، وسيُمسح إذا خرجت.') : ''}</p>${acts(can.length ? '<button type="button" class="btn btn-main" data-l="save">احفظ على هذا الجهاز واخرج</button>' : '', '<button type="button" class="btn" data-l="go">اخرج دون حفظ</button>', '<button type="button" class="btn" data-l="stay">ابقَ هنا</button>')}<p class="mn-status" role="status"></p>`;
+  const from = document.activeElement;
+  box.addEventListener('click', e => {
+    const l = e.target.closest('[data-l]')?.dataset.l;
+    if (l === 'stay') { box.remove(); from?.focus?.(); }
+    else if (l === 'go') location.href = url;
+    else if (l === 'save') { if (can.map(x => store.set(x[0], x[1])).every(Boolean)) location.href = url; else $('.mn-status', box).textContent = 'تعذر الحفظ في هذا المتصفح. ابقَ هنا وانسخ ما كتبت.'; }
+  });
+  $('article', view).append(box);
+  box.scrollIntoView({ block: 'center' }); $('#lv').focus({ preventScroll: true });
+}
+document.addEventListener('click', e => {                // كل رابط يخرج من هذه الصفحة، ومنه رابط العودة إلى الوحدة
+  const a = e.target.closest('a[href]');
+  if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || a.target === '_blank' || !/^https?:$/.test(a.protocol)) return;
+  if (a.origin === location.origin && a.pathname === location.pathname && a.hash) return;
+  sync();
+  if (pending().length) { e.preventDefault(); leave(a.href); }
+});
 const keep = (key, data, text) => a => {                  // حفظ ونسخ ومسح وطباعة، لكل أداة
   if (a === 'save') { say(store.set(key, data()) ? 'حُفظ على هذا الجهاز وحده.' : 'تعذر الحفظ في هذا المتصفح. تستطيع نسخ ما كتبت.'); return true; }
   if (a === 'copy') { navigator.clipboard?.writeText(text()).then(() => say('نُسخ. ألصقه حيث تشاء.'), () => say('تعذر النسخ في هذا المتصفح.')); return true; }
@@ -93,6 +132,7 @@ const DOM = [['إظهار المودة', 'أن أجد الود في كلمة أ�
 const mapText = m => `خريطة احتياجاتي\nالموقف: ${m.what}\nما فهمته: ${m.got}${m.alt ? `\nتفسير آخر: ${m.alt}` : ''}${m.why ? `\nلماذا يهمني: ${m.why}` : ''}${m.around ? `\nما كان حولنا: ${m.around}` : ''}\nقد أحتاج إلى: ${m.need}${m.w1 || m.w2 ? `\nويمكن أن يُستجاب لذلك بـ: ${[m.w1, m.w2].filter(Boolean).join('، أو ')}` : ''}`;
 function vMap() {
   let at = 1; const m = S.map, old = store.get('mn:map');
+  sync = () => MAP_TX.forEach(k => { if ($('#' + k)) m[k] = val(k); });
   const go = () => {
     const B = {
       1: () => `<p class="mn-note">هذه الخريطة لك وحدك، وما تكتبه يبقى على جهازك. ${DEVICE}</p>${old && !m.what ? acts(btn('load', 'افتح خريطتي المحفوظة'), btn('drop', 'امسح المحفوظة')) : ''}
@@ -105,7 +145,7 @@ ${area('w1', 'كيف يمكن أن يُستجاب له؟', 'طريقة تطلب�
 <p class="mn-note">هذا وصف لما تشعر به اليوم، وليس حكمًا على زواجك.</p>${acts(btn('back', 'رجوع وتعديل'), btn('learn', 'أتعلم كيف أطلبه', 1), btn('done', 'أكتفي بهذا الآن'))}${acts(keepBtns())}<p class="mn-status" role="status"></p>`
     };
     draw(shell('أداة', 'خريطة احتياجاتي', ['الموقف', 'احتياجي', 'خريطتي'], at, B[at]()), a => {
-      ['what', 'got', 'alt', 'why', 'around', 'need', 'w1', 'w2'].forEach(k => { if ($('#' + k)) m[k] = val(k); });
+      sync();
       if (keep('mn:map', () => m, () => mapText(m))(a)) return;
       if (a === 'next') { if (at === 1 && (!m.what || !m.got)) return fail('اكتب ما حدث وما فهمته منه، ولو بجملة قصيرة.'); if (at === 2 && !m.need) return fail('اكتب احتياجًا واحدًا، أو اختر مجالًا.'); at++; }
       else if (a === 'back') at--;
@@ -113,7 +153,7 @@ ${area('w1', 'كيف يمكن أن يُستجاب له؟', 'طريقة تطلب�
       else if (a === 'drop') { store.del('mn:map'); return vMap(); }
       else if (a === 'wipe') { S.map = {}; store.del('mn:map'); vMap(); top(); return; }
       else if (a === 'learn') { location.hash = 'express'; return; }
-      else if (a === 'done') { location.href = home(); return; }
+      else if (a === 'done') return leave(home());
       go(); top();
     });
     view.onchange = e => { if (e.target.name === 'd') { m.d = +e.target.value; $('#near').hidden = m.d !== 6; const t = $('#need'), v = t.value.trim(); const own = m.d === DOM.length - 1; if (!v || DOM.some(d => d[1] === v)) t.value = own ? '' : DOM[m.d][1]; if (own) t.focus(); } };
@@ -160,14 +200,22 @@ function vPractice() {
 
 /* ===== خريطة الحوار الزوجي ===== */
 const P = ['الزوجة', 'الزوج'], FT = [['what', 'الموقف', 'ماذا حدث؟ كما يراه شخص حضر.'], ['got', 'ما فهمته', 'ماذا فهمت منه؟'], ['need', 'احتياجي', 'ما الذي قد تحتاج إليه؟'], ['ask', 'طلبي', 'فعل محدد. مثال: ربع ساعة بلا هاتف بعد العشاء. أما الحق الثابت، كالنفقة، فليس طلبًا يُرفض، وموضع الخلاف فيه جهة مختصة.']];
+const ALT = 'بديل يناسبني';
 const OPT = [['feel', 'الشعور'], ['why', 'لماذا يهمني الأمر؟'], ['around', 'الظروف حولنا']], ALL = [...FT, ...OPT];
 const EX = `<details class="cs-rest"><summary>اقرأ مثالًا مكتملًا</summary><table class="mn-tb"><tr><th></th><th scope="col">نورة</th><th scope="col">فهد</th></tr>${[['الموقف', 'كنت أحكي، فنظر إلى هاتفه ثلاث مرات', 'رددت على مديري، فسكتت وقامت'], ['ما فهمته', 'كلامي لا يعنيه', 'لا تصبر عليّ'], ['احتياجي', 'أن أجد انتباهه وقت الحديث', 'أن أُمهل حتى أنهي ما يشغلني'], ['طلبي', 'ربع ساعة بلا هاتف بعد العشاء', 'خمس دقائق إذا جاءتني رسالة عمل'], ['ما فهمته من الآخر', 'كان مشغولًا بمديره، ولم يقصد تجاهلي', 'يؤلمها أن تكلمني وأنا منشغل']].map(r => `<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table><p class="mn-note"><b>الاتفاق:</b> ربع ساعة بعد العشاء، ثلاث ليالٍ في الأسبوع. وإن وصلت رسالة عمل قال فهد: «خمس دقائق»، ثم عاد. <b>المراجعة:</b> الجمعة القادمة.</p></details>`;
-const talkText = t => `خريطة الحوار الزوجي\n${t.step ? 'الخطوة: ' + t.step : ''}${t.date ? '\nموعد المراجعة: ' + t.date : ''}`;
+const talkText = t => `${t.solo ? 'خطوتي' : 'خريطة الحوار الزوجي'}${t.solo && t.say ? '\nطلبي: ' + t.say : ''}${t.step ? '\nالخطوة: ' + t.step : ''}${t.date ? '\nموعد المراجعة: ' + t.date : ''}`;
 function vTalk() {
   const t = S.talk ||= { at: 'gate', first: 0, p: [{}, {}] };
+  const writer = () => t.at === 'p2' ? 1 - t.first : t.first;
+  sync = () => {
+    if (/^p[12]$/.test(t.at)) ALL.forEach(x => { if ($('#' + x[0])) t.p[writer()][x[0]] = val(x[0]); });
+    ['h0', 'h1', 'step', 'date', 'say', 'r0', 'r1', 'alt0', 'alt1'].forEach(k => { if ($('#' + k)) t[k] = val(k); });
+    ['k0', 'k1'].forEach(k => { if ($('#' + k)) t[k] = $('#' + k).checked; });
+  };
   const go = () => {
-    const who = t.at === 'p2' ? 1 - t.first : t.first, L = ['وحدك', 'معًا', 'الاتفاق'];
-    const one = () => { const d = t.p[who]; return `<h2><small>${who ? 'الزوج وحده الآن' : 'الزوجة وحدها الآن'}</small>اكتب ما يخصك</h2>${t.at === 'p1' && S.map.need && !t.used ? `<p class="mn-note">كتبت خريطة احتياجاتك قبل قليل. اختر ما تنقله منها.</p><div class="mn-ch">${FT.slice(0, 3).map(f => `<button type="button" data-a="bring" data-k="${f[0]}">انقل: ${f[1]}</button>`).join('')}</div>` : ''}${FT.map(f => area(f[0], f[1], f[2], d[f[0]])).join('')}<details class="cs-rest"${OPT.some(f => d[f[0]]) ? ' open' : ''}><summary>أضف الشعور أو الظروف (اختياري)</summary>${OPT.map(f => area(f[0], f[1], '', d[f[0]], 1)).join('')}</details>${t.at === 'p1' ? `<p class="mn-note">عند تسليم الجهاز يُخفى ما كتبته هنا، وتُمسح خريطتك الأولى من هذه الصفحة.${store.get('mn:map') ? ' أما خريطتك المحفوظة فيستطيع من يستعمل الجهاز أن يفتحها. ' + `<button type="button" class="btn" data-a="dropMap">امسح خريطتي المحفوظة</button>` : ''}</p>` : ''}<p class="mn-err" role="alert"></p>`; };
+    const mine = S.map.need ? S.map : store.get('mn:map'), bring = FT.slice(0, 3).filter(f => mine?.[f[0]]);
+    const who = writer(), L = ['وحدك', 'معًا', 'الاتفاق'];
+    const one = () => { const d = t.p[who]; return `<h2><small>${who ? 'الزوج وحده الآن' : 'الزوجة وحدها الآن'}</small>اكتب ما يخصك</h2>${t.at === 'p1' && bring.length ? `<p class="mn-note">${S.map.need ? 'كتبت خريطة احتياجاتك قبل قليل. اختر ما تنقله منها.' : 'على هذا الجهاز خريطة احتياجات محفوظة. إن كانت لك، فاختر ما تنقله منها.'}</p><div class="mn-ch">${bring.map(f => `<button type="button" data-a="bring" data-k="${f[0]}">انقل: ${f[1]}</button>`).join('')}</div>` : ''}${FT.map(f => area(f[0], f[1], f[2], d[f[0]])).join('')}<details class="cs-rest"${OPT.some(f => d[f[0]]) ? ' open' : ''}><summary>أضف الشعور أو الظروف (اختياري)</summary>${OPT.map(f => area(f[0], f[1], '', d[f[0]], 1)).join('')}</details>${t.at === 'p1' ? `<p class="mn-note">عند تسليم الجهاز يُخفى ما كتبته هنا، وتُمسح خريطتك الأولى من هذه الصفحة.${store.get('mn:map') ? ' أما خريطتك المحفوظة فيستطيع من يستعمل الجهاز أن يفتحها. ' + `<button type="button" class="btn" data-a="dropMap">امسح خريطتي المحفوظة</button>` : ''}</p>` : ''}<p class="mn-err" role="alert"></p>`; };
     const B = {
       gate: [0, () => `${SAFE}<label class="mn-tick"><input type="checkbox" id="g1"><span>قرأت التنبيه وحدي، وأشعر بالأمان مع شريكي، وكلانا يرغب في الحوار.</span></label>
 <label class="mn-f" for="fst">من يكتب أولًا؟<select id="fst"><option value="0">الزوجة</option><option value="1"${t.first ? ' selected' : ''}>الزوج</option></select></label><p class="mn-err" role="alert"></p>${acts(btn('start', 'ابدآ الحوار', 1), btn('solo', 'أختار خطوة وحدي'))}${EX}`],
@@ -177,19 +225,18 @@ function vTalk() {
       later: [0, () => `<div class="cs-text"><p>أُجّل الحوار، ومُسح ما كُتب فيه. اختارا له وقتًا آخر إن رغبتما.</p></div>${acts(link('home', 'ارجع إلى الوحدة', 1))}`],
       p2: [1, () => one() + acts(btn('later', 'نؤجله إلى وقت آخر'), btn('meet', 'انتهيت', 1))],
       meet: [2, () => `<p class="mn-note">${t.open ? '' : 'بالضغط على «نقرأ معًا» يظهر ما كتبه كل منكما للآخر. '}توقفا إذا شعر أحدكما بالخوف أو طلب التوقف، أو ظهر تهديد أو إهانة، أو استُعمل ما كُتب حجة على صاحبه. ولا يلزم من طلب التوقف أن يبرره.</p>${t.open ? [t.first, 1 - t.first].map(i => `<h3>${i ? 'يتكلم الزوج، وتسمع الزوجة' : 'تتكلم الزوجة، ويسمع الزوج'}</h3>${card(ALL.map(f => [f[1], t.p[i][f[0]]]))}${area('h' + i, i ? 'لخّصي ما فهمته منه بجملة' : 'لخّص ما فهمته منها بجملة', '', t['h' + i])}<label class="mn-tick"><input type="checkbox" id="k${i}"${t['k' + i] ? ' checked' : ''}><span>${i ? 'سؤال للزوج: هل فهمتك كما تقصد؟ نعم.' : 'سؤال للزوجة: هل فهمك كما تقصد؟ نعم.'}</span></label>`).join('') + `<p class="mn-err" role="alert"></p>${acts(btn('later', 'نؤجله إلى وقت آخر'), btn('deal', 'ننتقل إلى الاتفاق', 1))}` : acts(btn('later', 'نؤجله إلى وقت آخر'), btn('open', 'نقرأ معًا', 1))}`],
-      deal: [3, () => `${[0, 1].map(i => `<label class="mn-f" for="r${i}">${i ? 'جواب الزوجة عن طلب الزوج' : 'جواب الزوج عن طلب الزوجة'}<small>«${esc(t.p[i].ask)}»</small><select id="r${i}">${['نعم', 'بديل يناسبني', 'لا الآن'].map(o => `<option${t['r' + i] === o ? ' selected' : ''}>${o}</option>`).join('')}</select></label>`).join('')}
+      deal: [3, () => `${[0, 1].map(i => `<label class="mn-f" for="r${i}">${i ? 'جواب الزوجة عن طلب الزوج' : 'جواب الزوج عن طلب الزوجة'}<small>«${esc(t.p[i].ask)}»</small><select id="r${i}"><option value="">اختر جوابك</option>${['نعم', ALT, 'لا الآن'].map(o => `<option${t['r' + i] === o ? ' selected' : ''}>${o}</option>`).join('')}</select></label><div id="ab${i}"${t['r' + i] === ALT ? '' : ' hidden'}>${area('alt' + i, 'ما البديل الذي يناسبك؟', '', t['alt' + i], 1)}</div>`).join('')}
 <p class="mn-note">«لا الآن» جواب مقبول. وقد تتفقان على خطوة أصغر، أو على وقت آخر للحديث.</p>${area('step', 'خطوة واحدة نتفق عليها', 'مثال: نجلس ربع ساعة بعد العشاء، ثلاث ليالٍ في الأسبوع.', t.step)}<label class="mn-f" for="date">متى نراجعها؟<input id="date" type="text" value="${esc(t.date)}" placeholder="مثال: الجمعة القادمة" maxlength="80"></label><p class="mn-err" role="alert"></p>${acts(btn('meetB', 'رجوع'), btn('end', 'هذا اتفاقنا', 1), btn('solo', 'لم نتفق، أختار خطوة وحدي'))}`],
-      end: [3, () => `<h2>${t.solo ? 'خطوتك' : 'اتفاقكما'}</h2>${card([[t.solo ? 'الخطوة التي أقوم بها وحدي' : 'الخطوة', t.step], ['موعد المراجعة', t.date]])}<p class="mn-note">ما كتبه كل منكما في الحوار لا يُحفظ. الذي يُحفظ أو يُنسخ هو الخطوة وموعدها.</p>${acts(t.solo ? '' : link('follow', 'نموذج المتابعة'), link('home', 'ارجع إلى الوحدة', 1))}${acts(keepBtns())}<p class="mn-status" role="status"></p>`],
-      solo: [0, () => `${area('step', 'ما الخطوة التي تقوم بها وحدك؟', '', t.step)}<label class="mn-f" for="date">متى أراجعها؟<input id="date" type="text" value="${esc(t.date)}" maxlength="80"></label><p class="mn-err" role="alert"></p>${acts(btn('toGate', 'رجوع'), btn('endSolo', 'هذه خطوتي', 1))}`]
+      end: [3, () => `<h2>${t.solo ? 'خطوتك' : 'اتفاقكما'}</h2>${card([['طلبي', t.solo && t.say], [t.solo ? 'الخطوة التي أقوم بها وحدي' : 'الخطوة', t.step], ['موعد المراجعة', t.date]])}<p class="mn-note">${t.solo ? 'احفظها أو انسخها لتراجعها في موعدها. ' + DEVICE : 'ما كتبه كل منكما في الحوار لا يُحفظ. الذي يُحفظ أو يُنسخ هو الخطوة وموعدها.'}</p>${acts(link('follow', 'نموذج المتابعة'), link('home', 'ارجع إلى الوحدة', 1))}${acts(keepBtns())}<p class="mn-status" role="status"></p>`],
+      solo: [0, () => `<p class="mn-note">هذه الخطوة لك وحدك. وإذا كنت تخشى شريكك، فلا يلزمك أن تطلب منه شيئًا، وقد تكون خطوتك أن تتحدث مع من تثق به أو مع مختص.</p>${area('say', 'كيف سأقول طلبي؟', 'مثال: «ودّي نجلس شوي بعد العشاء، يناسبك؟». واتركها فارغة إن كانت خطوتك لا تحتاج إلى طلب.', t.say)}${area('step', 'ما الخطوة التي أقوم بها وحدي؟', 'مثال: أختار وقتًا هادئًا وأقول طلبي. أو: أسأل شريكي عمّا كان يشغله قبل أن أحكم على قصده.', t.step)}<label class="mn-f" for="date">متى أراجعها؟<input id="date" type="text" value="${esc(t.date)}" placeholder="مثال: الجمعة القادمة" maxlength="80"></label><p class="mn-err" role="alert"></p>${acts(btn('toGate', 'رجوع'), btn('endSolo', 'هذه خطوتي', 1))}`]
     };
     const [n, f] = B[t.at];
-    draw(shell('أداة', 'خريطة الحوار الزوجي', n ? L : null, n || 1, f()), (a, b) => {
-      if (/^p[12]$/.test(t.at)) ALL.forEach(x => t.p[who][x[0]] = val(x[0]));
-      ['h0', 'h1', 'step', 'date', 'r0', 'r1'].forEach(k => { if ($('#' + k)) t[k] = val(k); }); ['k0', 'k1'].forEach(k => { if ($('#' + k)) t[k] = $('#' + k).checked; });
-      if (keep('mn:talk', () => ({ step: t.step, date: t.date }), () => talkText(t))(a)) return;
+    draw(shell('أداة', 'خريطة الحوار الزوجي', n && !(t.at === 'end' && t.solo) ? L : null, n || 1, f()), (a, b) => {
+      sync();
+      if (keep('mn:talk', () => talkData(t), () => talkText(t))(a)) return;
       const need = () => t.p[who].need && t.p[who].ask;
       if (a === 'start') { if (!$('#g1').checked) return fail('إذا لم يتيسر الأمان أو الرغبة، فاختر خطوة وحدك.'); t.first = +val('fst'); t.at = 'p1'; }
-      else if (a === 'bring') { t.p[who][b.dataset.k] = S.map[b.dataset.k]; go(); return; }
+      else if (a === 'bring') { t.p[who][b.dataset.k] = mine[b.dataset.k]; go(); return; }
       else if (a === 'dropMap') { store.del('mn:map'); go(); return; }
       else if (a === 'hand') { if (!need()) return fail('اكتب احتياجك وطلبك على الأقل.'); S.map = {}; t.at = 'pass'; }
       else if (a === 'ask2') t.at = 'ask2';
@@ -199,28 +246,35 @@ function vTalk() {
       else if (a === 'later') { S.talk = null; S.map = {}; t.at = 'later'; t.p = [{}, {}]; t.h0 = t.h1 = ''; t.open = 0; }
       else if (a === 'deal') { if (!t.k0 || !t.k1) return fail('لم يقرّ كل منكما بعد بأن الآخر فهمه. أعيدا الشرح بهدوء، أو أجّلا الحديث.'); t.at = 'deal'; }
       else if (a === 'meetB') t.at = 'meet';
-      else if (a === 'solo') { t.solo = 1; t.step = t.date = ''; t.at = 'solo'; }
+      else if (a === 'solo') { t.solo = 1; t.step = t.date = t.say = ''; t.at = 'solo'; }
       else if (a === 'toGate') { t.solo = 0; t.at = 'gate'; }
-      else if (a === 'end' || a === 'endSolo') { if (!t.step || (a === 'end' && !t.date)) return fail(a === 'end' ? 'اكتبا الخطوة وموعد مراجعتها.' : 'اكتب خطوة واحدة.'); t.solo = a === 'endSolo'; t.at = 'end'; }
+      else if (a === 'end' || a === 'endSolo') { if (a === 'end' && (!t.r0 || !t.r1)) return fail('ليختر كل منكما جوابه عن طلب الآخر.'); if (!t.step || !t.date) return fail(a === 'end' ? 'اكتبا الخطوة وموعد مراجعتها.' : 'اكتب خطوتك وموعد مراجعتها.'); t.solo = a === 'endSolo'; t.at = 'end'; }
       else if (a === 'wipe') { S.talk = null; store.del('mn:talk'); vTalk(); top(); return; }
       go(); top();
     });
+    view.onchange = e => { const i = e.target.id.match(/^r([01])$/)?.[1]; if (i) $('#ab' + i).hidden = e.target.value !== ALT; };
   };
   go();
 }
 
 /* ===== نموذج المتابعة ===== */
 const FQ = [['did', 'ما الخطوة التي اتفقنا عليها، وماذا نفّذنا منها؟'], ['und', 'هل شعر كل منا بأن الآخر فهمه؟'], ['less', 'هل خفّ ما كنا نفتقده؟'], ['hard', 'ما الذي صعّب علينا التنفيذ؟']];
+const FS = [['sdid', 'ماذا فعلت من خطوتك؟'], ['ssee', 'ماذا لاحظت بعدها؟'], ['shard', 'ما الذي صعّب عليك؟']];   // من عمل وحده
+const FOLLOW_TX = [...FQ, ...FS].map(q => q[0]).concat('dec', 'next');
 function vFollow() {
-  const f = S.follow, s = (S.talk?.at === 'end' && S.talk) || store.get('mn:talk'), old = store.get('mn:follow'), D = ['نستمر', 'نعدّل الخطوة', 'نبحث عن طريقة أخرى'];
-  const txt = () => 'متابعة الاتفاق\n' + FQ.map(q => `${q[1]}\n${f[q[0]] || ''}`).join('\n') + `\nقرارنا: ${f.dec || ''}\nالموعد القادم: ${f.next || ''}`;
-  draw(shell('نموذج', 'متابعة الاتفاق', null, 1, `<p class="mn-note">هذا النموذج لتتعلما من التجربة، وليس لمحاسبة أحدكما أو مراقبته. ولا تستعمله إذا كنت تخشى شريكك.</p>${s?.step ? card([['الخطوة', s.step], ['موعد المراجعة', s.date]]) : ''}${old && !f.did ? acts(btn('load', 'افتح متابعتنا المحفوظة')) : ''}
-${FQ.map(q => area(q[0], q[1], '', f[q[0]])).join('')}<h3>قرارنا</h3><div class="mn-ch">${D.map(d => `<button type="button" data-a="dec" data-v="${d}" aria-pressed="${f.dec === d}">${d}</button>`).join('')}</div><label class="mn-f" for="next">الموعد القادم<input id="next" type="text" value="${esc(f.next)}" maxlength="80"></label>
-<p class="mn-note">قد تفهمان بعضكما ولا تنفّذان، وقد تنفّذان ويبقى شيء ناقص. كل ذلك معلومة تفيدكما في الخطوة التالية.</p>${acts(keepBtns())}<p class="mn-status" role="status"></p>${acts(link('home', 'ارجع إلى الوحدة', 1))}`), (a, b) => {
-    FQ.forEach(q => f[q[0]] = val(q[0])); f.next = val('next');
-    if (keep('mn:follow', () => f, txt)(a)) return;
+  const f = S.follow, t = S.talk, s = (t?.at === 'end' && t) || store.get('mn:talk'), old = store.get('mn:follow');
+  const solo = f.solo ?? !!s?.solo, Q = solo ? FS : FQ, D = solo ? ['أستمر', 'أعدّل الخطوة', 'أبحث عن طريقة أخرى'] : ['نستمر', 'نعدّل الخطوة', 'نبحث عن طريقة أخرى'];
+  const txt = () => `${solo ? 'متابعة خطوتي' : 'متابعة الاتفاق'}\n` + Q.map(q => `${q[1]}\n${f[q[0]] || ''}`).join('\n') + `\n${solo ? 'قراري' : 'قرارنا'}: ${f.dec || ''}\nالموعد القادم: ${f.next || ''}`;
+  sync = () => { [...FQ, ...FS].forEach(q => { if ($('#' + q[0])) f[q[0]] = val(q[0]); }); if ($('#next')) f.next = val('next'); };
+  draw(shell('نموذج', solo ? 'متابعة خطوتي' : 'متابعة الاتفاق', null, 1, `<div class="mn-ch mn-noprint" role="group" aria-label="ما الذي تراجعه؟">${['اتفاقنا معًا', 'خطوة قمت بها وحدي'].map((l, i) => `<button type="button" data-a="mode" data-v="${i}" aria-pressed="${+solo === i}">${l}</button>`).join('')}</div>
+<p class="mn-note">${solo ? 'هذا النموذج لتتعلم من تجربتك، وليس لتحاسب نفسك أو شريكك. وإذا كنت تخشى شريكك، فاطلب العون ممن تثق به أو من مختص. ' + DEVICE : 'هذا النموذج لتتعلما من التجربة، وليس لمحاسبة أحدكما أو مراقبته. ولا تستعمله إذا كنت تخشى شريكك.'}</p>${s?.step && !!s.solo === solo ? card([['طلبي', solo && s.say], ['الخطوة', s.step], ['موعد المراجعة', s.date]]) : ''}${old && !filled(f, FOLLOW_TX) ? acts(btn('load', 'افتح المتابعة المحفوظة')) : ''}
+${Q.map(q => area(q[0], q[1], '', f[q[0]])).join('')}<h3>${solo ? 'قراري' : 'قرارنا'}</h3><div class="mn-ch">${D.map(d => `<button type="button" data-a="dec" data-v="${d}" aria-pressed="${f.dec === d}">${d}</button>`).join('')}</div><label class="mn-f" for="next">الموعد القادم<input id="next" type="text" value="${esc(f.next)}" maxlength="80"></label>
+<p class="mn-note">${solo ? 'قد تقوم بخطوتك ولا يتغير شيء الآن، ولا يعني ذلك أنك أخطأت. ما لاحظته يفيدك في الخطوة التالية.' : 'قد تفهمان بعضكما ولا تنفّذان، وقد تنفّذان ويبقى شيء ناقص. كل ذلك معلومة تفيدكما في الخطوة التالية.'}</p>${acts(keepBtns())}<p class="mn-status" role="status"></p>${acts(link('home', 'ارجع إلى الوحدة', 1))}`), (a, b) => {
+    sync();
+    if (keep('mn:follow', () => ({ ...f, solo }), txt)(a)) return;
     if (a === 'dec') { f.dec = b.dataset.v; $$('[data-a=dec]').forEach(x => x.setAttribute('aria-pressed', x === b)); }
-    else if (a === 'load') { Object.assign(f, old); vFollow(); }
+    else if (a === 'mode') { if (+solo === +b.dataset.v) return; f.solo = !!+b.dataset.v; f.dec = ''; vFollow(); $('[data-a=mode][aria-pressed=true]').focus(); }
+    else if (a === 'load') { Object.assign(f, old, { solo: !!old.solo }); vFollow(); }
     else if (a === 'wipe') { S.follow = {}; store.del('mn:follow'); vFollow(); top(); }
   });
 }
@@ -237,7 +291,9 @@ const V = { quiz: vQuiz, case: vCase, map: vMap, express: () => vSkill('express'
 function route() {
   const h = location.hash.slice(1);
   if (!Object.hasOwn(V, h)) { if (h !== 'main') location.replace(UNIT); return; }
-  const first = !view.firstChild; V[h]();
+  const first = !view.firstChild;
+  sync(); sync = () => {};                                // ما كُتب في الأداة السابقة يبقى في الصفحة
+  V[h]();
   document.title = $('h1', view).textContent + ' · أنس بن عبدالرحمن الصامل';
   if (!first) { scrollTo(0, 0); $('h1', view).focus({ preventScroll: true }); }
 }
