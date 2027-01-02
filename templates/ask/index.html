@@ -1,0 +1,54 @@
+  <div class="wrap page ask">
+    <header class="page-head">
+      <nav class="crumbs" aria-label="مسار التصفح"><a href="../index.html">الرئيسية</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">{{name}}</span></nav>
+      <h1 id="page-title">{{name}}</h1>
+      <p class="lead">{{description}}</p>
+    </header>
+
+    <nav class="ask-pick" aria-label="أقسام الصفحة">
+      <ul>
+        <li><a href="#ask"><b>عندي سؤال عام</b><span>أريد أن أفهم سلوكًا أو موقفًا أو فكرة، ويكفيني جواب مكتوب.</span><span class="go">اطرح سؤالك ←</span></a></li>
+        <li><a href="#answers"><b>أبحث عن جواب سابق</b><span>لعل غيري سأل عمّا أسأل عنه الآن.</span><span class="go">أسئلة وأجوبة ←</span></a></li>
+        <li><a href="#consult"><b>أحتاج إلى حديث خاص</b><span>موقفي له تفاصيل تخصني، ويحتاج إلى حوار.</span><span class="go">عن الاستشارة الخاصة ←</span></a></li>
+      </ul>
+    </nav>
+    <p class="ask-urgent"><b>هذه النافذة ليست للطوارئ.</b> إن كنت أنت أو غيرك في خطر الآن فلا تنتظر ردًا هنا: اتصل بالإسعاف <a class="ltr" href="tel:997">997</a> أو الطوارئ <a class="ltr" href="tel:911">911</a>. وللاستشارة الصحية في أي وقت: <a class="ltr" href="tel:937">937</a>.</p>
+
+    <section class="ask-sec" id="ask" aria-labelledby="h-ask">
+      <h2 class="ask-title" id="h-ask">اطرح سؤالك</h2>
+      <div class="ask-cols">
+        <div>{{form}}</div>
+        <div class="ask-side">
+          <h3>قبل أن تكتب</h3>
+          <dl>
+            <div><dt>ماذا أجيب؟</dt><dd>جوابًا عامًا يعينك على الفهم. وهو ليس تشخيصًا ولا خطة علاج، ولا يكفي وحده لقرار كبير.</dd></div>
+            <div><dt>هل أجيب عن كل سؤال؟</dt><dd>لا. أقرأ الأسئلة بنفسي، وأختار منها ما يقع في اختصاصي ويتسع له الوقت. والخدمة مجانية.</dd></div>
+            {{reply_time}}
+            <div><dt>ما الذي لا أجيب عنه؟</dt><dd>تشخيص الاضطرابات، والأدوية، والفتوى، والمسائل القانونية.</dd></div>
+          </dl>
+        </div>
+      </div>
+      <h3 class="ask-vs-title" id="h-vs">سؤال عام أم استشارة خاصة؟</h3>
+      <table class="ask-vs" aria-labelledby="h-vs">
+        <thead><tr><td></td><th scope="col">السؤال العام</th><th scope="col">الاستشارة الخاصة</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">متى تناسبك؟</th><td data-l="السؤال العام">حين تسأل عن فكرة أو موقف يمر به كثيرون</td><td data-l="الاستشارة الخاصة">حين يتعلق الأمر بموقفك أنت وتفاصيله</td></tr>
+          <tr><th scope="row">كيف تكون؟</th><td data-l="السؤال العام">أسطر تكتبها، وجواب مكتوب</td><td data-l="الاستشارة الخاصة">حوار في موعد محدد</td></tr>
+          <tr><th scope="row">ماذا تعطيك؟</th><td data-l="السؤال العام">فهمًا عامًا قد يفيد غيرك أيضًا</td><td data-l="الاستشارة الخاصة">نظرًا في موقفك وخطوة تناسبه</td></tr>
+          <tr><th scope="row">التكلفة</th><td data-l="السؤال العام">مجاني</td><td data-l="الاستشارة الخاصة">تُعلن قبل فتح الحجز</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="ask-sec" id="answers" aria-labelledby="h-answers">
+      <h2 class="ask-title" id="h-answers">أسئلة وأجوبة</h2>
+      <p class="ask-intro">مختارات مما أجبت عنه. لا يُنشر سؤال ورد من أحد إلا بإذنه، وبعد حذف ما يدل عليه.</p>
+      {{answers}}
+    </section>
+
+    <section class="ask-sec" id="consult" aria-labelledby="h-consult">
+      <h2 class="ask-title" id="h-consult">احجز استشارة</h2>
+      <p class="ask-intro">الاستشارة الخاصة قيد الدراسة، ولم يُفتح الحجز. وستعرف المدة والتكلفة وسياسة الإلغاء قبل أن تؤكد أي موعد.</p>
+      {{consult}}
+    </section>
+  </div>

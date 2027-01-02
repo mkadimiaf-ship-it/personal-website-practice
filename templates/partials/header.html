@@ -7,7 +7,8 @@
 {{/articles}}{{#resources}}      <a href="{{root}}resources.html"{{cur_resources}}>الموارد الإرشادية</a>
 {{/resources}}{{#tools}}      <a href="{{root}}tools.html"{{cur_tools}}>الأدوات التفاعلية</a>
 {{/tools}}{{#insights}}      <a href="{{root}}insights/"{{cur_insights}}>بصائر في النفس</a>
-{{/insights}}      <details class="more"><summary>عن الموقع<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+{{/insights}}{{#ask}}      <a href="{{root}}ask/"{{cur_ask}}>الاستشارات</a>
+{{/ask}}      <details class="more"><summary>عن الموقع<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
         <div><a href="{{root}}about.html">عنّي</a><a href="#contact">تواصل</a></div></details>
     </nav>
     <div class="head-icons">
@@ -30,7 +31,8 @@
 {{/articles}}{{#resources}}    <a href="{{root}}resources.html"{{cur_resources}}>الموارد الإرشادية{{#counts}}<small>{{n_resources}}</small>{{/counts}}</a>
 {{/resources}}{{#tools}}    <a href="{{root}}tools.html"{{cur_tools}}>الأدوات التفاعلية</a>
 {{/tools}}{{#insights}}    <a href="{{root}}insights/"{{cur_insights}}>بصائر في النفس</a>
-{{/insights}}    <a href="{{root}}about.html">عنّي</a>
+{{/insights}}{{#ask}}    <a href="{{root}}ask/"{{cur_ask}}>الاستشارات</a>
+{{/ask}}    <a href="{{root}}about.html">عنّي</a>
     <a href="#contact">تواصل</a>
   </nav>
   <div class="drawer-contact">

@@ -10,6 +10,7 @@ import units_build
 import skills_build
 import forms_build
 import feed_build
+import ask_build
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
@@ -219,6 +220,7 @@ def outputs():
     insights = insights_build.load(b)
     cases = cases_build.load(b)
     b.skills, b.forms = skills_build.load(b), forms_build.load(b)
+    b.questions = ask_build.load(b)
     units = units_build.load(b, arts, insights, cases)
     b.flags = home_build.flags(b, site, arts, insights, cases, units)
     b.chrome = home_build.make_chrome(b, arts, cases, units)
@@ -241,7 +243,8 @@ def outputs():
     out.update(units_build.outputs(b, units))
     out.update(skills_build.outputs(b, b.skills, json.loads(out['search-index.json'])))
     out.update(forms_build.outputs(b, b.forms, json.loads(out['search-index.json'])))
-    out['sitemap.xml'] = sitemap(arts, units_build.sitemap_urls(b, units) + skills_build.sitemap_urls(b, b.skills) + forms_build.sitemap_urls(b, b.forms) + cases_build.sitemap_urls(b, cases) + insights_build.sitemap_urls(b, insights))
+    out.update(ask_build.outputs(b, b.questions, json.loads(out['search-index.json'])))
+    out['sitemap.xml'] = sitemap(arts, units_build.sitemap_urls(b, units) + skills_build.sitemap_urls(b, b.skills) + forms_build.sitemap_urls(b, b.forms) + cases_build.sitemap_urls(b, cases) + insights_build.sitemap_urls(b, insights) + ask_build.sitemap_urls(b, b.questions))
     out['feed.xml'] = feed_build.feed(b, arts, insights, cases)
     out['robots.txt'] = 'User-agent: *\nAllow: /\n\nSitemap: ' + DOMAIN + '/sitemap.xml\n'
     return out
@@ -287,7 +290,7 @@ def main():
         with open(target, 'wb') as f:
             f.write(data)
         print('صورة: ' + name)
-    for name in insights_build.stale(b, set(out) | set(media)) + cases_build.stale(b, out) + units_build.stale(b, out) + skills_build.stale(b, out) + forms_build.stale(b, out) + unpublished(out):
+    for name in insights_build.stale(b, set(out) | set(media)) + cases_build.stale(b, out) + units_build.stale(b, out) + skills_build.stale(b, out) + forms_build.stale(b, out) + ask_build.stale(b, out) + unpublished(out):
         print(('زائد: ' if check else 'حُذف: ') + name)
         if check:
             bad += 1
