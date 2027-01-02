@@ -12,10 +12,10 @@
   "status": "draft",
   "cover": {
     "src": "/images/alihtiyaj.webp",
-    "alt": "",
-    "width": 1536,
-    "height": 1024,
-    "wide": true
+    "alt": "ورقة فيها فراغ عميق متعدد الطبقات، وإلى جانبه قطعة بشكله",
+    "width": 1024,
+    "height": 1536,
+    "wide": false
   },
   "body": [
     {
